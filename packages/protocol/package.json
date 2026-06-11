@@ -9,7 +9,7 @@
   "pins": {
     "protoc": "35.1",
     "structbuf-typescript": "f61f79e3",
-    "threema-protocols": "d5333b98"
+    "threema-protocols": "ce78562"
   },
   "exports": {
     "./enum": "./src/enum/index.ts",

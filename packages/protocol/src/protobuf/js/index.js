@@ -9744,6 +9744,7 @@ export const group_call = $root.group_call = (() => {
             /**
              * Properties of a Participant.
              * @typedef {Object} group_call.CallState.Participant.$Properties
+             * @property {group_call.CallState.Participant.ParticipationState|null} [participationState] Participant participationState
              * @property {group_call.CallState.Participant.Normal|null} [threema] Participant threema
              * @property {group_call.CallState.Participant.Guest|null} [guest] Participant guest
              * @property {"threema"|"guest"} [participant] Participant participant
@@ -9761,6 +9762,7 @@ export const group_call = $root.group_call = (() => {
             /**
              * Narrowed shape of a Participant.
              * @typedef {{
+             *   participationState?: group_call.CallState.Participant.ParticipationState|null;
              *   threema?: group_call.CallState.Participant.Normal.$Shape|null;
              *   guest?: group_call.CallState.Participant.Guest.$Shape|null;
              *   $unknowns?: Array.<Uint8Array>;
@@ -9783,6 +9785,14 @@ export const group_call = $root.group_call = (() => {
                         if (properties[keys[i]] != null && keys[i] !== "__proto__")
                             this[keys[i]] = properties[keys[i]];
             };
+
+            /**
+             * Participant participationState.
+             * @member {group_call.CallState.Participant.ParticipationState} participationState
+             * @memberof group_call.CallState.Participant
+             * @instance
+             */
+            Participant.prototype.participationState = 0;
 
             /**
              * Participant threema.
@@ -9834,6 +9844,8 @@ export const group_call = $root.group_call = (() => {
                     $root.group_call.CallState.Participant.Normal.encode(message.threema, writer.uint32(/* id 2, wireType 2 =*/18).fork(), _depth + 1).ldelim();
                 if (message.guest != null && $Object.hasOwnProperty.call(message, "guest"))
                     $root.group_call.CallState.Participant.Guest.encode(message.guest, writer.uint32(/* id 3, wireType 2 =*/26).fork(), _depth + 1).ldelim();
+                if (message.participationState != null && $Object.hasOwnProperty.call(message, "participationState") && message.participationState !== 0)
+                    writer.uint32(/* id 4, wireType 0 =*/32).int32(message.participationState);
                 if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
                     for (let i = 0; i < message.$unknowns.length; ++i)
                         writer.raw(message.$unknowns[i]);
@@ -9858,7 +9870,7 @@ export const group_call = $root.group_call = (() => {
                     _depth = 0;
                 if (_depth > $Reader.recursionLimit)
                     throw $Error("max depth exceeded");
-                let end, message;
+                let end, message, value;
                 if (length === $undefined)
                     end = reader.len;
                 else {
@@ -9878,6 +9890,15 @@ export const group_call = $root.group_call = (() => {
                     }
                     let wireType = tag & 7;
                     switch (tag >>>= 3) {
+                    case 4: {
+                            if (wireType !== 0)
+                                break;
+                            if (value = reader.int32())
+                                message.participationState = value;
+                            else
+                                delete message.participationState;
+                            continue;
+                        }
                     case 2: {
                             if (wireType !== 2)
                                 break;
@@ -9908,6 +9929,20 @@ export const group_call = $root.group_call = (() => {
                     throw $Error("missing end group");
                 return message;
             };
+
+            /**
+             * ParticipationState enum.
+             * @name group_call.CallState.Participant.ParticipationState
+             * @enum {number}
+             * @property {number} PARTICIPATING=0 PARTICIPATING value
+             * @property {number} AWAITING_MODERATOR_APPROVAL=1 AWAITING_MODERATOR_APPROVAL value
+             */
+            Participant.ParticipationState = (function() {
+                const valuesById = $Object.create(null), values = $Object.create(valuesById);
+                values[valuesById[0] = "PARTICIPATING"] = 0;
+                values[valuesById[1] = "AWAITING_MODERATOR_APPROVAL"] = 1;
+                return values;
+            })();
 
             Participant.Normal = (function() {
 
@@ -10947,6 +10982,7 @@ export const group_call = $root.group_call = (() => {
              * @property {Long|null} [startedAt] Join startedAt
              * @property {number|null} [maxParticipants] Join maxParticipants
              * @property {number|null} [participantId] Join participantId
+             * @property {Uint8Array|null} [participantUid] Join participantUid
              * @property {Array.<group_call.SfuHttpResponse.Join.Address>|null} [addresses] Join addresses
              * @property {string|null} [iceUsernameFragment] Join iceUsernameFragment
              * @property {string|null} [icePassword] Join icePassword
@@ -11008,6 +11044,14 @@ export const group_call = $root.group_call = (() => {
              * @instance
              */
             Join.prototype.participantId = 0;
+
+            /**
+             * Join participantUid.
+             * @member {Uint8Array} participantUid
+             * @memberof group_call.SfuHttpResponse.Join
+             * @instance
+             */
+            Join.prototype.participantUid = $util.newBuffer([]);
 
             /**
              * Join addresses.
@@ -11092,6 +11136,8 @@ export const group_call = $root.group_call = (() => {
                     writer.uint32(/* id 8, wireType 0 =*/64).uint64(message.supportedFeatures);
                 if (message.rtpHeaderExtensionIds != null && $Object.hasOwnProperty.call(message, "rtpHeaderExtensionIds"))
                     $root.group_call.SfuHttpResponse.Join.RtpHeaderExtensionIds.encode(message.rtpHeaderExtensionIds, writer.uint32(/* id 9, wireType 2 =*/74).fork(), _depth + 1).ldelim();
+                if (message.participantUid != null && $Object.hasOwnProperty.call(message, "participantUid") && message.participantUid.length)
+                    writer.uint32(/* id 10, wireType 2 =*/82).bytes(message.participantUid);
                 if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
                     for (let i = 0; i < message.$unknowns.length; ++i)
                         writer.raw(message.$unknowns[i]);
@@ -11161,6 +11207,15 @@ export const group_call = $root.group_call = (() => {
                                 message.participantId = value;
                             else
                                 delete message.participantId;
+                            continue;
+                        }
+                    case 10: {
+                            if (wireType !== 2)
+                                break;
+                            if ((value = reader.bytes()).length)
+                                message.participantUid = value;
+                            else
+                                delete message.participantUid;
                             continue;
                         }
                     case 4: {
@@ -12046,7 +12101,8 @@ export const group_call = $root.group_call = (() => {
             /**
              * Properties of a Hello.
              * @typedef {Object} group_call.SfuToParticipant.Hello.$Properties
-             * @property {Array.<number>|null} [participantIds] Hello participantIds
+             * @property {Array.<number>|null} [deprecatedParticipantIds] Hello deprecatedParticipantIds
+             * @property {Object.<string,group_call.SfuToParticipant.Hello.Participant>|null} [participants] Hello participants
              * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
              */
 
@@ -12072,7 +12128,8 @@ export const group_call = $root.group_call = (() => {
              * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
              */
             const Hello = function (properties) {
-                this.participantIds = [];
+                this.deprecatedParticipantIds = [];
+                this.participants = {};
                 if (properties)
                     for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
                         if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -12080,12 +12137,20 @@ export const group_call = $root.group_call = (() => {
             };
 
             /**
-             * Hello participantIds.
-             * @member {Array.<number>} participantIds
+             * Hello deprecatedParticipantIds.
+             * @member {Array.<number>} deprecatedParticipantIds
              * @memberof group_call.SfuToParticipant.Hello
              * @instance
              */
-            Hello.prototype.participantIds = $util.emptyArray;
+            Hello.prototype.deprecatedParticipantIds = $util.emptyArray;
+
+            /**
+             * Hello participants.
+             * @member {Object.<string,group_call.SfuToParticipant.Hello.Participant>} participants
+             * @memberof group_call.SfuToParticipant.Hello
+             * @instance
+             */
+            Hello.prototype.participants = $util.emptyObject;
 
             /**
              * Encodes the specified Hello message. Does not implicitly {@link group_call.SfuToParticipant.Hello.verify|verify} messages.
@@ -12103,8 +12168,13 @@ export const group_call = $root.group_call = (() => {
                     _depth = 0;
                 if (_depth > $util.recursionLimit)
                     throw $Error("max depth exceeded");
-                if (message.participantIds != null && message.participantIds.length)
-                    writer.uint32(/* id 1, wireType 2 =*/10).uint32s(message.participantIds);
+                if (message.deprecatedParticipantIds != null && message.deprecatedParticipantIds.length)
+                    writer.uint32(/* id 1, wireType 2 =*/10).uint32s(message.deprecatedParticipantIds);
+                if (message.participants != null && $Object.hasOwnProperty.call(message, "participants"))
+                    for (let keys = $Object.keys(message.participants), i = 0; i < keys.length; ++i) {
+                        writer.uint32(/* id 4, wireType 2 =*/34).fork().uint32(/* id 1, wireType 0 =*/8).uint32(keys[i]);
+                        $root.group_call.SfuToParticipant.Hello.Participant.encode(message.participants[keys[i]], writer.uint32(/* id 2, wireType 2 =*/18).fork(), _depth + 1).ldelim().ldelim();
+                    }
                 if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
                     for (let i = 0; i < message.$unknowns.length; ++i)
                         writer.raw(message.$unknowns[i]);
@@ -12129,7 +12199,7 @@ export const group_call = $root.group_call = (() => {
                     _depth = 0;
                 if (_depth > $Reader.recursionLimit)
                     throw $Error("max depth exceeded");
-                let end, message;
+                let end, message, key, value;
                 if (length === $undefined)
                     end = reader.len;
                 else {
@@ -12151,16 +12221,50 @@ export const group_call = $root.group_call = (() => {
                     switch (tag >>>= 3) {
                     case 1: {
                             if (wireType === 2) {
-                                if (!(message.participantIds && message.participantIds.length))
-                                    message.participantIds = [];
-                                reader.uint32s(message.participantIds);
+                                if (!(message.deprecatedParticipantIds && message.deprecatedParticipantIds.length))
+                                    message.deprecatedParticipantIds = [];
+                                reader.uint32s(message.deprecatedParticipantIds);
                                 continue;
                             }
                             if (wireType !== 0)
                                 break;
-                            if (!(message.participantIds && message.participantIds.length))
-                                message.participantIds = [];
-                            message.participantIds.push(reader.uint32());
+                            if (!(message.deprecatedParticipantIds && message.deprecatedParticipantIds.length))
+                                message.deprecatedParticipantIds = [];
+                            message.deprecatedParticipantIds.push(reader.uint32());
+                            continue;
+                        }
+                    case 4: {
+                            if (wireType !== 2)
+                                break;
+                            if (message.participants === $util.emptyObject)
+                                message.participants = {};
+                            let end2 = reader.size() + reader.pos;
+                            if (end2 > reader.len)
+                                throw $RangeError("index out of range");
+                            reader.len = end2;
+                            key = 0;
+                            value = null;
+                            while (reader.pos < end2) {
+                                let tag2 = reader.tag();
+                                wireType = tag2 & 7;
+                                switch (tag2 >>>= 3) {
+                                case 1:
+                                    if (wireType !== 0)
+                                        break;
+                                    key = reader.uint32();
+                                    continue;
+                                case 2:
+                                    if (wireType !== 2)
+                                        break;
+                                    value = $root.group_call.SfuToParticipant.Hello.Participant.decode(reader, reader.size(), $undefined, _depth + 1, value);
+                                    continue;
+                                }
+                                reader.skipType(wireType, _depth, tag2);
+                            }
+                            if (reader.pos !== end2)
+                                throw $RangeError("index out of range");
+                            reader.len = end;
+                            message.participants[key] = value || new $root.group_call.SfuToParticipant.Hello.Participant();
                             continue;
                         }
                     }
@@ -12180,6 +12284,142 @@ export const group_call = $root.group_call = (() => {
                 return message;
             };
 
+            Hello.Participant = (function() {
+
+                /**
+                 * Properties of a Participant.
+                 * @typedef {Object} group_call.SfuToParticipant.Hello.Participant.$Properties
+                 * @property {Uint8Array|null} [participantUid] Participant participantUid
+                 * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+                 */
+
+                /**
+                 * Properties of a Participant.
+                 * @memberof group_call.SfuToParticipant.Hello
+                 * @interface IParticipant
+                 * @augments group_call.SfuToParticipant.Hello.Participant.$Properties
+                 * @deprecated Use group_call.SfuToParticipant.Hello.Participant.$Properties instead.
+                 */
+
+                /**
+                 * Shape of a Participant.
+                 * @typedef {group_call.SfuToParticipant.Hello.Participant.$Properties} group_call.SfuToParticipant.Hello.Participant.$Shape
+                 */
+
+                /**
+                 * Constructs a new Participant.
+                 * @memberof group_call.SfuToParticipant.Hello
+                 * @classdesc Represents a Participant.
+                 * @constructor
+                 * @param {group_call.SfuToParticipant.Hello.Participant.$Properties=} [properties] Properties to set
+                 * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+                 */
+                const Participant = function (properties) {
+                    if (properties)
+                        for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                                this[keys[i]] = properties[keys[i]];
+                };
+
+                /**
+                 * Participant participantUid.
+                 * @member {Uint8Array} participantUid
+                 * @memberof group_call.SfuToParticipant.Hello.Participant
+                 * @instance
+                 */
+                Participant.prototype.participantUid = $util.newBuffer([]);
+
+                /**
+                 * Encodes the specified Participant message. Does not implicitly {@link group_call.SfuToParticipant.Hello.Participant.verify|verify} messages.
+                 * @function encode
+                 * @memberof group_call.SfuToParticipant.Hello.Participant
+                 * @static
+                 * @param {group_call.SfuToParticipant.Hello.Participant} message Participant message or plain object to encode
+                 * @param {$protobuf.Writer} [writer] Writer to encode to
+                 * @returns {$protobuf.Writer} Writer
+                 */
+                Participant.encode = function (message, writer, _depth) {
+                    if (!writer)
+                        writer = $Writer.create();
+                    if (_depth === $undefined)
+                        _depth = 0;
+                    if (_depth > $util.recursionLimit)
+                        throw $Error("max depth exceeded");
+                    if (message.participantUid != null && $Object.hasOwnProperty.call(message, "participantUid") && message.participantUid.length)
+                        writer.uint32(/* id 1, wireType 2 =*/10).bytes(message.participantUid);
+                    if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                        for (let i = 0; i < message.$unknowns.length; ++i)
+                            writer.raw(message.$unknowns[i]);
+                    return writer;
+                };
+
+                /**
+                 * Decodes a Participant message from the specified reader or buffer.
+                 * @function decode
+                 * @memberof group_call.SfuToParticipant.Hello.Participant
+                 * @static
+                 * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+                 * @param {number} [length] Message length if known beforehand
+                 * @returns {group_call.SfuToParticipant.Hello.Participant & group_call.SfuToParticipant.Hello.Participant.$Shape} Participant
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                Participant.decode = function (reader, length, _end, _depth, _target) {
+                    if (!(reader instanceof $Reader))
+                        reader = $Reader.create(reader);
+                    if (_depth === $undefined)
+                        _depth = 0;
+                    if (_depth > $Reader.recursionLimit)
+                        throw $Error("max depth exceeded");
+                    let end, message, value;
+                    if (length === $undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw $RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = _target || new $root.group_call.SfuToParticipant.Hello.Participant();
+                    while (reader.pos < end) {
+                        let start = reader.pos;
+                        let tag = reader.tag();
+                        if (tag === _end) {
+                            _end = $undefined;
+                            break;
+                        }
+                        let wireType = tag & 7;
+                        switch (tag >>>= 3) {
+                        case 1: {
+                                if (wireType !== 2)
+                                    break;
+                                if ((value = reader.bytes()).length)
+                                    message.participantUid = value;
+                                else
+                                    delete message.participantUid;
+                                continue;
+                            }
+                        }
+                        reader.skipType(wireType, _depth, tag);
+                        if (!reader.discardUnknown) {
+                            $util.makeProp(message, "$unknowns", false);
+                            (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                        }
+                    }
+                    if (length !== $undefined) {
+                        if (reader.pos !== end)
+                            throw $RangeError("index out of range");
+                        reader.len = length;
+                    }
+                    if (_end !== $undefined)
+                        throw $Error("missing end group");
+                    return message;
+                };
+
+                return Participant;
+            })();
+
             return Hello;
         })();
 
@@ -12189,6 +12429,7 @@ export const group_call = $root.group_call = (() => {
              * Properties of a ParticipantJoined.
              * @typedef {Object} group_call.SfuToParticipant.ParticipantJoined.$Properties
              * @property {number|null} [participantId] ParticipantJoined participantId
+             * @property {Uint8Array|null} [participantUid] ParticipantJoined participantUid
              * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
              */
 
@@ -12229,6 +12470,14 @@ export const group_call = $root.group_call = (() => {
             ParticipantJoined.prototype.participantId = 0;
 
             /**
+             * ParticipantJoined participantUid.
+             * @member {Uint8Array} participantUid
+             * @memberof group_call.SfuToParticipant.ParticipantJoined
+             * @instance
+             */
+            ParticipantJoined.prototype.participantUid = $util.newBuffer([]);
+
+            /**
              * Encodes the specified ParticipantJoined message. Does not implicitly {@link group_call.SfuToParticipant.ParticipantJoined.verify|verify} messages.
              * @function encode
              * @memberof group_call.SfuToParticipant.ParticipantJoined
@@ -12246,6 +12495,8 @@ export const group_call = $root.group_call = (() => {
                     throw $Error("max depth exceeded");
                 if (message.participantId != null && $Object.hasOwnProperty.call(message, "participantId") && message.participantId !== 0)
                     writer.uint32(/* id 1, wireType 0 =*/8).uint32(message.participantId);
+                if (message.participantUid != null && $Object.hasOwnProperty.call(message, "participantUid") && message.participantUid.length)
+                    writer.uint32(/* id 2, wireType 2 =*/18).bytes(message.participantUid);
                 if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
                     for (let i = 0; i < message.$unknowns.length; ++i)
                         writer.raw(message.$unknowns[i]);
@@ -12297,6 +12548,15 @@ export const group_call = $root.group_call = (() => {
                                 message.participantId = value;
                             else
                                 delete message.participantId;
+                            continue;
+                        }
+                    case 2: {
+                            if (wireType !== 2)
+                                break;
+                            if ((value = reader.bytes()).length)
+                                message.participantUid = value;
+                            else
+                                delete message.participantUid;
                             continue;
                         }
                     }
@@ -14676,6 +14936,22 @@ export const group_call = $root.group_call = (() => {
             return message;
         };
 
+        /**
+         * SignatureContext enum.
+         * @name group_call.ParticipantToParticipant.SignatureContext
+         * @enum {number}
+         * @property {number} RESERVED=0 RESERVED value
+         * @property {number} JOIN_APPROVAL=1 JOIN_APPROVAL value
+         * @property {number} POST_AUTH_MESSAGE=2 POST_AUTH_MESSAGE value
+         */
+        ParticipantToParticipant.SignatureContext = (function() {
+            const valuesById = $Object.create(null), values = $Object.create(valuesById);
+            values[valuesById[0] = "RESERVED"] = 0;
+            values[valuesById[1] = "JOIN_APPROVAL"] = 1;
+            values[valuesById[2] = "POST_AUTH_MESSAGE"] = 2;
+            return values;
+        })();
+
         ParticipantToParticipant.OuterEnvelope = (function() {
 
             /**
@@ -15553,7 +15829,7 @@ export const group_call = $root.group_call = (() => {
                  * @typedef {Object} group_call.ParticipantToParticipant.Handshake.Auth.$Properties
                  * @property {Uint8Array|null} [pck] Auth pck
                  * @property {Uint8Array|null} [pcck] Auth pcck
-                 * @property {Array.<group_call.ParticipantToParticipant.MediaKey>|null} [mediaKeys] Auth mediaKeys
+                 * @property {Array.<group_call.ParticipantToParticipant.MediaKey>|null} [deprecatedEarlyMediaKeys] Auth deprecatedEarlyMediaKeys
                  * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
                  */
 
@@ -15579,7 +15855,7 @@ export const group_call = $root.group_call = (() => {
                  * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
                  */
                 const Auth = function (properties) {
-                    this.mediaKeys = [];
+                    this.deprecatedEarlyMediaKeys = [];
                     if (properties)
                         for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
                             if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -15603,12 +15879,12 @@ export const group_call = $root.group_call = (() => {
                 Auth.prototype.pcck = $util.newBuffer([]);
 
                 /**
-                 * Auth mediaKeys.
-                 * @member {Array.<group_call.ParticipantToParticipant.MediaKey>} mediaKeys
+                 * Auth deprecatedEarlyMediaKeys.
+                 * @member {Array.<group_call.ParticipantToParticipant.MediaKey>} deprecatedEarlyMediaKeys
                  * @memberof group_call.ParticipantToParticipant.Handshake.Auth
                  * @instance
                  */
-                Auth.prototype.mediaKeys = $util.emptyArray;
+                Auth.prototype.deprecatedEarlyMediaKeys = $util.emptyArray;
 
                 /**
                  * Encodes the specified Auth message. Does not implicitly {@link group_call.ParticipantToParticipant.Handshake.Auth.verify|verify} messages.
@@ -15630,9 +15906,9 @@ export const group_call = $root.group_call = (() => {
                         writer.uint32(/* id 1, wireType 2 =*/10).bytes(message.pck);
                     if (message.pcck != null && $Object.hasOwnProperty.call(message, "pcck") && message.pcck.length)
                         writer.uint32(/* id 2, wireType 2 =*/18).bytes(message.pcck);
-                    if (message.mediaKeys != null && message.mediaKeys.length)
-                        for (let i = 0; i < message.mediaKeys.length; ++i)
-                            $root.group_call.ParticipantToParticipant.MediaKey.encode(message.mediaKeys[i], writer.uint32(/* id 3, wireType 2 =*/26).fork(), _depth + 1).ldelim();
+                    if (message.deprecatedEarlyMediaKeys != null && message.deprecatedEarlyMediaKeys.length)
+                        for (let i = 0; i < message.deprecatedEarlyMediaKeys.length; ++i)
+                            $root.group_call.ParticipantToParticipant.MediaKey.encode(message.deprecatedEarlyMediaKeys[i], writer.uint32(/* id 3, wireType 2 =*/26).fork(), _depth + 1).ldelim();
                     if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
                         for (let i = 0; i < message.$unknowns.length; ++i)
                             writer.raw(message.$unknowns[i]);
@@ -15698,9 +15974,9 @@ export const group_call = $root.group_call = (() => {
                         case 3: {
                                 if (wireType !== 2)
                                     break;
-                                if (!(message.mediaKeys && message.mediaKeys.length))
-                                    message.mediaKeys = [];
-                                message.mediaKeys.push($root.group_call.ParticipantToParticipant.MediaKey.decode(reader, reader.size(), $undefined, _depth + 1));
+                                if (!(message.deprecatedEarlyMediaKeys && message.deprecatedEarlyMediaKeys.length))
+                                    message.deprecatedEarlyMediaKeys = [];
+                                message.deprecatedEarlyMediaKeys.push($root.group_call.ParticipantToParticipant.MediaKey.decode(reader, reader.size(), $undefined, _depth + 1));
                                 continue;
                             }
                         }
@@ -15906,7 +16182,6 @@ export const group_call = $root.group_call = (() => {
                  * @typedef {Object} group_call.ParticipantToParticipant.Handshake.GuestAuth.$Properties
                  * @property {Uint8Array|null} [pck] GuestAuth pck
                  * @property {Uint8Array|null} [pcck] GuestAuth pcck
-                 * @property {Array.<group_call.ParticipantToParticipant.MediaKey>|null} [mediaKeys] GuestAuth mediaKeys
                  * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
                  */
 
@@ -15932,7 +16207,6 @@ export const group_call = $root.group_call = (() => {
                  * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
                  */
                 const GuestAuth = function (properties) {
-                    this.mediaKeys = [];
                     if (properties)
                         for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
                             if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -15956,14 +16230,6 @@ export const group_call = $root.group_call = (() => {
                 GuestAuth.prototype.pcck = $util.newBuffer([]);
 
                 /**
-                 * GuestAuth mediaKeys.
-                 * @member {Array.<group_call.ParticipantToParticipant.MediaKey>} mediaKeys
-                 * @memberof group_call.ParticipantToParticipant.Handshake.GuestAuth
-                 * @instance
-                 */
-                GuestAuth.prototype.mediaKeys = $util.emptyArray;
-
-                /**
                  * Encodes the specified GuestAuth message. Does not implicitly {@link group_call.ParticipantToParticipant.Handshake.GuestAuth.verify|verify} messages.
                  * @function encode
                  * @memberof group_call.ParticipantToParticipant.Handshake.GuestAuth
@@ -15983,9 +16249,6 @@ export const group_call = $root.group_call = (() => {
                         writer.uint32(/* id 1, wireType 2 =*/10).bytes(message.pck);
                     if (message.pcck != null && $Object.hasOwnProperty.call(message, "pcck") && message.pcck.length)
                         writer.uint32(/* id 2, wireType 2 =*/18).bytes(message.pcck);
-                    if (message.mediaKeys != null && message.mediaKeys.length)
-                        for (let i = 0; i < message.mediaKeys.length; ++i)
-                            $root.group_call.ParticipantToParticipant.MediaKey.encode(message.mediaKeys[i], writer.uint32(/* id 3, wireType 2 =*/26).fork(), _depth + 1).ldelim();
                     if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
                         for (let i = 0; i < message.$unknowns.length; ++i)
                             writer.raw(message.$unknowns[i]);
@@ -16048,14 +16311,6 @@ export const group_call = $root.group_call = (() => {
                                     delete message.pcck;
                                 continue;
                             }
-                        case 3: {
-                                if (wireType !== 2)
-                                    break;
-                                if (!(message.mediaKeys && message.mediaKeys.length))
-                                    message.mediaKeys = [];
-                                message.mediaKeys.push($root.group_call.ParticipantToParticipant.MediaKey.decode(reader, reader.size(), $undefined, _depth + 1));
-                                continue;
-                            }
                         }
                         reader.skipType(wireType, _depth, tag);
                         if (!reader.discardUnknown) {
@@ -16076,6 +16331,472 @@ export const group_call = $root.group_call = (() => {
                 return GuestAuth;
             })();
 
+            Handshake.ApprovalEnvelope = (function() {
+
+                /**
+                 * Properties of an ApprovalEnvelope.
+                 * @typedef {Object} group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope.$Properties
+                 * @property {Uint8Array|null} [padding] ApprovalEnvelope padding
+                 * @property {group_call.ParticipantToParticipant.Handshake.GrantApproval|null} [grantApproval] ApprovalEnvelope grantApproval
+                 * @property {group_call.ParticipantToParticipant.Handshake.Approval|null} [approval] ApprovalEnvelope approval
+                 * @property {"grantApproval"|"approval"} [content] ApprovalEnvelope content
+                 * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+                 */
+
+                /**
+                 * Properties of an ApprovalEnvelope.
+                 * @memberof group_call.ParticipantToParticipant.Handshake
+                 * @interface IApprovalEnvelope
+                 * @augments group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope.$Properties
+                 * @deprecated Use group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope.$Properties instead.
+                 */
+
+                /**
+                 * Narrowed shape of an ApprovalEnvelope.
+                 * @typedef {{
+                 *   padding?: Uint8Array|null;
+                 *   grantApproval?: group_call.ParticipantToParticipant.Handshake.GrantApproval.$Shape|null;
+                 *   approval?: group_call.ParticipantToParticipant.Handshake.Approval.$Shape|null;
+                 *   $unknowns?: Array.<Uint8Array>;
+                 * } & (
+                 *   ({ content?: undefined; grantApproval?: null; approval?: null }|{ content?: "grantApproval"; grantApproval: group_call.ParticipantToParticipant.Handshake.GrantApproval.$Shape; approval?: null }|{ content?: "approval"; grantApproval?: null; approval: group_call.ParticipantToParticipant.Handshake.Approval.$Shape })
+                 * )} group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope.$Shape
+                 */
+
+                /**
+                 * Constructs a new ApprovalEnvelope.
+                 * @memberof group_call.ParticipantToParticipant.Handshake
+                 * @classdesc Represents an ApprovalEnvelope.
+                 * @constructor
+                 * @param {group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope.$Properties=} [properties] Properties to set
+                 * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+                 */
+                const ApprovalEnvelope = function (properties) {
+                    if (properties)
+                        for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                                this[keys[i]] = properties[keys[i]];
+                };
+
+                /**
+                 * ApprovalEnvelope padding.
+                 * @member {Uint8Array} padding
+                 * @memberof group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope
+                 * @instance
+                 */
+                ApprovalEnvelope.prototype.padding = $util.newBuffer([]);
+
+                /**
+                 * ApprovalEnvelope grantApproval.
+                 * @member {group_call.ParticipantToParticipant.Handshake.GrantApproval|null|undefined} grantApproval
+                 * @memberof group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope
+                 * @instance
+                 */
+                ApprovalEnvelope.prototype.grantApproval = null;
+
+                /**
+                 * ApprovalEnvelope approval.
+                 * @member {group_call.ParticipantToParticipant.Handshake.Approval|null|undefined} approval
+                 * @memberof group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope
+                 * @instance
+                 */
+                ApprovalEnvelope.prototype.approval = null;
+
+                // OneOf field names bound to virtual getters and setters
+                let $oneOfFields;
+
+                /**
+                 * ApprovalEnvelope content.
+                 * @member {"grantApproval"|"approval"|undefined} content
+                 * @memberof group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope
+                 * @instance
+                 */
+                $Object.defineProperty(ApprovalEnvelope.prototype, "content", {
+                    get: $util.oneOfGetter($oneOfFields = ["grantApproval", "approval"]),
+                    set: $util.oneOfSetter($oneOfFields)
+                });
+
+                /**
+                 * Encodes the specified ApprovalEnvelope message. Does not implicitly {@link group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope.verify|verify} messages.
+                 * @function encode
+                 * @memberof group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope
+                 * @static
+                 * @param {group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope} message ApprovalEnvelope message or plain object to encode
+                 * @param {$protobuf.Writer} [writer] Writer to encode to
+                 * @returns {$protobuf.Writer} Writer
+                 */
+                ApprovalEnvelope.encode = function (message, writer, _depth) {
+                    if (!writer)
+                        writer = $Writer.create();
+                    if (_depth === $undefined)
+                        _depth = 0;
+                    if (_depth > $util.recursionLimit)
+                        throw $Error("max depth exceeded");
+                    if (message.padding != null && $Object.hasOwnProperty.call(message, "padding") && message.padding.length)
+                        writer.uint32(/* id 1, wireType 2 =*/10).bytes(message.padding);
+                    if (message.grantApproval != null && $Object.hasOwnProperty.call(message, "grantApproval"))
+                        $root.group_call.ParticipantToParticipant.Handshake.GrantApproval.encode(message.grantApproval, writer.uint32(/* id 2, wireType 2 =*/18).fork(), _depth + 1).ldelim();
+                    if (message.approval != null && $Object.hasOwnProperty.call(message, "approval"))
+                        $root.group_call.ParticipantToParticipant.Handshake.Approval.encode(message.approval, writer.uint32(/* id 3, wireType 2 =*/26).fork(), _depth + 1).ldelim();
+                    if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                        for (let i = 0; i < message.$unknowns.length; ++i)
+                            writer.raw(message.$unknowns[i]);
+                    return writer;
+                };
+
+                /**
+                 * Decodes an ApprovalEnvelope message from the specified reader or buffer.
+                 * @function decode
+                 * @memberof group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope
+                 * @static
+                 * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+                 * @param {number} [length] Message length if known beforehand
+                 * @returns {group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope & group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope.$Shape} ApprovalEnvelope
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                ApprovalEnvelope.decode = function (reader, length, _end, _depth, _target) {
+                    if (!(reader instanceof $Reader))
+                        reader = $Reader.create(reader);
+                    if (_depth === $undefined)
+                        _depth = 0;
+                    if (_depth > $Reader.recursionLimit)
+                        throw $Error("max depth exceeded");
+                    let end, message, value;
+                    if (length === $undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw $RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = _target || new $root.group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope();
+                    while (reader.pos < end) {
+                        let start = reader.pos;
+                        let tag = reader.tag();
+                        if (tag === _end) {
+                            _end = $undefined;
+                            break;
+                        }
+                        let wireType = tag & 7;
+                        switch (tag >>>= 3) {
+                        case 1: {
+                                if (wireType !== 2)
+                                    break;
+                                if ((value = reader.bytes()).length)
+                                    message.padding = value;
+                                else
+                                    delete message.padding;
+                                continue;
+                            }
+                        case 2: {
+                                if (wireType !== 2)
+                                    break;
+                                message.grantApproval = $root.group_call.ParticipantToParticipant.Handshake.GrantApproval.decode(reader, reader.size(), $undefined, _depth + 1, message.grantApproval);
+                                message.content = "grantApproval";
+                                continue;
+                            }
+                        case 3: {
+                                if (wireType !== 2)
+                                    break;
+                                message.approval = $root.group_call.ParticipantToParticipant.Handshake.Approval.decode(reader, reader.size(), $undefined, _depth + 1, message.approval);
+                                message.content = "approval";
+                                continue;
+                            }
+                        }
+                        reader.skipType(wireType, _depth, tag);
+                        if (!reader.discardUnknown) {
+                            $util.makeProp(message, "$unknowns", false);
+                            (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                        }
+                    }
+                    if (length !== $undefined) {
+                        if (reader.pos !== end)
+                            throw $RangeError("index out of range");
+                        reader.len = length;
+                    }
+                    if (_end !== $undefined)
+                        throw $Error("missing end group");
+                    return message;
+                };
+
+                return ApprovalEnvelope;
+            })();
+
+            Handshake.GrantApproval = (function() {
+
+                /**
+                 * Properties of a GrantApproval.
+                 * @typedef {Object} group_call.ParticipantToParticipant.Handshake.GrantApproval.$Properties
+                 * @property {Uint8Array|null} [signature] GrantApproval signature
+                 * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+                 */
+
+                /**
+                 * Properties of a GrantApproval.
+                 * @memberof group_call.ParticipantToParticipant.Handshake
+                 * @interface IGrantApproval
+                 * @augments group_call.ParticipantToParticipant.Handshake.GrantApproval.$Properties
+                 * @deprecated Use group_call.ParticipantToParticipant.Handshake.GrantApproval.$Properties instead.
+                 */
+
+                /**
+                 * Shape of a GrantApproval.
+                 * @typedef {group_call.ParticipantToParticipant.Handshake.GrantApproval.$Properties} group_call.ParticipantToParticipant.Handshake.GrantApproval.$Shape
+                 */
+
+                /**
+                 * Constructs a new GrantApproval.
+                 * @memberof group_call.ParticipantToParticipant.Handshake
+                 * @classdesc Represents a GrantApproval.
+                 * @constructor
+                 * @param {group_call.ParticipantToParticipant.Handshake.GrantApproval.$Properties=} [properties] Properties to set
+                 * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+                 */
+                const GrantApproval = function (properties) {
+                    if (properties)
+                        for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                                this[keys[i]] = properties[keys[i]];
+                };
+
+                /**
+                 * GrantApproval signature.
+                 * @member {Uint8Array} signature
+                 * @memberof group_call.ParticipantToParticipant.Handshake.GrantApproval
+                 * @instance
+                 */
+                GrantApproval.prototype.signature = $util.newBuffer([]);
+
+                /**
+                 * Encodes the specified GrantApproval message. Does not implicitly {@link group_call.ParticipantToParticipant.Handshake.GrantApproval.verify|verify} messages.
+                 * @function encode
+                 * @memberof group_call.ParticipantToParticipant.Handshake.GrantApproval
+                 * @static
+                 * @param {group_call.ParticipantToParticipant.Handshake.GrantApproval} message GrantApproval message or plain object to encode
+                 * @param {$protobuf.Writer} [writer] Writer to encode to
+                 * @returns {$protobuf.Writer} Writer
+                 */
+                GrantApproval.encode = function (message, writer, _depth) {
+                    if (!writer)
+                        writer = $Writer.create();
+                    if (_depth === $undefined)
+                        _depth = 0;
+                    if (_depth > $util.recursionLimit)
+                        throw $Error("max depth exceeded");
+                    if (message.signature != null && $Object.hasOwnProperty.call(message, "signature") && message.signature.length)
+                        writer.uint32(/* id 1, wireType 2 =*/10).bytes(message.signature);
+                    if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                        for (let i = 0; i < message.$unknowns.length; ++i)
+                            writer.raw(message.$unknowns[i]);
+                    return writer;
+                };
+
+                /**
+                 * Decodes a GrantApproval message from the specified reader or buffer.
+                 * @function decode
+                 * @memberof group_call.ParticipantToParticipant.Handshake.GrantApproval
+                 * @static
+                 * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+                 * @param {number} [length] Message length if known beforehand
+                 * @returns {group_call.ParticipantToParticipant.Handshake.GrantApproval & group_call.ParticipantToParticipant.Handshake.GrantApproval.$Shape} GrantApproval
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                GrantApproval.decode = function (reader, length, _end, _depth, _target) {
+                    if (!(reader instanceof $Reader))
+                        reader = $Reader.create(reader);
+                    if (_depth === $undefined)
+                        _depth = 0;
+                    if (_depth > $Reader.recursionLimit)
+                        throw $Error("max depth exceeded");
+                    let end, message, value;
+                    if (length === $undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw $RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = _target || new $root.group_call.ParticipantToParticipant.Handshake.GrantApproval();
+                    while (reader.pos < end) {
+                        let start = reader.pos;
+                        let tag = reader.tag();
+                        if (tag === _end) {
+                            _end = $undefined;
+                            break;
+                        }
+                        let wireType = tag & 7;
+                        switch (tag >>>= 3) {
+                        case 1: {
+                                if (wireType !== 2)
+                                    break;
+                                if ((value = reader.bytes()).length)
+                                    message.signature = value;
+                                else
+                                    delete message.signature;
+                                continue;
+                            }
+                        }
+                        reader.skipType(wireType, _depth, tag);
+                        if (!reader.discardUnknown) {
+                            $util.makeProp(message, "$unknowns", false);
+                            (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                        }
+                    }
+                    if (length !== $undefined) {
+                        if (reader.pos !== end)
+                            throw $RangeError("index out of range");
+                        reader.len = length;
+                    }
+                    if (_end !== $undefined)
+                        throw $Error("missing end group");
+                    return message;
+                };
+
+                return GrantApproval;
+            })();
+
+            Handshake.Approval = (function() {
+
+                /**
+                 * Properties of an Approval.
+                 * @typedef {Object} group_call.ParticipantToParticipant.Handshake.Approval.$Properties
+                 * @property {Uint8Array|null} [signature] Approval signature
+                 * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+                 */
+
+                /**
+                 * Properties of an Approval.
+                 * @memberof group_call.ParticipantToParticipant.Handshake
+                 * @interface IApproval
+                 * @augments group_call.ParticipantToParticipant.Handshake.Approval.$Properties
+                 * @deprecated Use group_call.ParticipantToParticipant.Handshake.Approval.$Properties instead.
+                 */
+
+                /**
+                 * Shape of an Approval.
+                 * @typedef {group_call.ParticipantToParticipant.Handshake.Approval.$Properties} group_call.ParticipantToParticipant.Handshake.Approval.$Shape
+                 */
+
+                /**
+                 * Constructs a new Approval.
+                 * @memberof group_call.ParticipantToParticipant.Handshake
+                 * @classdesc Represents an Approval.
+                 * @constructor
+                 * @param {group_call.ParticipantToParticipant.Handshake.Approval.$Properties=} [properties] Properties to set
+                 * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+                 */
+                const Approval = function (properties) {
+                    if (properties)
+                        for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                                this[keys[i]] = properties[keys[i]];
+                };
+
+                /**
+                 * Approval signature.
+                 * @member {Uint8Array} signature
+                 * @memberof group_call.ParticipantToParticipant.Handshake.Approval
+                 * @instance
+                 */
+                Approval.prototype.signature = $util.newBuffer([]);
+
+                /**
+                 * Encodes the specified Approval message. Does not implicitly {@link group_call.ParticipantToParticipant.Handshake.Approval.verify|verify} messages.
+                 * @function encode
+                 * @memberof group_call.ParticipantToParticipant.Handshake.Approval
+                 * @static
+                 * @param {group_call.ParticipantToParticipant.Handshake.Approval} message Approval message or plain object to encode
+                 * @param {$protobuf.Writer} [writer] Writer to encode to
+                 * @returns {$protobuf.Writer} Writer
+                 */
+                Approval.encode = function (message, writer, _depth) {
+                    if (!writer)
+                        writer = $Writer.create();
+                    if (_depth === $undefined)
+                        _depth = 0;
+                    if (_depth > $util.recursionLimit)
+                        throw $Error("max depth exceeded");
+                    if (message.signature != null && $Object.hasOwnProperty.call(message, "signature") && message.signature.length)
+                        writer.uint32(/* id 1, wireType 2 =*/10).bytes(message.signature);
+                    if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                        for (let i = 0; i < message.$unknowns.length; ++i)
+                            writer.raw(message.$unknowns[i]);
+                    return writer;
+                };
+
+                /**
+                 * Decodes an Approval message from the specified reader or buffer.
+                 * @function decode
+                 * @memberof group_call.ParticipantToParticipant.Handshake.Approval
+                 * @static
+                 * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+                 * @param {number} [length] Message length if known beforehand
+                 * @returns {group_call.ParticipantToParticipant.Handshake.Approval & group_call.ParticipantToParticipant.Handshake.Approval.$Shape} Approval
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                Approval.decode = function (reader, length, _end, _depth, _target) {
+                    if (!(reader instanceof $Reader))
+                        reader = $Reader.create(reader);
+                    if (_depth === $undefined)
+                        _depth = 0;
+                    if (_depth > $Reader.recursionLimit)
+                        throw $Error("max depth exceeded");
+                    let end, message, value;
+                    if (length === $undefined)
+                        end = reader.len;
+                    else {
+                        end = reader.pos + length;
+                        if (end > reader.len)
+                            throw $RangeError("index out of range");
+                        length = reader.len;
+                        reader.len = end;
+                    }
+                    message = _target || new $root.group_call.ParticipantToParticipant.Handshake.Approval();
+                    while (reader.pos < end) {
+                        let start = reader.pos;
+                        let tag = reader.tag();
+                        if (tag === _end) {
+                            _end = $undefined;
+                            break;
+                        }
+                        let wireType = tag & 7;
+                        switch (tag >>>= 3) {
+                        case 1: {
+                                if (wireType !== 2)
+                                    break;
+                                if ((value = reader.bytes()).length)
+                                    message.signature = value;
+                                else
+                                    delete message.signature;
+                                continue;
+                            }
+                        }
+                        reader.skipType(wireType, _depth, tag);
+                        if (!reader.discardUnknown) {
+                            $util.makeProp(message, "$unknowns", false);
+                            (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                        }
+                    }
+                    if (length !== $undefined) {
+                        if (reader.pos !== end)
+                            throw $RangeError("index out of range");
+                        reader.len = length;
+                    }
+                    if (_end !== $undefined)
+                        throw $Error("missing end group");
+                    return message;
+                };
+
+                return Approval;
+            })();
+
             return Handshake;
         })();
 
@@ -16085,11 +16806,10 @@ export const group_call = $root.group_call = (() => {
              * Properties of an Envelope.
              * @typedef {Object} group_call.ParticipantToParticipant.Envelope.$Properties
              * @property {Uint8Array|null} [padding] Envelope padding
-             * @property {Uint8Array|null} [encryptedAdminEnvelope] Envelope encryptedAdminEnvelope
              * @property {group_call.ParticipantToParticipant.MediaKey|null} [rekey] Envelope rekey
              * @property {group_call.ParticipantToParticipant.CaptureState|null} [captureState] Envelope captureState
-             * @property {group_call.ParticipantToParticipant.HoldState|null} [holdState] Envelope holdState
-             * @property {"encryptedAdminEnvelope"|"rekey"|"captureState"|"holdState"} [content] Envelope content
+             * @property {group_call.ParticipantToParticipant.Moderator.Envelope|null} [moderatorEnvelope] Envelope moderatorEnvelope
+             * @property {"rekey"|"captureState"|"moderatorEnvelope"} [content] Envelope content
              * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
              */
 
@@ -16105,13 +16825,12 @@ export const group_call = $root.group_call = (() => {
              * Narrowed shape of an Envelope.
              * @typedef {{
              *   padding?: Uint8Array|null;
-             *   encryptedAdminEnvelope?: Uint8Array|null;
              *   rekey?: group_call.ParticipantToParticipant.MediaKey.$Shape|null;
              *   captureState?: group_call.ParticipantToParticipant.CaptureState.$Shape|null;
-             *   holdState?: group_call.ParticipantToParticipant.HoldState.$Shape|null;
+             *   moderatorEnvelope?: group_call.ParticipantToParticipant.Moderator.Envelope.$Shape|null;
              *   $unknowns?: Array.<Uint8Array>;
              * } & (
-             *   ({ content?: undefined; encryptedAdminEnvelope?: null; rekey?: null; captureState?: null; holdState?: null }|{ content?: "encryptedAdminEnvelope"; encryptedAdminEnvelope: Uint8Array; rekey?: null; captureState?: null; holdState?: null }|{ content?: "rekey"; encryptedAdminEnvelope?: null; rekey: group_call.ParticipantToParticipant.MediaKey.$Shape; captureState?: null; holdState?: null }|{ content?: "captureState"; encryptedAdminEnvelope?: null; rekey?: null; captureState: group_call.ParticipantToParticipant.CaptureState.$Shape; holdState?: null }|{ content?: "holdState"; encryptedAdminEnvelope?: null; rekey?: null; captureState?: null; holdState: group_call.ParticipantToParticipant.HoldState.$Shape })
+             *   ({ content?: undefined; rekey?: null; captureState?: null; moderatorEnvelope?: null }|{ content?: "rekey"; rekey: group_call.ParticipantToParticipant.MediaKey.$Shape; captureState?: null; moderatorEnvelope?: null }|{ content?: "captureState"; rekey?: null; captureState: group_call.ParticipantToParticipant.CaptureState.$Shape; moderatorEnvelope?: null }|{ content?: "moderatorEnvelope"; rekey?: null; captureState?: null; moderatorEnvelope: group_call.ParticipantToParticipant.Moderator.Envelope.$Shape })
              * )} group_call.ParticipantToParticipant.Envelope.$Shape
              */
 
@@ -16139,14 +16858,6 @@ export const group_call = $root.group_call = (() => {
             Envelope.prototype.padding = $util.newBuffer([]);
 
             /**
-             * Envelope encryptedAdminEnvelope.
-             * @member {Uint8Array|null|undefined} encryptedAdminEnvelope
-             * @memberof group_call.ParticipantToParticipant.Envelope
-             * @instance
-             */
-            Envelope.prototype.encryptedAdminEnvelope = null;
-
-            /**
              * Envelope rekey.
              * @member {group_call.ParticipantToParticipant.MediaKey|null|undefined} rekey
              * @memberof group_call.ParticipantToParticipant.Envelope
@@ -16163,24 +16874,24 @@ export const group_call = $root.group_call = (() => {
             Envelope.prototype.captureState = null;
 
             /**
-             * Envelope holdState.
-             * @member {group_call.ParticipantToParticipant.HoldState|null|undefined} holdState
+             * Envelope moderatorEnvelope.
+             * @member {group_call.ParticipantToParticipant.Moderator.Envelope|null|undefined} moderatorEnvelope
              * @memberof group_call.ParticipantToParticipant.Envelope
              * @instance
              */
-            Envelope.prototype.holdState = null;
+            Envelope.prototype.moderatorEnvelope = null;
 
             // OneOf field names bound to virtual getters and setters
             let $oneOfFields;
 
             /**
              * Envelope content.
-             * @member {"encryptedAdminEnvelope"|"rekey"|"captureState"|"holdState"|undefined} content
+             * @member {"rekey"|"captureState"|"moderatorEnvelope"|undefined} content
              * @memberof group_call.ParticipantToParticipant.Envelope
              * @instance
              */
             $Object.defineProperty(Envelope.prototype, "content", {
-                get: $util.oneOfGetter($oneOfFields = ["encryptedAdminEnvelope", "rekey", "captureState", "holdState"]),
+                get: $util.oneOfGetter($oneOfFields = ["rekey", "captureState", "moderatorEnvelope"]),
                 set: $util.oneOfSetter($oneOfFields)
             });
 
@@ -16202,14 +16913,12 @@ export const group_call = $root.group_call = (() => {
                     throw $Error("max depth exceeded");
                 if (message.padding != null && $Object.hasOwnProperty.call(message, "padding") && message.padding.length)
                     writer.uint32(/* id 1, wireType 2 =*/10).bytes(message.padding);
-                if (message.encryptedAdminEnvelope != null && $Object.hasOwnProperty.call(message, "encryptedAdminEnvelope"))
-                    writer.uint32(/* id 2, wireType 2 =*/18).bytes(message.encryptedAdminEnvelope);
+                if (message.moderatorEnvelope != null && $Object.hasOwnProperty.call(message, "moderatorEnvelope"))
+                    $root.group_call.ParticipantToParticipant.Moderator.Envelope.encode(message.moderatorEnvelope, writer.uint32(/* id 2, wireType 2 =*/18).fork(), _depth + 1).ldelim();
                 if (message.rekey != null && $Object.hasOwnProperty.call(message, "rekey"))
                     $root.group_call.ParticipantToParticipant.MediaKey.encode(message.rekey, writer.uint32(/* id 3, wireType 2 =*/26).fork(), _depth + 1).ldelim();
                 if (message.captureState != null && $Object.hasOwnProperty.call(message, "captureState"))
                     $root.group_call.ParticipantToParticipant.CaptureState.encode(message.captureState, writer.uint32(/* id 4, wireType 2 =*/34).fork(), _depth + 1).ldelim();
-                if (message.holdState != null && $Object.hasOwnProperty.call(message, "holdState"))
-                    $root.group_call.ParticipantToParticipant.HoldState.encode(message.holdState, writer.uint32(/* id 5, wireType 2 =*/42).fork(), _depth + 1).ldelim();
                 if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
                     for (let i = 0; i < message.$unknowns.length; ++i)
                         writer.raw(message.$unknowns[i]);
@@ -16263,13 +16972,6 @@ export const group_call = $root.group_call = (() => {
                                 delete message.padding;
                             continue;
                         }
-                    case 2: {
-                            if (wireType !== 2)
-                                break;
-                            message.encryptedAdminEnvelope = reader.bytes();
-                            message.content = "encryptedAdminEnvelope";
-                            continue;
-                        }
                     case 3: {
                             if (wireType !== 2)
                                 break;
@@ -16284,11 +16986,11 @@ export const group_call = $root.group_call = (() => {
                             message.content = "captureState";
                             continue;
                         }
-                    case 5: {
+                    case 2: {
                             if (wireType !== 2)
                                 break;
-                            message.holdState = $root.group_call.ParticipantToParticipant.HoldState.decode(reader, reader.size(), $undefined, _depth + 1, message.holdState);
-                            message.content = "holdState";
+                            message.moderatorEnvelope = $root.group_call.ParticipantToParticipant.Moderator.Envelope.decode(reader, reader.size(), $undefined, _depth + 1, message.moderatorEnvelope);
+                            message.content = "moderatorEnvelope";
                             continue;
                         }
                     }
@@ -16311,36 +17013,36 @@ export const group_call = $root.group_call = (() => {
             return Envelope;
         })();
 
-        ParticipantToParticipant.Admin = (function() {
+        ParticipantToParticipant.Moderator = (function() {
 
             /**
-             * Properties of an Admin.
-             * @typedef {Object} group_call.ParticipantToParticipant.Admin.$Properties
+             * Properties of a Moderator.
+             * @typedef {Object} group_call.ParticipantToParticipant.Moderator.$Properties
              * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
              */
 
             /**
-             * Properties of an Admin.
+             * Properties of a Moderator.
              * @memberof group_call.ParticipantToParticipant
-             * @interface IAdmin
-             * @augments group_call.ParticipantToParticipant.Admin.$Properties
-             * @deprecated Use group_call.ParticipantToParticipant.Admin.$Properties instead.
+             * @interface IModerator
+             * @augments group_call.ParticipantToParticipant.Moderator.$Properties
+             * @deprecated Use group_call.ParticipantToParticipant.Moderator.$Properties instead.
              */
 
             /**
-             * Shape of an Admin.
-             * @typedef {group_call.ParticipantToParticipant.Admin.$Properties} group_call.ParticipantToParticipant.Admin.$Shape
+             * Shape of a Moderator.
+             * @typedef {group_call.ParticipantToParticipant.Moderator.$Properties} group_call.ParticipantToParticipant.Moderator.$Shape
              */
 
             /**
-             * Constructs a new Admin.
+             * Constructs a new Moderator.
              * @memberof group_call.ParticipantToParticipant
-             * @classdesc Represents an Admin.
+             * @classdesc Represents a Moderator.
              * @constructor
-             * @param {group_call.ParticipantToParticipant.Admin.$Properties=} [properties] Properties to set
+             * @param {group_call.ParticipantToParticipant.Moderator.$Properties=} [properties] Properties to set
              * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
              */
-            const Admin = function (properties) {
+            const Moderator = function (properties) {
                 if (properties)
                     for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
                         if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -16348,15 +17050,15 @@ export const group_call = $root.group_call = (() => {
             };
 
             /**
-             * Encodes the specified Admin message. Does not implicitly {@link group_call.ParticipantToParticipant.Admin.verify|verify} messages.
+             * Encodes the specified Moderator message. Does not implicitly {@link group_call.ParticipantToParticipant.Moderator.verify|verify} messages.
              * @function encode
-             * @memberof group_call.ParticipantToParticipant.Admin
+             * @memberof group_call.ParticipantToParticipant.Moderator
              * @static
-             * @param {group_call.ParticipantToParticipant.Admin} message Admin message or plain object to encode
+             * @param {group_call.ParticipantToParticipant.Moderator} message Moderator message or plain object to encode
              * @param {$protobuf.Writer} [writer] Writer to encode to
              * @returns {$protobuf.Writer} Writer
              */
-            Admin.encode = function (message, writer, _depth) {
+            Moderator.encode = function (message, writer, _depth) {
                 if (!writer)
                     writer = $Writer.create();
                 if (_depth === $undefined)
@@ -16370,17 +17072,17 @@ export const group_call = $root.group_call = (() => {
             };
 
             /**
-             * Decodes an Admin message from the specified reader or buffer.
+             * Decodes a Moderator message from the specified reader or buffer.
              * @function decode
-             * @memberof group_call.ParticipantToParticipant.Admin
+             * @memberof group_call.ParticipantToParticipant.Moderator
              * @static
              * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
              * @param {number} [length] Message length if known beforehand
-             * @returns {group_call.ParticipantToParticipant.Admin & group_call.ParticipantToParticipant.Admin.$Shape} Admin
+             * @returns {group_call.ParticipantToParticipant.Moderator & group_call.ParticipantToParticipant.Moderator.$Shape} Moderator
              * @throws {Error} If the payload is not a reader or valid buffer
              * @throws {$protobuf.util.ProtocolError} If required fields are missing
              */
-            Admin.decode = function (reader, length, _end, _depth, _target) {
+            Moderator.decode = function (reader, length, _end, _depth, _target) {
                 if (!(reader instanceof $Reader))
                     reader = $Reader.create(reader);
                 if (_depth === $undefined)
@@ -16397,7 +17099,7 @@ export const group_call = $root.group_call = (() => {
                     length = reader.len;
                     reader.len = end;
                 }
-                message = _target || new $root.group_call.ParticipantToParticipant.Admin();
+                message = _target || new $root.group_call.ParticipantToParticipant.Moderator();
                 while (reader.pos < end) {
                     let start = reader.pos;
                     let tag = reader.tag();
@@ -16421,48 +17123,35 @@ export const group_call = $root.group_call = (() => {
                 return message;
             };
 
-            Admin.Envelope = (function() {
+            Moderator.Envelope = (function() {
 
                 /**
                  * Properties of an Envelope.
-                 * @typedef {Object} group_call.ParticipantToParticipant.Admin.Envelope.$Properties
-                 * @property {group_call.ParticipantToParticipant.Admin.ReportAsAdmin|null} [reportAsAdmin] Envelope reportAsAdmin
-                 * @property {group_call.ParticipantToParticipant.Admin.PromoteToAdmin|null} [promoteToAdmin] Envelope promoteToAdmin
-                 * @property {group_call.ParticipantToParticipant.Admin.ForceLeave|null} [forceLeave] Envelope forceLeave
-                 * @property {group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff|null} [forceCaptureStateOff] Envelope forceCaptureStateOff
-                 * @property {group_call.ParticipantToParticipant.Admin.ForceFocus|null} [forceFocus] Envelope forceFocus
-                 * @property {"reportAsAdmin"|"promoteToAdmin"|"forceLeave"|"forceCaptureStateOff"|"forceFocus"} [content] Envelope content
+                 * @typedef {Object} group_call.ParticipantToParticipant.Moderator.Envelope.$Properties
+                 * @property {Uint8Array|null} [content] Envelope content
+                 * @property {Uint8Array|null} [signature] Envelope signature
                  * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
                  */
 
                 /**
                  * Properties of an Envelope.
-                 * @memberof group_call.ParticipantToParticipant.Admin
+                 * @memberof group_call.ParticipantToParticipant.Moderator
                  * @interface IEnvelope
-                 * @augments group_call.ParticipantToParticipant.Admin.Envelope.$Properties
-                 * @deprecated Use group_call.ParticipantToParticipant.Admin.Envelope.$Properties instead.
+                 * @augments group_call.ParticipantToParticipant.Moderator.Envelope.$Properties
+                 * @deprecated Use group_call.ParticipantToParticipant.Moderator.Envelope.$Properties instead.
                  */
 
                 /**
-                 * Narrowed shape of an Envelope.
-                 * @typedef {{
-                 *   reportAsAdmin?: group_call.ParticipantToParticipant.Admin.ReportAsAdmin.$Shape|null;
-                 *   promoteToAdmin?: group_call.ParticipantToParticipant.Admin.PromoteToAdmin.$Shape|null;
-                 *   forceLeave?: group_call.ParticipantToParticipant.Admin.ForceLeave.$Shape|null;
-                 *   forceCaptureStateOff?: group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.$Shape|null;
-                 *   forceFocus?: group_call.ParticipantToParticipant.Admin.ForceFocus.$Shape|null;
-                 *   $unknowns?: Array.<Uint8Array>;
-                 * } & (
-                 *   ({ content?: undefined; reportAsAdmin?: null; promoteToAdmin?: null; forceLeave?: null; forceCaptureStateOff?: null; forceFocus?: null }|{ content?: "reportAsAdmin"; reportAsAdmin: group_call.ParticipantToParticipant.Admin.ReportAsAdmin.$Shape; promoteToAdmin?: null; forceLeave?: null; forceCaptureStateOff?: null; forceFocus?: null }|{ content?: "promoteToAdmin"; reportAsAdmin?: null; promoteToAdmin: group_call.ParticipantToParticipant.Admin.PromoteToAdmin.$Shape; forceLeave?: null; forceCaptureStateOff?: null; forceFocus?: null }|{ content?: "forceLeave"; reportAsAdmin?: null; promoteToAdmin?: null; forceLeave: group_call.ParticipantToParticipant.Admin.ForceLeave.$Shape; forceCaptureStateOff?: null; forceFocus?: null }|{ content?: "forceCaptureStateOff"; reportAsAdmin?: null; promoteToAdmin?: null; forceLeave?: null; forceCaptureStateOff: group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.$Shape; forceFocus?: null }|{ content?: "forceFocus"; reportAsAdmin?: null; promoteToAdmin?: null; forceLeave?: null; forceCaptureStateOff?: null; forceFocus: group_call.ParticipantToParticipant.Admin.ForceFocus.$Shape })
-                 * )} group_call.ParticipantToParticipant.Admin.Envelope.$Shape
+                 * Shape of an Envelope.
+                 * @typedef {group_call.ParticipantToParticipant.Moderator.Envelope.$Properties} group_call.ParticipantToParticipant.Moderator.Envelope.$Shape
                  */
 
                 /**
                  * Constructs a new Envelope.
-                 * @memberof group_call.ParticipantToParticipant.Admin
+                 * @memberof group_call.ParticipantToParticipant.Moderator
                  * @classdesc Represents an Envelope.
                  * @constructor
-                 * @param {group_call.ParticipantToParticipant.Admin.Envelope.$Properties=} [properties] Properties to set
+                 * @param {group_call.ParticipantToParticipant.Moderator.Envelope.$Properties=} [properties] Properties to set
                  * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
                  */
                 const Envelope = function (properties) {
@@ -16473,65 +17162,27 @@ export const group_call = $root.group_call = (() => {
                 };
 
                 /**
-                 * Envelope reportAsAdmin.
-                 * @member {group_call.ParticipantToParticipant.Admin.ReportAsAdmin|null|undefined} reportAsAdmin
-                 * @memberof group_call.ParticipantToParticipant.Admin.Envelope
-                 * @instance
-                 */
-                Envelope.prototype.reportAsAdmin = null;
-
-                /**
-                 * Envelope promoteToAdmin.
-                 * @member {group_call.ParticipantToParticipant.Admin.PromoteToAdmin|null|undefined} promoteToAdmin
-                 * @memberof group_call.ParticipantToParticipant.Admin.Envelope
-                 * @instance
-                 */
-                Envelope.prototype.promoteToAdmin = null;
-
-                /**
-                 * Envelope forceLeave.
-                 * @member {group_call.ParticipantToParticipant.Admin.ForceLeave|null|undefined} forceLeave
-                 * @memberof group_call.ParticipantToParticipant.Admin.Envelope
-                 * @instance
-                 */
-                Envelope.prototype.forceLeave = null;
-
-                /**
-                 * Envelope forceCaptureStateOff.
-                 * @member {group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff|null|undefined} forceCaptureStateOff
-                 * @memberof group_call.ParticipantToParticipant.Admin.Envelope
-                 * @instance
-                 */
-                Envelope.prototype.forceCaptureStateOff = null;
-
-                /**
-                 * Envelope forceFocus.
-                 * @member {group_call.ParticipantToParticipant.Admin.ForceFocus|null|undefined} forceFocus
-                 * @memberof group_call.ParticipantToParticipant.Admin.Envelope
-                 * @instance
-                 */
-                Envelope.prototype.forceFocus = null;
-
-                // OneOf field names bound to virtual getters and setters
-                let $oneOfFields;
-
-                /**
                  * Envelope content.
-                 * @member {"reportAsAdmin"|"promoteToAdmin"|"forceLeave"|"forceCaptureStateOff"|"forceFocus"|undefined} content
-                 * @memberof group_call.ParticipantToParticipant.Admin.Envelope
+                 * @member {Uint8Array} content
+                 * @memberof group_call.ParticipantToParticipant.Moderator.Envelope
                  * @instance
                  */
-                $Object.defineProperty(Envelope.prototype, "content", {
-                    get: $util.oneOfGetter($oneOfFields = ["reportAsAdmin", "promoteToAdmin", "forceLeave", "forceCaptureStateOff", "forceFocus"]),
-                    set: $util.oneOfSetter($oneOfFields)
-                });
+                Envelope.prototype.content = $util.newBuffer([]);
 
                 /**
-                 * Encodes the specified Envelope message. Does not implicitly {@link group_call.ParticipantToParticipant.Admin.Envelope.verify|verify} messages.
+                 * Envelope signature.
+                 * @member {Uint8Array} signature
+                 * @memberof group_call.ParticipantToParticipant.Moderator.Envelope
+                 * @instance
+                 */
+                Envelope.prototype.signature = $util.newBuffer([]);
+
+                /**
+                 * Encodes the specified Envelope message. Does not implicitly {@link group_call.ParticipantToParticipant.Moderator.Envelope.verify|verify} messages.
                  * @function encode
-                 * @memberof group_call.ParticipantToParticipant.Admin.Envelope
+                 * @memberof group_call.ParticipantToParticipant.Moderator.Envelope
                  * @static
-                 * @param {group_call.ParticipantToParticipant.Admin.Envelope} message Envelope message or plain object to encode
+                 * @param {group_call.ParticipantToParticipant.Moderator.Envelope} message Envelope message or plain object to encode
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
@@ -16542,16 +17193,10 @@ export const group_call = $root.group_call = (() => {
                         _depth = 0;
                     if (_depth > $util.recursionLimit)
                         throw $Error("max depth exceeded");
-                    if (message.reportAsAdmin != null && $Object.hasOwnProperty.call(message, "reportAsAdmin"))
-                        $root.group_call.ParticipantToParticipant.Admin.ReportAsAdmin.encode(message.reportAsAdmin, writer.uint32(/* id 1, wireType 2 =*/10).fork(), _depth + 1).ldelim();
-                    if (message.promoteToAdmin != null && $Object.hasOwnProperty.call(message, "promoteToAdmin"))
-                        $root.group_call.ParticipantToParticipant.Admin.PromoteToAdmin.encode(message.promoteToAdmin, writer.uint32(/* id 2, wireType 2 =*/18).fork(), _depth + 1).ldelim();
-                    if (message.forceLeave != null && $Object.hasOwnProperty.call(message, "forceLeave"))
-                        $root.group_call.ParticipantToParticipant.Admin.ForceLeave.encode(message.forceLeave, writer.uint32(/* id 3, wireType 2 =*/26).fork(), _depth + 1).ldelim();
-                    if (message.forceCaptureStateOff != null && $Object.hasOwnProperty.call(message, "forceCaptureStateOff"))
-                        $root.group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.encode(message.forceCaptureStateOff, writer.uint32(/* id 4, wireType 2 =*/34).fork(), _depth + 1).ldelim();
-                    if (message.forceFocus != null && $Object.hasOwnProperty.call(message, "forceFocus"))
-                        $root.group_call.ParticipantToParticipant.Admin.ForceFocus.encode(message.forceFocus, writer.uint32(/* id 5, wireType 2 =*/42).fork(), _depth + 1).ldelim();
+                    if (message.content != null && $Object.hasOwnProperty.call(message, "content") && message.content.length)
+                        writer.uint32(/* id 1, wireType 2 =*/10).bytes(message.content);
+                    if (message.signature != null && $Object.hasOwnProperty.call(message, "signature") && message.signature.length)
+                        writer.uint32(/* id 2, wireType 2 =*/18).bytes(message.signature);
                     if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
                         for (let i = 0; i < message.$unknowns.length; ++i)
                             writer.raw(message.$unknowns[i]);
@@ -16561,11 +17206,11 @@ export const group_call = $root.group_call = (() => {
                 /**
                  * Decodes an Envelope message from the specified reader or buffer.
                  * @function decode
-                 * @memberof group_call.ParticipantToParticipant.Admin.Envelope
+                 * @memberof group_call.ParticipantToParticipant.Moderator.Envelope
                  * @static
                  * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
                  * @param {number} [length] Message length if known beforehand
-                 * @returns {group_call.ParticipantToParticipant.Admin.Envelope & group_call.ParticipantToParticipant.Admin.Envelope.$Shape} Envelope
+                 * @returns {group_call.ParticipantToParticipant.Moderator.Envelope & group_call.ParticipantToParticipant.Moderator.Envelope.$Shape} Envelope
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
@@ -16576,7 +17221,7 @@ export const group_call = $root.group_call = (() => {
                         _depth = 0;
                     if (_depth > $Reader.recursionLimit)
                         throw $Error("max depth exceeded");
-                    let end, message;
+                    let end, message, value;
                     if (length === $undefined)
                         end = reader.len;
                     else {
@@ -16586,7 +17231,7 @@ export const group_call = $root.group_call = (() => {
                         length = reader.len;
                         reader.len = end;
                     }
-                    message = _target || new $root.group_call.ParticipantToParticipant.Admin.Envelope();
+                    message = _target || new $root.group_call.ParticipantToParticipant.Moderator.Envelope();
                     while (reader.pos < end) {
                         let start = reader.pos;
                         let tag = reader.tag();
@@ -16599,36 +17244,19 @@ export const group_call = $root.group_call = (() => {
                         case 1: {
                                 if (wireType !== 2)
                                     break;
-                                message.reportAsAdmin = $root.group_call.ParticipantToParticipant.Admin.ReportAsAdmin.decode(reader, reader.size(), $undefined, _depth + 1, message.reportAsAdmin);
-                                message.content = "reportAsAdmin";
+                                if ((value = reader.bytes()).length)
+                                    message.content = value;
+                                else
+                                    delete message.content;
                                 continue;
                             }
                         case 2: {
                                 if (wireType !== 2)
                                     break;
-                                message.promoteToAdmin = $root.group_call.ParticipantToParticipant.Admin.PromoteToAdmin.decode(reader, reader.size(), $undefined, _depth + 1, message.promoteToAdmin);
-                                message.content = "promoteToAdmin";
-                                continue;
-                            }
-                        case 3: {
-                                if (wireType !== 2)
-                                    break;
-                                message.forceLeave = $root.group_call.ParticipantToParticipant.Admin.ForceLeave.decode(reader, reader.size(), $undefined, _depth + 1, message.forceLeave);
-                                message.content = "forceLeave";
-                                continue;
-                            }
-                        case 4: {
-                                if (wireType !== 2)
-                                    break;
-                                message.forceCaptureStateOff = $root.group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.decode(reader, reader.size(), $undefined, _depth + 1, message.forceCaptureStateOff);
-                                message.content = "forceCaptureStateOff";
-                                continue;
-                            }
-                        case 5: {
-                                if (wireType !== 2)
-                                    break;
-                                message.forceFocus = $root.group_call.ParticipantToParticipant.Admin.ForceFocus.decode(reader, reader.size(), $undefined, _depth + 1, message.forceFocus);
-                                message.content = "forceFocus";
+                                if ((value = reader.bytes()).length)
+                                    message.signature = value;
+                                else
+                                    delete message.signature;
                                 continue;
                             }
                         }
@@ -16648,39 +17276,250 @@ export const group_call = $root.group_call = (() => {
                     return message;
                 };
 
+                Envelope.Content = (function() {
+
+                    /**
+                     * Properties of a Content.
+                     * @typedef {Object} group_call.ParticipantToParticipant.Moderator.Envelope.Content.$Properties
+                     * @property {group_call.ParticipantToParticipant.Moderator.ReportAsModerator|null} [reportAsModerator] Content reportAsModerator
+                     * @property {group_call.ParticipantToParticipant.Moderator.PromoteToModerator|null} [promoteToModerator] Content promoteToModerator
+                     * @property {group_call.ParticipantToParticipant.Moderator.ForceLeave|null} [forceLeave] Content forceLeave
+                     * @property {group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff|null} [forceCaptureStateOff] Content forceCaptureStateOff
+                     * @property {"reportAsModerator"|"promoteToModerator"|"forceLeave"|"forceCaptureStateOff"} [content] Content content
+                     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+                     */
+
+                    /**
+                     * Properties of a Content.
+                     * @memberof group_call.ParticipantToParticipant.Moderator.Envelope
+                     * @interface IContent
+                     * @augments group_call.ParticipantToParticipant.Moderator.Envelope.Content.$Properties
+                     * @deprecated Use group_call.ParticipantToParticipant.Moderator.Envelope.Content.$Properties instead.
+                     */
+
+                    /**
+                     * Narrowed shape of a Content.
+                     * @typedef {{
+                     *   reportAsModerator?: group_call.ParticipantToParticipant.Moderator.ReportAsModerator.$Shape|null;
+                     *   promoteToModerator?: group_call.ParticipantToParticipant.Moderator.PromoteToModerator.$Shape|null;
+                     *   forceLeave?: group_call.ParticipantToParticipant.Moderator.ForceLeave.$Shape|null;
+                     *   forceCaptureStateOff?: group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.$Shape|null;
+                     *   $unknowns?: Array.<Uint8Array>;
+                     * } & (
+                     *   ({ content?: undefined; reportAsModerator?: null; promoteToModerator?: null; forceLeave?: null; forceCaptureStateOff?: null }|{ content?: "reportAsModerator"; reportAsModerator: group_call.ParticipantToParticipant.Moderator.ReportAsModerator.$Shape; promoteToModerator?: null; forceLeave?: null; forceCaptureStateOff?: null }|{ content?: "promoteToModerator"; reportAsModerator?: null; promoteToModerator: group_call.ParticipantToParticipant.Moderator.PromoteToModerator.$Shape; forceLeave?: null; forceCaptureStateOff?: null }|{ content?: "forceLeave"; reportAsModerator?: null; promoteToModerator?: null; forceLeave: group_call.ParticipantToParticipant.Moderator.ForceLeave.$Shape; forceCaptureStateOff?: null }|{ content?: "forceCaptureStateOff"; reportAsModerator?: null; promoteToModerator?: null; forceLeave?: null; forceCaptureStateOff: group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.$Shape })
+                     * )} group_call.ParticipantToParticipant.Moderator.Envelope.Content.$Shape
+                     */
+
+                    /**
+                     * Constructs a new Content.
+                     * @memberof group_call.ParticipantToParticipant.Moderator.Envelope
+                     * @classdesc Represents a Content.
+                     * @constructor
+                     * @param {group_call.ParticipantToParticipant.Moderator.Envelope.Content.$Properties=} [properties] Properties to set
+                     * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+                     */
+                    const Content = function (properties) {
+                        if (properties)
+                            for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                                if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                                    this[keys[i]] = properties[keys[i]];
+                    };
+
+                    /**
+                     * Content reportAsModerator.
+                     * @member {group_call.ParticipantToParticipant.Moderator.ReportAsModerator|null|undefined} reportAsModerator
+                     * @memberof group_call.ParticipantToParticipant.Moderator.Envelope.Content
+                     * @instance
+                     */
+                    Content.prototype.reportAsModerator = null;
+
+                    /**
+                     * Content promoteToModerator.
+                     * @member {group_call.ParticipantToParticipant.Moderator.PromoteToModerator|null|undefined} promoteToModerator
+                     * @memberof group_call.ParticipantToParticipant.Moderator.Envelope.Content
+                     * @instance
+                     */
+                    Content.prototype.promoteToModerator = null;
+
+                    /**
+                     * Content forceLeave.
+                     * @member {group_call.ParticipantToParticipant.Moderator.ForceLeave|null|undefined} forceLeave
+                     * @memberof group_call.ParticipantToParticipant.Moderator.Envelope.Content
+                     * @instance
+                     */
+                    Content.prototype.forceLeave = null;
+
+                    /**
+                     * Content forceCaptureStateOff.
+                     * @member {group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff|null|undefined} forceCaptureStateOff
+                     * @memberof group_call.ParticipantToParticipant.Moderator.Envelope.Content
+                     * @instance
+                     */
+                    Content.prototype.forceCaptureStateOff = null;
+
+                    // OneOf field names bound to virtual getters and setters
+                    let $oneOfFields;
+
+                    /**
+                     * Content content.
+                     * @member {"reportAsModerator"|"promoteToModerator"|"forceLeave"|"forceCaptureStateOff"|undefined} content
+                     * @memberof group_call.ParticipantToParticipant.Moderator.Envelope.Content
+                     * @instance
+                     */
+                    $Object.defineProperty(Content.prototype, "content", {
+                        get: $util.oneOfGetter($oneOfFields = ["reportAsModerator", "promoteToModerator", "forceLeave", "forceCaptureStateOff"]),
+                        set: $util.oneOfSetter($oneOfFields)
+                    });
+
+                    /**
+                     * Encodes the specified Content message. Does not implicitly {@link group_call.ParticipantToParticipant.Moderator.Envelope.Content.verify|verify} messages.
+                     * @function encode
+                     * @memberof group_call.ParticipantToParticipant.Moderator.Envelope.Content
+                     * @static
+                     * @param {group_call.ParticipantToParticipant.Moderator.Envelope.Content} message Content message or plain object to encode
+                     * @param {$protobuf.Writer} [writer] Writer to encode to
+                     * @returns {$protobuf.Writer} Writer
+                     */
+                    Content.encode = function (message, writer, _depth) {
+                        if (!writer)
+                            writer = $Writer.create();
+                        if (_depth === $undefined)
+                            _depth = 0;
+                        if (_depth > $util.recursionLimit)
+                            throw $Error("max depth exceeded");
+                        if (message.reportAsModerator != null && $Object.hasOwnProperty.call(message, "reportAsModerator"))
+                            $root.group_call.ParticipantToParticipant.Moderator.ReportAsModerator.encode(message.reportAsModerator, writer.uint32(/* id 1, wireType 2 =*/10).fork(), _depth + 1).ldelim();
+                        if (message.promoteToModerator != null && $Object.hasOwnProperty.call(message, "promoteToModerator"))
+                            $root.group_call.ParticipantToParticipant.Moderator.PromoteToModerator.encode(message.promoteToModerator, writer.uint32(/* id 2, wireType 2 =*/18).fork(), _depth + 1).ldelim();
+                        if (message.forceLeave != null && $Object.hasOwnProperty.call(message, "forceLeave"))
+                            $root.group_call.ParticipantToParticipant.Moderator.ForceLeave.encode(message.forceLeave, writer.uint32(/* id 3, wireType 2 =*/26).fork(), _depth + 1).ldelim();
+                        if (message.forceCaptureStateOff != null && $Object.hasOwnProperty.call(message, "forceCaptureStateOff"))
+                            $root.group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.encode(message.forceCaptureStateOff, writer.uint32(/* id 4, wireType 2 =*/34).fork(), _depth + 1).ldelim();
+                        if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                            for (let i = 0; i < message.$unknowns.length; ++i)
+                                writer.raw(message.$unknowns[i]);
+                        return writer;
+                    };
+
+                    /**
+                     * Decodes a Content message from the specified reader or buffer.
+                     * @function decode
+                     * @memberof group_call.ParticipantToParticipant.Moderator.Envelope.Content
+                     * @static
+                     * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+                     * @param {number} [length] Message length if known beforehand
+                     * @returns {group_call.ParticipantToParticipant.Moderator.Envelope.Content & group_call.ParticipantToParticipant.Moderator.Envelope.Content.$Shape} Content
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    Content.decode = function (reader, length, _end, _depth, _target) {
+                        if (!(reader instanceof $Reader))
+                            reader = $Reader.create(reader);
+                        if (_depth === $undefined)
+                            _depth = 0;
+                        if (_depth > $Reader.recursionLimit)
+                            throw $Error("max depth exceeded");
+                        let end, message;
+                        if (length === $undefined)
+                            end = reader.len;
+                        else {
+                            end = reader.pos + length;
+                            if (end > reader.len)
+                                throw $RangeError("index out of range");
+                            length = reader.len;
+                            reader.len = end;
+                        }
+                        message = _target || new $root.group_call.ParticipantToParticipant.Moderator.Envelope.Content();
+                        while (reader.pos < end) {
+                            let start = reader.pos;
+                            let tag = reader.tag();
+                            if (tag === _end) {
+                                _end = $undefined;
+                                break;
+                            }
+                            let wireType = tag & 7;
+                            switch (tag >>>= 3) {
+                            case 1: {
+                                    if (wireType !== 2)
+                                        break;
+                                    message.reportAsModerator = $root.group_call.ParticipantToParticipant.Moderator.ReportAsModerator.decode(reader, reader.size(), $undefined, _depth + 1, message.reportAsModerator);
+                                    message.content = "reportAsModerator";
+                                    continue;
+                                }
+                            case 2: {
+                                    if (wireType !== 2)
+                                        break;
+                                    message.promoteToModerator = $root.group_call.ParticipantToParticipant.Moderator.PromoteToModerator.decode(reader, reader.size(), $undefined, _depth + 1, message.promoteToModerator);
+                                    message.content = "promoteToModerator";
+                                    continue;
+                                }
+                            case 3: {
+                                    if (wireType !== 2)
+                                        break;
+                                    message.forceLeave = $root.group_call.ParticipantToParticipant.Moderator.ForceLeave.decode(reader, reader.size(), $undefined, _depth + 1, message.forceLeave);
+                                    message.content = "forceLeave";
+                                    continue;
+                                }
+                            case 4: {
+                                    if (wireType !== 2)
+                                        break;
+                                    message.forceCaptureStateOff = $root.group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.decode(reader, reader.size(), $undefined, _depth + 1, message.forceCaptureStateOff);
+                                    message.content = "forceCaptureStateOff";
+                                    continue;
+                                }
+                            }
+                            reader.skipType(wireType, _depth, tag);
+                            if (!reader.discardUnknown) {
+                                $util.makeProp(message, "$unknowns", false);
+                                (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                            }
+                        }
+                        if (length !== $undefined) {
+                            if (reader.pos !== end)
+                                throw $RangeError("index out of range");
+                            reader.len = length;
+                        }
+                        if (_end !== $undefined)
+                            throw $Error("missing end group");
+                        return message;
+                    };
+
+                    return Content;
+                })();
+
                 return Envelope;
             })();
 
-            Admin.ReportAsAdmin = (function() {
+            Moderator.ReportAsModerator = (function() {
 
                 /**
-                 * Properties of a ReportAsAdmin.
-                 * @typedef {Object} group_call.ParticipantToParticipant.Admin.ReportAsAdmin.$Properties
+                 * Properties of a ReportAsModerator.
+                 * @typedef {Object} group_call.ParticipantToParticipant.Moderator.ReportAsModerator.$Properties
                  * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
                  */
 
                 /**
-                 * Properties of a ReportAsAdmin.
-                 * @memberof group_call.ParticipantToParticipant.Admin
-                 * @interface IReportAsAdmin
-                 * @augments group_call.ParticipantToParticipant.Admin.ReportAsAdmin.$Properties
-                 * @deprecated Use group_call.ParticipantToParticipant.Admin.ReportAsAdmin.$Properties instead.
+                 * Properties of a ReportAsModerator.
+                 * @memberof group_call.ParticipantToParticipant.Moderator
+                 * @interface IReportAsModerator
+                 * @augments group_call.ParticipantToParticipant.Moderator.ReportAsModerator.$Properties
+                 * @deprecated Use group_call.ParticipantToParticipant.Moderator.ReportAsModerator.$Properties instead.
                  */
 
                 /**
-                 * Shape of a ReportAsAdmin.
-                 * @typedef {group_call.ParticipantToParticipant.Admin.ReportAsAdmin.$Properties} group_call.ParticipantToParticipant.Admin.ReportAsAdmin.$Shape
+                 * Shape of a ReportAsModerator.
+                 * @typedef {group_call.ParticipantToParticipant.Moderator.ReportAsModerator.$Properties} group_call.ParticipantToParticipant.Moderator.ReportAsModerator.$Shape
                  */
 
                 /**
-                 * Constructs a new ReportAsAdmin.
-                 * @memberof group_call.ParticipantToParticipant.Admin
-                 * @classdesc Represents a ReportAsAdmin.
+                 * Constructs a new ReportAsModerator.
+                 * @memberof group_call.ParticipantToParticipant.Moderator
+                 * @classdesc Represents a ReportAsModerator.
                  * @constructor
-                 * @param {group_call.ParticipantToParticipant.Admin.ReportAsAdmin.$Properties=} [properties] Properties to set
+                 * @param {group_call.ParticipantToParticipant.Moderator.ReportAsModerator.$Properties=} [properties] Properties to set
                  * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
                  */
-                const ReportAsAdmin = function (properties) {
+                const ReportAsModerator = function (properties) {
                     if (properties)
                         for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
                             if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -16688,15 +17527,15 @@ export const group_call = $root.group_call = (() => {
                 };
 
                 /**
-                 * Encodes the specified ReportAsAdmin message. Does not implicitly {@link group_call.ParticipantToParticipant.Admin.ReportAsAdmin.verify|verify} messages.
+                 * Encodes the specified ReportAsModerator message. Does not implicitly {@link group_call.ParticipantToParticipant.Moderator.ReportAsModerator.verify|verify} messages.
                  * @function encode
-                 * @memberof group_call.ParticipantToParticipant.Admin.ReportAsAdmin
+                 * @memberof group_call.ParticipantToParticipant.Moderator.ReportAsModerator
                  * @static
-                 * @param {group_call.ParticipantToParticipant.Admin.ReportAsAdmin} message ReportAsAdmin message or plain object to encode
+                 * @param {group_call.ParticipantToParticipant.Moderator.ReportAsModerator} message ReportAsModerator message or plain object to encode
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                ReportAsAdmin.encode = function (message, writer, _depth) {
+                ReportAsModerator.encode = function (message, writer, _depth) {
                     if (!writer)
                         writer = $Writer.create();
                     if (_depth === $undefined)
@@ -16710,17 +17549,17 @@ export const group_call = $root.group_call = (() => {
                 };
 
                 /**
-                 * Decodes a ReportAsAdmin message from the specified reader or buffer.
+                 * Decodes a ReportAsModerator message from the specified reader or buffer.
                  * @function decode
-                 * @memberof group_call.ParticipantToParticipant.Admin.ReportAsAdmin
+                 * @memberof group_call.ParticipantToParticipant.Moderator.ReportAsModerator
                  * @static
                  * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
                  * @param {number} [length] Message length if known beforehand
-                 * @returns {group_call.ParticipantToParticipant.Admin.ReportAsAdmin & group_call.ParticipantToParticipant.Admin.ReportAsAdmin.$Shape} ReportAsAdmin
+                 * @returns {group_call.ParticipantToParticipant.Moderator.ReportAsModerator & group_call.ParticipantToParticipant.Moderator.ReportAsModerator.$Shape} ReportAsModerator
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                ReportAsAdmin.decode = function (reader, length, _end, _depth, _target) {
+                ReportAsModerator.decode = function (reader, length, _end, _depth, _target) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
                     if (_depth === $undefined)
@@ -16737,7 +17576,7 @@ export const group_call = $root.group_call = (() => {
                         length = reader.len;
                         reader.len = end;
                     }
-                    message = _target || new $root.group_call.ParticipantToParticipant.Admin.ReportAsAdmin();
+                    message = _target || new $root.group_call.ParticipantToParticipant.Moderator.ReportAsModerator();
                     while (reader.pos < end) {
                         let start = reader.pos;
                         let tag = reader.tag();
@@ -16761,40 +17600,40 @@ export const group_call = $root.group_call = (() => {
                     return message;
                 };
 
-                return ReportAsAdmin;
+                return ReportAsModerator;
             })();
 
-            Admin.PromoteToAdmin = (function() {
+            Moderator.PromoteToModerator = (function() {
 
                 /**
-                 * Properties of a PromoteToAdmin.
-                 * @typedef {Object} group_call.ParticipantToParticipant.Admin.PromoteToAdmin.$Properties
-                 * @property {Uint8Array|null} [gcak] PromoteToAdmin gcak
+                 * Properties of a PromoteToModerator.
+                 * @typedef {Object} group_call.ParticipantToParticipant.Moderator.PromoteToModerator.$Properties
+                 * @property {Uint8Array|null} [gcmk] PromoteToModerator gcmk
                  * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
                  */
 
                 /**
-                 * Properties of a PromoteToAdmin.
-                 * @memberof group_call.ParticipantToParticipant.Admin
-                 * @interface IPromoteToAdmin
-                 * @augments group_call.ParticipantToParticipant.Admin.PromoteToAdmin.$Properties
-                 * @deprecated Use group_call.ParticipantToParticipant.Admin.PromoteToAdmin.$Properties instead.
+                 * Properties of a PromoteToModerator.
+                 * @memberof group_call.ParticipantToParticipant.Moderator
+                 * @interface IPromoteToModerator
+                 * @augments group_call.ParticipantToParticipant.Moderator.PromoteToModerator.$Properties
+                 * @deprecated Use group_call.ParticipantToParticipant.Moderator.PromoteToModerator.$Properties instead.
                  */
 
                 /**
-                 * Shape of a PromoteToAdmin.
-                 * @typedef {group_call.ParticipantToParticipant.Admin.PromoteToAdmin.$Properties} group_call.ParticipantToParticipant.Admin.PromoteToAdmin.$Shape
+                 * Shape of a PromoteToModerator.
+                 * @typedef {group_call.ParticipantToParticipant.Moderator.PromoteToModerator.$Properties} group_call.ParticipantToParticipant.Moderator.PromoteToModerator.$Shape
                  */
 
                 /**
-                 * Constructs a new PromoteToAdmin.
-                 * @memberof group_call.ParticipantToParticipant.Admin
-                 * @classdesc Represents a PromoteToAdmin.
+                 * Constructs a new PromoteToModerator.
+                 * @memberof group_call.ParticipantToParticipant.Moderator
+                 * @classdesc Represents a PromoteToModerator.
                  * @constructor
-                 * @param {group_call.ParticipantToParticipant.Admin.PromoteToAdmin.$Properties=} [properties] Properties to set
+                 * @param {group_call.ParticipantToParticipant.Moderator.PromoteToModerator.$Properties=} [properties] Properties to set
                  * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
                  */
-                const PromoteToAdmin = function (properties) {
+                const PromoteToModerator = function (properties) {
                     if (properties)
                         for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
                             if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -16802,31 +17641,31 @@ export const group_call = $root.group_call = (() => {
                 };
 
                 /**
-                 * PromoteToAdmin gcak.
-                 * @member {Uint8Array} gcak
-                 * @memberof group_call.ParticipantToParticipant.Admin.PromoteToAdmin
+                 * PromoteToModerator gcmk.
+                 * @member {Uint8Array} gcmk
+                 * @memberof group_call.ParticipantToParticipant.Moderator.PromoteToModerator
                  * @instance
                  */
-                PromoteToAdmin.prototype.gcak = $util.newBuffer([]);
+                PromoteToModerator.prototype.gcmk = $util.newBuffer([]);
 
                 /**
-                 * Encodes the specified PromoteToAdmin message. Does not implicitly {@link group_call.ParticipantToParticipant.Admin.PromoteToAdmin.verify|verify} messages.
+                 * Encodes the specified PromoteToModerator message. Does not implicitly {@link group_call.ParticipantToParticipant.Moderator.PromoteToModerator.verify|verify} messages.
                  * @function encode
-                 * @memberof group_call.ParticipantToParticipant.Admin.PromoteToAdmin
+                 * @memberof group_call.ParticipantToParticipant.Moderator.PromoteToModerator
                  * @static
-                 * @param {group_call.ParticipantToParticipant.Admin.PromoteToAdmin} message PromoteToAdmin message or plain object to encode
+                 * @param {group_call.ParticipantToParticipant.Moderator.PromoteToModerator} message PromoteToModerator message or plain object to encode
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
-                PromoteToAdmin.encode = function (message, writer, _depth) {
+                PromoteToModerator.encode = function (message, writer, _depth) {
                     if (!writer)
                         writer = $Writer.create();
                     if (_depth === $undefined)
                         _depth = 0;
                     if (_depth > $util.recursionLimit)
                         throw $Error("max depth exceeded");
-                    if (message.gcak != null && $Object.hasOwnProperty.call(message, "gcak") && message.gcak.length)
-                        writer.uint32(/* id 1, wireType 2 =*/10).bytes(message.gcak);
+                    if (message.gcmk != null && $Object.hasOwnProperty.call(message, "gcmk") && message.gcmk.length)
+                        writer.uint32(/* id 1, wireType 2 =*/10).bytes(message.gcmk);
                     if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
                         for (let i = 0; i < message.$unknowns.length; ++i)
                             writer.raw(message.$unknowns[i]);
@@ -16834,17 +17673,17 @@ export const group_call = $root.group_call = (() => {
                 };
 
                 /**
-                 * Decodes a PromoteToAdmin message from the specified reader or buffer.
+                 * Decodes a PromoteToModerator message from the specified reader or buffer.
                  * @function decode
-                 * @memberof group_call.ParticipantToParticipant.Admin.PromoteToAdmin
+                 * @memberof group_call.ParticipantToParticipant.Moderator.PromoteToModerator
                  * @static
                  * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
                  * @param {number} [length] Message length if known beforehand
-                 * @returns {group_call.ParticipantToParticipant.Admin.PromoteToAdmin & group_call.ParticipantToParticipant.Admin.PromoteToAdmin.$Shape} PromoteToAdmin
+                 * @returns {group_call.ParticipantToParticipant.Moderator.PromoteToModerator & group_call.ParticipantToParticipant.Moderator.PromoteToModerator.$Shape} PromoteToModerator
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                PromoteToAdmin.decode = function (reader, length, _end, _depth, _target) {
+                PromoteToModerator.decode = function (reader, length, _end, _depth, _target) {
                     if (!(reader instanceof $Reader))
                         reader = $Reader.create(reader);
                     if (_depth === $undefined)
@@ -16861,7 +17700,7 @@ export const group_call = $root.group_call = (() => {
                         length = reader.len;
                         reader.len = end;
                     }
-                    message = _target || new $root.group_call.ParticipantToParticipant.Admin.PromoteToAdmin();
+                    message = _target || new $root.group_call.ParticipantToParticipant.Moderator.PromoteToModerator();
                     while (reader.pos < end) {
                         let start = reader.pos;
                         let tag = reader.tag();
@@ -16875,9 +17714,9 @@ export const group_call = $root.group_call = (() => {
                                 if (wireType !== 2)
                                     break;
                                 if ((value = reader.bytes()).length)
-                                    message.gcak = value;
+                                    message.gcmk = value;
                                 else
-                                    delete message.gcak;
+                                    delete message.gcmk;
                                 continue;
                             }
                         }
@@ -16897,36 +17736,36 @@ export const group_call = $root.group_call = (() => {
                     return message;
                 };
 
-                return PromoteToAdmin;
+                return PromoteToModerator;
             })();
 
-            Admin.ForceLeave = (function() {
+            Moderator.ForceLeave = (function() {
 
                 /**
                  * Properties of a ForceLeave.
-                 * @typedef {Object} group_call.ParticipantToParticipant.Admin.ForceLeave.$Properties
+                 * @typedef {Object} group_call.ParticipantToParticipant.Moderator.ForceLeave.$Properties
                  * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
                  */
 
                 /**
                  * Properties of a ForceLeave.
-                 * @memberof group_call.ParticipantToParticipant.Admin
+                 * @memberof group_call.ParticipantToParticipant.Moderator
                  * @interface IForceLeave
-                 * @augments group_call.ParticipantToParticipant.Admin.ForceLeave.$Properties
-                 * @deprecated Use group_call.ParticipantToParticipant.Admin.ForceLeave.$Properties instead.
+                 * @augments group_call.ParticipantToParticipant.Moderator.ForceLeave.$Properties
+                 * @deprecated Use group_call.ParticipantToParticipant.Moderator.ForceLeave.$Properties instead.
                  */
 
                 /**
                  * Shape of a ForceLeave.
-                 * @typedef {group_call.ParticipantToParticipant.Admin.ForceLeave.$Properties} group_call.ParticipantToParticipant.Admin.ForceLeave.$Shape
+                 * @typedef {group_call.ParticipantToParticipant.Moderator.ForceLeave.$Properties} group_call.ParticipantToParticipant.Moderator.ForceLeave.$Shape
                  */
 
                 /**
                  * Constructs a new ForceLeave.
-                 * @memberof group_call.ParticipantToParticipant.Admin
+                 * @memberof group_call.ParticipantToParticipant.Moderator
                  * @classdesc Represents a ForceLeave.
                  * @constructor
-                 * @param {group_call.ParticipantToParticipant.Admin.ForceLeave.$Properties=} [properties] Properties to set
+                 * @param {group_call.ParticipantToParticipant.Moderator.ForceLeave.$Properties=} [properties] Properties to set
                  * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
                  */
                 const ForceLeave = function (properties) {
@@ -16937,11 +17776,11 @@ export const group_call = $root.group_call = (() => {
                 };
 
                 /**
-                 * Encodes the specified ForceLeave message. Does not implicitly {@link group_call.ParticipantToParticipant.Admin.ForceLeave.verify|verify} messages.
+                 * Encodes the specified ForceLeave message. Does not implicitly {@link group_call.ParticipantToParticipant.Moderator.ForceLeave.verify|verify} messages.
                  * @function encode
-                 * @memberof group_call.ParticipantToParticipant.Admin.ForceLeave
+                 * @memberof group_call.ParticipantToParticipant.Moderator.ForceLeave
                  * @static
-                 * @param {group_call.ParticipantToParticipant.Admin.ForceLeave} message ForceLeave message or plain object to encode
+                 * @param {group_call.ParticipantToParticipant.Moderator.ForceLeave} message ForceLeave message or plain object to encode
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
@@ -16961,11 +17800,11 @@ export const group_call = $root.group_call = (() => {
                 /**
                  * Decodes a ForceLeave message from the specified reader or buffer.
                  * @function decode
-                 * @memberof group_call.ParticipantToParticipant.Admin.ForceLeave
+                 * @memberof group_call.ParticipantToParticipant.Moderator.ForceLeave
                  * @static
                  * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
                  * @param {number} [length] Message length if known beforehand
-                 * @returns {group_call.ParticipantToParticipant.Admin.ForceLeave & group_call.ParticipantToParticipant.Admin.ForceLeave.$Shape} ForceLeave
+                 * @returns {group_call.ParticipantToParticipant.Moderator.ForceLeave & group_call.ParticipantToParticipant.Moderator.ForceLeave.$Shape} ForceLeave
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
@@ -16986,7 +17825,7 @@ export const group_call = $root.group_call = (() => {
                         length = reader.len;
                         reader.len = end;
                     }
-                    message = _target || new $root.group_call.ParticipantToParticipant.Admin.ForceLeave();
+                    message = _target || new $root.group_call.ParticipantToParticipant.Moderator.ForceLeave();
                     while (reader.pos < end) {
                         let start = reader.pos;
                         let tag = reader.tag();
@@ -17013,34 +17852,34 @@ export const group_call = $root.group_call = (() => {
                 return ForceLeave;
             })();
 
-            Admin.ForceCaptureStateOff = (function() {
+            Moderator.ForceCaptureStateOff = (function() {
 
                 /**
                  * Properties of a ForceCaptureStateOff.
-                 * @typedef {Object} group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.$Properties
-                 * @property {group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.Device|null} [device] ForceCaptureStateOff device
+                 * @typedef {Object} group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.$Properties
+                 * @property {group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.Device|null} [device] ForceCaptureStateOff device
                  * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
                  */
 
                 /**
                  * Properties of a ForceCaptureStateOff.
-                 * @memberof group_call.ParticipantToParticipant.Admin
+                 * @memberof group_call.ParticipantToParticipant.Moderator
                  * @interface IForceCaptureStateOff
-                 * @augments group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.$Properties
-                 * @deprecated Use group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.$Properties instead.
+                 * @augments group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.$Properties
+                 * @deprecated Use group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.$Properties instead.
                  */
 
                 /**
                  * Shape of a ForceCaptureStateOff.
-                 * @typedef {group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.$Properties} group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.$Shape
+                 * @typedef {group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.$Properties} group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.$Shape
                  */
 
                 /**
                  * Constructs a new ForceCaptureStateOff.
-                 * @memberof group_call.ParticipantToParticipant.Admin
+                 * @memberof group_call.ParticipantToParticipant.Moderator
                  * @classdesc Represents a ForceCaptureStateOff.
                  * @constructor
-                 * @param {group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.$Properties=} [properties] Properties to set
+                 * @param {group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.$Properties=} [properties] Properties to set
                  * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
                  */
                 const ForceCaptureStateOff = function (properties) {
@@ -17052,18 +17891,18 @@ export const group_call = $root.group_call = (() => {
 
                 /**
                  * ForceCaptureStateOff device.
-                 * @member {group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.Device} device
-                 * @memberof group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff
+                 * @member {group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.Device} device
+                 * @memberof group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff
                  * @instance
                  */
                 ForceCaptureStateOff.prototype.device = 0;
 
                 /**
-                 * Encodes the specified ForceCaptureStateOff message. Does not implicitly {@link group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.verify|verify} messages.
+                 * Encodes the specified ForceCaptureStateOff message. Does not implicitly {@link group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.verify|verify} messages.
                  * @function encode
-                 * @memberof group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff
+                 * @memberof group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff
                  * @static
-                 * @param {group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff} message ForceCaptureStateOff message or plain object to encode
+                 * @param {group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff} message ForceCaptureStateOff message or plain object to encode
                  * @param {$protobuf.Writer} [writer] Writer to encode to
                  * @returns {$protobuf.Writer} Writer
                  */
@@ -17085,11 +17924,11 @@ export const group_call = $root.group_call = (() => {
                 /**
                  * Decodes a ForceCaptureStateOff message from the specified reader or buffer.
                  * @function decode
-                 * @memberof group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff
+                 * @memberof group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff
                  * @static
                  * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
                  * @param {number} [length] Message length if known beforehand
-                 * @returns {group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff & group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.$Shape} ForceCaptureStateOff
+                 * @returns {group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff & group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.$Shape} ForceCaptureStateOff
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
@@ -17110,7 +17949,7 @@ export const group_call = $root.group_call = (() => {
                         length = reader.len;
                         reader.len = end;
                     }
-                    message = _target || new $root.group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff();
+                    message = _target || new $root.group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff();
                     while (reader.pos < end) {
                         let start = reader.pos;
                         let tag = reader.tag();
@@ -17148,7 +17987,7 @@ export const group_call = $root.group_call = (() => {
 
                 /**
                  * Device enum.
-                 * @name group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.Device
+                 * @name group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.Device
                  * @enum {number}
                  * @property {number} ALL=0 ALL value
                  * @property {number} MICROPHONE=1 MICROPHONE value
@@ -17167,143 +18006,7 @@ export const group_call = $root.group_call = (() => {
                 return ForceCaptureStateOff;
             })();
 
-            Admin.ForceFocus = (function() {
-
-                /**
-                 * Properties of a ForceFocus.
-                 * @typedef {Object} group_call.ParticipantToParticipant.Admin.ForceFocus.$Properties
-                 * @property {number|null} [participantId] ForceFocus participantId
-                 * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
-                 */
-
-                /**
-                 * Properties of a ForceFocus.
-                 * @memberof group_call.ParticipantToParticipant.Admin
-                 * @interface IForceFocus
-                 * @augments group_call.ParticipantToParticipant.Admin.ForceFocus.$Properties
-                 * @deprecated Use group_call.ParticipantToParticipant.Admin.ForceFocus.$Properties instead.
-                 */
-
-                /**
-                 * Shape of a ForceFocus.
-                 * @typedef {group_call.ParticipantToParticipant.Admin.ForceFocus.$Properties} group_call.ParticipantToParticipant.Admin.ForceFocus.$Shape
-                 */
-
-                /**
-                 * Constructs a new ForceFocus.
-                 * @memberof group_call.ParticipantToParticipant.Admin
-                 * @classdesc Represents a ForceFocus.
-                 * @constructor
-                 * @param {group_call.ParticipantToParticipant.Admin.ForceFocus.$Properties=} [properties] Properties to set
-                 * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
-                 */
-                const ForceFocus = function (properties) {
-                    if (properties)
-                        for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
-                            if (properties[keys[i]] != null && keys[i] !== "__proto__")
-                                this[keys[i]] = properties[keys[i]];
-                };
-
-                /**
-                 * ForceFocus participantId.
-                 * @member {number} participantId
-                 * @memberof group_call.ParticipantToParticipant.Admin.ForceFocus
-                 * @instance
-                 */
-                ForceFocus.prototype.participantId = 0;
-
-                /**
-                 * Encodes the specified ForceFocus message. Does not implicitly {@link group_call.ParticipantToParticipant.Admin.ForceFocus.verify|verify} messages.
-                 * @function encode
-                 * @memberof group_call.ParticipantToParticipant.Admin.ForceFocus
-                 * @static
-                 * @param {group_call.ParticipantToParticipant.Admin.ForceFocus} message ForceFocus message or plain object to encode
-                 * @param {$protobuf.Writer} [writer] Writer to encode to
-                 * @returns {$protobuf.Writer} Writer
-                 */
-                ForceFocus.encode = function (message, writer, _depth) {
-                    if (!writer)
-                        writer = $Writer.create();
-                    if (_depth === $undefined)
-                        _depth = 0;
-                    if (_depth > $util.recursionLimit)
-                        throw $Error("max depth exceeded");
-                    if (message.participantId != null && $Object.hasOwnProperty.call(message, "participantId") && message.participantId !== 0)
-                        writer.uint32(/* id 1, wireType 0 =*/8).uint32(message.participantId);
-                    if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
-                        for (let i = 0; i < message.$unknowns.length; ++i)
-                            writer.raw(message.$unknowns[i]);
-                    return writer;
-                };
-
-                /**
-                 * Decodes a ForceFocus message from the specified reader or buffer.
-                 * @function decode
-                 * @memberof group_call.ParticipantToParticipant.Admin.ForceFocus
-                 * @static
-                 * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-                 * @param {number} [length] Message length if known beforehand
-                 * @returns {group_call.ParticipantToParticipant.Admin.ForceFocus & group_call.ParticipantToParticipant.Admin.ForceFocus.$Shape} ForceFocus
-                 * @throws {Error} If the payload is not a reader or valid buffer
-                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                 */
-                ForceFocus.decode = function (reader, length, _end, _depth, _target) {
-                    if (!(reader instanceof $Reader))
-                        reader = $Reader.create(reader);
-                    if (_depth === $undefined)
-                        _depth = 0;
-                    if (_depth > $Reader.recursionLimit)
-                        throw $Error("max depth exceeded");
-                    let end, message, value;
-                    if (length === $undefined)
-                        end = reader.len;
-                    else {
-                        end = reader.pos + length;
-                        if (end > reader.len)
-                            throw $RangeError("index out of range");
-                        length = reader.len;
-                        reader.len = end;
-                    }
-                    message = _target || new $root.group_call.ParticipantToParticipant.Admin.ForceFocus();
-                    while (reader.pos < end) {
-                        let start = reader.pos;
-                        let tag = reader.tag();
-                        if (tag === _end) {
-                            _end = $undefined;
-                            break;
-                        }
-                        let wireType = tag & 7;
-                        switch (tag >>>= 3) {
-                        case 1: {
-                                if (wireType !== 0)
-                                    break;
-                                if (value = reader.uint32())
-                                    message.participantId = value;
-                                else
-                                    delete message.participantId;
-                                continue;
-                            }
-                        }
-                        reader.skipType(wireType, _depth, tag);
-                        if (!reader.discardUnknown) {
-                            $util.makeProp(message, "$unknowns", false);
-                            (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
-                        }
-                    }
-                    if (length !== $undefined) {
-                        if (reader.pos !== end)
-                            throw $RangeError("index out of range");
-                        reader.len = length;
-                    }
-                    if (_end !== $undefined)
-                        throw $Error("missing end group");
-                    return message;
-                };
-
-                return ForceFocus;
-            })();
-
-            return Admin;
+            return Moderator;
         })();
 
         ParticipantToParticipant.MediaKey = (function() {
@@ -18327,119 +19030,6 @@ export const group_call = $root.group_call = (() => {
             })();
 
             return CaptureState;
-        })();
-
-        ParticipantToParticipant.HoldState = (function() {
-
-            /**
-             * Properties of a HoldState.
-             * @typedef {Object} group_call.ParticipantToParticipant.HoldState.$Properties
-             * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
-             */
-
-            /**
-             * Properties of a HoldState.
-             * @memberof group_call.ParticipantToParticipant
-             * @interface IHoldState
-             * @augments group_call.ParticipantToParticipant.HoldState.$Properties
-             * @deprecated Use group_call.ParticipantToParticipant.HoldState.$Properties instead.
-             */
-
-            /**
-             * Shape of a HoldState.
-             * @typedef {group_call.ParticipantToParticipant.HoldState.$Properties} group_call.ParticipantToParticipant.HoldState.$Shape
-             */
-
-            /**
-             * Constructs a new HoldState.
-             * @memberof group_call.ParticipantToParticipant
-             * @classdesc Represents a HoldState.
-             * @constructor
-             * @param {group_call.ParticipantToParticipant.HoldState.$Properties=} [properties] Properties to set
-             * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
-             */
-            const HoldState = function (properties) {
-                if (properties)
-                    for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
-                        if (properties[keys[i]] != null && keys[i] !== "__proto__")
-                            this[keys[i]] = properties[keys[i]];
-            };
-
-            /**
-             * Encodes the specified HoldState message. Does not implicitly {@link group_call.ParticipantToParticipant.HoldState.verify|verify} messages.
-             * @function encode
-             * @memberof group_call.ParticipantToParticipant.HoldState
-             * @static
-             * @param {group_call.ParticipantToParticipant.HoldState} message HoldState message or plain object to encode
-             * @param {$protobuf.Writer} [writer] Writer to encode to
-             * @returns {$protobuf.Writer} Writer
-             */
-            HoldState.encode = function (message, writer, _depth) {
-                if (!writer)
-                    writer = $Writer.create();
-                if (_depth === $undefined)
-                    _depth = 0;
-                if (_depth > $util.recursionLimit)
-                    throw $Error("max depth exceeded");
-                if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
-                    for (let i = 0; i < message.$unknowns.length; ++i)
-                        writer.raw(message.$unknowns[i]);
-                return writer;
-            };
-
-            /**
-             * Decodes a HoldState message from the specified reader or buffer.
-             * @function decode
-             * @memberof group_call.ParticipantToParticipant.HoldState
-             * @static
-             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-             * @param {number} [length] Message length if known beforehand
-             * @returns {group_call.ParticipantToParticipant.HoldState & group_call.ParticipantToParticipant.HoldState.$Shape} HoldState
-             * @throws {Error} If the payload is not a reader or valid buffer
-             * @throws {$protobuf.util.ProtocolError} If required fields are missing
-             */
-            HoldState.decode = function (reader, length, _end, _depth, _target) {
-                if (!(reader instanceof $Reader))
-                    reader = $Reader.create(reader);
-                if (_depth === $undefined)
-                    _depth = 0;
-                if (_depth > $Reader.recursionLimit)
-                    throw $Error("max depth exceeded");
-                let end, message;
-                if (length === $undefined)
-                    end = reader.len;
-                else {
-                    end = reader.pos + length;
-                    if (end > reader.len)
-                        throw $RangeError("index out of range");
-                    length = reader.len;
-                    reader.len = end;
-                }
-                message = _target || new $root.group_call.ParticipantToParticipant.HoldState();
-                while (reader.pos < end) {
-                    let start = reader.pos;
-                    let tag = reader.tag();
-                    if (tag === _end) {
-                        _end = $undefined;
-                        break;
-                    }
-                    reader.skipType(tag & 7, _depth, tag);
-                    if (!reader.discardUnknown) {
-                        $util.makeProp(message, "$unknowns", false);
-                        (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
-                    }
-                }
-                if (length !== $undefined) {
-                    if (reader.pos !== end)
-                        throw $RangeError("index out of range");
-                    reader.len = length;
-                }
-                if (_end !== $undefined)
-                    throw $Error("missing end group");
-                return message;
-            };
-
-            return HoldState;
         })();
 
         return ParticipantToParticipant;
@@ -20797,6 +21387,7 @@ export const d2d = $root.d2d = (() => {
          * @property {number} NEW_DEVICE_SYNC=6 NEW_DEVICE_SYNC value
          * @property {number} DROP_DEVICE=7 DROP_DEVICE value
          * @property {number} WORK_SYNC_DELTA=8 WORK_SYNC_DELTA value
+         * @property {number} O2O_CALL=9 O2O_CALL value
          */
         TransactionScope.Scope = (function() {
             const valuesById = $Object.create(null), values = $Object.create(valuesById);
@@ -20809,6 +21400,7 @@ export const d2d = $root.d2d = (() => {
             values[valuesById[6] = "NEW_DEVICE_SYNC"] = 6;
             values[valuesById[7] = "DROP_DEVICE"] = 7;
             values[valuesById[8] = "WORK_SYNC_DELTA"] = 8;
+            values[valuesById[9] = "O2O_CALL"] = 9;
             return values;
         })();
 
@@ -32569,6 +33161,270 @@ export const url = $root.url = (() => {
         })();
 
         return DeviceGroupJoinRequestOrOffer;
+    })();
+
+    url.ConferenceCallInvite = (function() {
+
+        /**
+         * Properties of a ConferenceCallInvite.
+         * @typedef {Object} url.ConferenceCallInvite.$Properties
+         * @property {number|null} [protocolVersion] ConferenceCallInvite protocolVersion
+         * @property {Uint8Array|null} [gck] ConferenceCallInvite gck
+         * @property {Uint8Array|null} [gcmmkPublic] ConferenceCallInvite gcmmkPublic
+         * @property {url.ConferenceCallInvite.GuestPolicy|null} [guestPolicy] ConferenceCallInvite guestPolicy
+         * @property {url.ConferenceCallInvite.JoinPolicy|null} [joinPolicy] ConferenceCallInvite joinPolicy
+         * @property {string|null} [sfuBaseUrl] ConferenceCallInvite sfuBaseUrl
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+
+        /**
+         * Properties of a ConferenceCallInvite.
+         * @memberof url
+         * @interface IConferenceCallInvite
+         * @augments url.ConferenceCallInvite.$Properties
+         * @deprecated Use url.ConferenceCallInvite.$Properties instead.
+         */
+
+        /**
+         * Shape of a ConferenceCallInvite.
+         * @typedef {url.ConferenceCallInvite.$Properties} url.ConferenceCallInvite.$Shape
+         */
+
+        /**
+         * Constructs a new ConferenceCallInvite.
+         * @memberof url
+         * @classdesc Represents a ConferenceCallInvite.
+         * @constructor
+         * @param {url.ConferenceCallInvite.$Properties=} [properties] Properties to set
+         * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+         */
+        const ConferenceCallInvite = function (properties) {
+            if (properties)
+                for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        };
+
+        /**
+         * ConferenceCallInvite protocolVersion.
+         * @member {number} protocolVersion
+         * @memberof url.ConferenceCallInvite
+         * @instance
+         */
+        ConferenceCallInvite.prototype.protocolVersion = 0;
+
+        /**
+         * ConferenceCallInvite gck.
+         * @member {Uint8Array} gck
+         * @memberof url.ConferenceCallInvite
+         * @instance
+         */
+        ConferenceCallInvite.prototype.gck = $util.newBuffer([]);
+
+        /**
+         * ConferenceCallInvite gcmmkPublic.
+         * @member {Uint8Array} gcmmkPublic
+         * @memberof url.ConferenceCallInvite
+         * @instance
+         */
+        ConferenceCallInvite.prototype.gcmmkPublic = $util.newBuffer([]);
+
+        /**
+         * ConferenceCallInvite guestPolicy.
+         * @member {url.ConferenceCallInvite.GuestPolicy} guestPolicy
+         * @memberof url.ConferenceCallInvite
+         * @instance
+         */
+        ConferenceCallInvite.prototype.guestPolicy = 0;
+
+        /**
+         * ConferenceCallInvite joinPolicy.
+         * @member {url.ConferenceCallInvite.JoinPolicy} joinPolicy
+         * @memberof url.ConferenceCallInvite
+         * @instance
+         */
+        ConferenceCallInvite.prototype.joinPolicy = 0;
+
+        /**
+         * ConferenceCallInvite sfuBaseUrl.
+         * @member {string} sfuBaseUrl
+         * @memberof url.ConferenceCallInvite
+         * @instance
+         */
+        ConferenceCallInvite.prototype.sfuBaseUrl = "";
+
+        /**
+         * Encodes the specified ConferenceCallInvite message. Does not implicitly {@link url.ConferenceCallInvite.verify|verify} messages.
+         * @function encode
+         * @memberof url.ConferenceCallInvite
+         * @static
+         * @param {url.ConferenceCallInvite} message ConferenceCallInvite message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        ConferenceCallInvite.encode = function (message, writer, _depth) {
+            if (!writer)
+                writer = $Writer.create();
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $util.recursionLimit)
+                throw $Error("max depth exceeded");
+            if (message.protocolVersion != null && $Object.hasOwnProperty.call(message, "protocolVersion") && message.protocolVersion !== 0)
+                writer.uint32(/* id 1, wireType 0 =*/8).uint32(message.protocolVersion);
+            if (message.gck != null && $Object.hasOwnProperty.call(message, "gck") && message.gck.length)
+                writer.uint32(/* id 2, wireType 2 =*/18).bytes(message.gck);
+            if (message.gcmmkPublic != null && $Object.hasOwnProperty.call(message, "gcmmkPublic") && message.gcmmkPublic.length)
+                writer.uint32(/* id 3, wireType 2 =*/26).bytes(message.gcmmkPublic);
+            if (message.guestPolicy != null && $Object.hasOwnProperty.call(message, "guestPolicy") && message.guestPolicy !== 0)
+                writer.uint32(/* id 4, wireType 0 =*/32).int32(message.guestPolicy);
+            if (message.joinPolicy != null && $Object.hasOwnProperty.call(message, "joinPolicy") && message.joinPolicy !== 0)
+                writer.uint32(/* id 5, wireType 0 =*/40).int32(message.joinPolicy);
+            if (message.sfuBaseUrl != null && $Object.hasOwnProperty.call(message, "sfuBaseUrl") && message.sfuBaseUrl !== "")
+                writer.uint32(/* id 6, wireType 2 =*/50).string(message.sfuBaseUrl);
+            if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                for (let i = 0; i < message.$unknowns.length; ++i)
+                    writer.raw(message.$unknowns[i]);
+            return writer;
+        };
+
+        /**
+         * Decodes a ConferenceCallInvite message from the specified reader or buffer.
+         * @function decode
+         * @memberof url.ConferenceCallInvite
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {url.ConferenceCallInvite & url.ConferenceCallInvite.$Shape} ConferenceCallInvite
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        ConferenceCallInvite.decode = function (reader, length, _end, _depth, _target) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (_depth === $undefined)
+                _depth = 0;
+            if (_depth > $Reader.recursionLimit)
+                throw $Error("max depth exceeded");
+            let end, message, value;
+            if (length === $undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw $RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = _target || new $root.url.ConferenceCallInvite();
+            while (reader.pos < end) {
+                let start = reader.pos;
+                let tag = reader.tag();
+                if (tag === _end) {
+                    _end = $undefined;
+                    break;
+                }
+                let wireType = tag & 7;
+                switch (tag >>>= 3) {
+                case 1: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.uint32())
+                            message.protocolVersion = value;
+                        else
+                            delete message.protocolVersion;
+                        continue;
+                    }
+                case 2: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.bytes()).length)
+                            message.gck = value;
+                        else
+                            delete message.gck;
+                        continue;
+                    }
+                case 3: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.bytes()).length)
+                            message.gcmmkPublic = value;
+                        else
+                            delete message.gcmmkPublic;
+                        continue;
+                    }
+                case 4: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.guestPolicy = value;
+                        else
+                            delete message.guestPolicy;
+                        continue;
+                    }
+                case 5: {
+                        if (wireType !== 0)
+                            break;
+                        if (value = reader.int32())
+                            message.joinPolicy = value;
+                        else
+                            delete message.joinPolicy;
+                        continue;
+                    }
+                case 6: {
+                        if (wireType !== 2)
+                            break;
+                        if ((value = reader.stringVerify()).length)
+                            message.sfuBaseUrl = value;
+                        else
+                            delete message.sfuBaseUrl;
+                        continue;
+                    }
+                }
+                reader.skipType(wireType, _depth, tag);
+                if (!reader.discardUnknown) {
+                    $util.makeProp(message, "$unknowns", false);
+                    (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                }
+            }
+            if (length !== $undefined) {
+                if (reader.pos !== end)
+                    throw $RangeError("index out of range");
+                reader.len = length;
+            }
+            if (_end !== $undefined)
+                throw $Error("missing end group");
+            return message;
+        };
+
+        /**
+         * GuestPolicy enum.
+         * @name url.ConferenceCallInvite.GuestPolicy
+         * @enum {number}
+         * @property {number} DENY_GUESTS=0 DENY_GUESTS value
+         * @property {number} ALLOW_GUESTS=1 ALLOW_GUESTS value
+         */
+        ConferenceCallInvite.GuestPolicy = (function() {
+            const valuesById = $Object.create(null), values = $Object.create(valuesById);
+            values[valuesById[0] = "DENY_GUESTS"] = 0;
+            values[valuesById[1] = "ALLOW_GUESTS"] = 1;
+            return values;
+        })();
+
+        /**
+         * JoinPolicy enum.
+         * @name url.ConferenceCallInvite.JoinPolicy
+         * @enum {number}
+         * @property {number} UNRESTRICTED=0 UNRESTRICTED value
+         * @property {number} REQUIRES_MODERATOR_APPROVAL=1 REQUIRES_MODERATOR_APPROVAL value
+         */
+        ConferenceCallInvite.JoinPolicy = (function() {
+            const valuesById = $Object.create(null), values = $Object.create(valuesById);
+            values[valuesById[0] = "UNRESTRICTED"] = 0;
+            values[valuesById[1] = "REQUIRES_MODERATOR_APPROVAL"] = 1;
+            return values;
+        })();
+
+        return ConferenceCallInvite;
     })();
 
     return url;

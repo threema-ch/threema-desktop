@@ -3496,6 +3496,8 @@ export namespace group_call {
             constructor(properties?: group_call.CallState.Participant.$Properties);
             /** Unknown fields preserved while decoding when enabled */
             $unknowns?: readonly Uint8Array[];
+            /** Participant participationState. */
+            participationState: group_call.CallState.Participant.ParticipationState;
             /** Participant threema. */
             threema?: (group_call.CallState.Participant.Normal | null);
             /** Participant guest. */
@@ -3522,6 +3524,8 @@ export namespace group_call {
         namespace Participant {
             /** Properties of a Participant. */
             interface $Properties {
+                /** Participant participationState */
+                participationState?: (group_call.CallState.Participant.ParticipationState | null);
                 /** Participant threema */
                 threema?: (group_call.CallState.Participant.Normal | null);
                 /** Participant guest */
@@ -3533,6 +3537,7 @@ export namespace group_call {
             }
             /** Narrowed shape of a Participant. */
             type $Shape = {
+                participationState?: group_call.CallState.Participant.ParticipationState | null;
                 threema?: group_call.CallState.Participant.Normal.$Shape | null;
                 guest?: group_call.CallState.Participant.Guest.$Shape | null;
                 $unknowns?: readonly Uint8Array[];
@@ -3549,6 +3554,13 @@ export namespace group_call {
                 threema?: null;
                 guest: group_call.CallState.Participant.Guest.$Shape;
             }));
+            /** ParticipationState enum. */
+            enum ParticipationState {
+                /** PARTICIPATING value */
+                PARTICIPATING = 0,
+                /** AWAITING_MODERATOR_APPROVAL value */
+                AWAITING_MODERATOR_APPROVAL = 1
+            }
             /**
              * Properties of a Normal.
              * @deprecated Use group_call.CallState.Participant.Normal.$Properties instead.
@@ -3929,6 +3941,8 @@ export namespace group_call {
             maxParticipants: number;
             /** Join participantId. */
             participantId: number;
+            /** Join participantUid. */
+            participantUid: Uint8Array;
             /** Join addresses. */
             addresses: readonly group_call.SfuHttpResponse.Join.Address[];
             /** Join iceUsernameFragment. */
@@ -3967,6 +3981,8 @@ export namespace group_call {
                 maxParticipants?: (number | null);
                 /** Join participantId */
                 participantId?: (number | null);
+                /** Join participantUid */
+                participantUid?: (Uint8Array | null);
                 /** Join addresses */
                 addresses?: (readonly group_call.SfuHttpResponse.Join.Address[] | null);
                 /** Join iceUsernameFragment */
@@ -4302,8 +4318,12 @@ export namespace group_call {
             constructor(properties?: group_call.SfuToParticipant.Hello.$Properties);
             /** Unknown fields preserved while decoding when enabled */
             $unknowns?: readonly Uint8Array[];
-            /** Hello participantIds. */
-            participantIds: readonly number[];
+            /** Hello deprecatedParticipantIds. */
+            deprecatedParticipantIds: readonly number[];
+            /** Hello participants. */
+            participants: {
+                [k: string]: group_call.SfuToParticipant.Hello.Participant;
+            };
             /**
              * Encodes the specified Hello message. Does not implicitly {@link group_call.SfuToParticipant.Hello.verify|verify} messages.
              * @param message Hello message or plain object to encode
@@ -4324,13 +4344,65 @@ export namespace group_call {
         namespace Hello {
             /** Properties of a Hello. */
             interface $Properties {
-                /** Hello participantIds */
-                participantIds?: (readonly number[] | null);
+                /** Hello deprecatedParticipantIds */
+                deprecatedParticipantIds?: (readonly number[] | null);
+                /** Hello participants */
+                participants?: ({
+                    [k: string]: group_call.SfuToParticipant.Hello.Participant;
+                } | null);
                 /** Unknown fields preserved while decoding when enabled */
                 $unknowns?: readonly Uint8Array[];
             }
             /** Shape of a Hello. */
             type $Shape = group_call.SfuToParticipant.Hello.$Properties;
+            /**
+             * Properties of a Participant.
+             * @deprecated Use group_call.SfuToParticipant.Hello.Participant.$Properties instead.
+             */
+            interface IParticipant extends group_call.SfuToParticipant.Hello.Participant.$Properties {
+            }
+            type ParticipantEncodable = types.WeakOpaque<IParticipant, {
+                readonly ParticipantEncodable: unique symbol;
+            } & tag.ProtobufMessage>;
+            /** Represents a Participant. */
+            class Participant {
+                /**
+                 * Constructs a new Participant.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: group_call.SfuToParticipant.Hello.Participant.$Properties);
+                /** Unknown fields preserved while decoding when enabled */
+                $unknowns?: readonly Uint8Array[];
+                /** Participant participantUid. */
+                participantUid: Uint8Array;
+                /**
+                 * Encodes the specified Participant message. Does not implicitly {@link group_call.SfuToParticipant.Hello.Participant.verify|verify} messages.
+                 * @param message Participant message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                static encode(message: group_call.SfuToParticipant.Hello.ParticipantEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
+                /**
+                 * Decodes a Participant message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns {group_call.SfuToParticipant.Hello.Participant & group_call.SfuToParticipant.Hello.Participant.$Shape} Participant
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): group_call.SfuToParticipant.Hello.Participant & group_call.SfuToParticipant.Hello.Participant.$Shape;
+            }
+            namespace Participant {
+                /** Properties of a Participant. */
+                interface $Properties {
+                    /** Participant participantUid */
+                    participantUid?: (Uint8Array | null);
+                    /** Unknown fields preserved while decoding when enabled */
+                    $unknowns?: readonly Uint8Array[];
+                }
+                /** Shape of a Participant. */
+                type $Shape = group_call.SfuToParticipant.Hello.Participant.$Properties;
+            }
         }
         /**
          * Properties of a ParticipantJoined.
@@ -4352,6 +4424,8 @@ export namespace group_call {
             $unknowns?: readonly Uint8Array[];
             /** ParticipantJoined participantId. */
             participantId: number;
+            /** ParticipantJoined participantUid. */
+            participantUid: Uint8Array;
             /**
              * Encodes the specified ParticipantJoined message. Does not implicitly {@link group_call.SfuToParticipant.ParticipantJoined.verify|verify} messages.
              * @param message ParticipantJoined message or plain object to encode
@@ -4374,6 +4448,8 @@ export namespace group_call {
             interface $Properties {
                 /** ParticipantJoined participantId */
                 participantId?: (number | null);
+                /** ParticipantJoined participantUid */
+                participantUid?: (Uint8Array | null);
                 /** Unknown fields preserved while decoding when enabled */
                 $unknowns?: readonly Uint8Array[];
             }
@@ -5308,6 +5384,15 @@ export namespace group_call {
         }
         /** Shape of a ParticipantToParticipant. */
         type $Shape = group_call.ParticipantToParticipant.$Properties;
+        /** SignatureContext enum. */
+        enum SignatureContext {
+            /** RESERVED value */
+            RESERVED = 0,
+            /** JOIN_APPROVAL value */
+            JOIN_APPROVAL = 1,
+            /** POST_AUTH_MESSAGE value */
+            POST_AUTH_MESSAGE = 2
+        }
         /**
          * Properties of an OuterEnvelope.
          * @deprecated Use group_call.ParticipantToParticipant.OuterEnvelope.$Properties instead.
@@ -5643,8 +5728,8 @@ export namespace group_call {
                 pck: Uint8Array;
                 /** Auth pcck. */
                 pcck: Uint8Array;
-                /** Auth mediaKeys. */
-                mediaKeys: readonly group_call.ParticipantToParticipant.MediaKey[];
+                /** Auth deprecatedEarlyMediaKeys. */
+                deprecatedEarlyMediaKeys: readonly group_call.ParticipantToParticipant.MediaKey[];
                 /**
                  * Encodes the specified Auth message. Does not implicitly {@link group_call.ParticipantToParticipant.Handshake.Auth.verify|verify} messages.
                  * @param message Auth message or plain object to encode
@@ -5669,8 +5754,8 @@ export namespace group_call {
                     pck?: (Uint8Array | null);
                     /** Auth pcck */
                     pcck?: (Uint8Array | null);
-                    /** Auth mediaKeys */
-                    mediaKeys?: (readonly group_call.ParticipantToParticipant.MediaKey[] | null);
+                    /** Auth deprecatedEarlyMediaKeys */
+                    deprecatedEarlyMediaKeys?: (readonly group_call.ParticipantToParticipant.MediaKey[] | null);
                     /** Unknown fields preserved while decoding when enabled */
                     $unknowns?: readonly Uint8Array[];
                 }
@@ -5755,8 +5840,6 @@ export namespace group_call {
                 pck: Uint8Array;
                 /** GuestAuth pcck. */
                 pcck: Uint8Array;
-                /** GuestAuth mediaKeys. */
-                mediaKeys: readonly group_call.ParticipantToParticipant.MediaKey[];
                 /**
                  * Encodes the specified GuestAuth message. Does not implicitly {@link group_call.ParticipantToParticipant.Handshake.GuestAuth.verify|verify} messages.
                  * @param message GuestAuth message or plain object to encode
@@ -5781,13 +5864,184 @@ export namespace group_call {
                     pck?: (Uint8Array | null);
                     /** GuestAuth pcck */
                     pcck?: (Uint8Array | null);
-                    /** GuestAuth mediaKeys */
-                    mediaKeys?: (readonly group_call.ParticipantToParticipant.MediaKey[] | null);
                     /** Unknown fields preserved while decoding when enabled */
                     $unknowns?: readonly Uint8Array[];
                 }
                 /** Shape of a GuestAuth. */
                 type $Shape = group_call.ParticipantToParticipant.Handshake.GuestAuth.$Properties;
+            }
+            /**
+             * Properties of an ApprovalEnvelope.
+             * @deprecated Use group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope.$Properties instead.
+             */
+            interface IApprovalEnvelope extends group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope.$Properties {
+            }
+            type ApprovalEnvelopeEncodable = types.WeakOpaque<IApprovalEnvelope, {
+                readonly ApprovalEnvelopeEncodable: unique symbol;
+            } & tag.ProtobufMessage>;
+            /** Represents an ApprovalEnvelope. */
+            class ApprovalEnvelope {
+                /**
+                 * Constructs a new ApprovalEnvelope.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope.$Properties);
+                /** Unknown fields preserved while decoding when enabled */
+                $unknowns?: readonly Uint8Array[];
+                /** ApprovalEnvelope padding. */
+                padding: Uint8Array;
+                /** ApprovalEnvelope grantApproval. */
+                grantApproval?: (group_call.ParticipantToParticipant.Handshake.GrantApproval | null);
+                /** ApprovalEnvelope approval. */
+                approval?: (group_call.ParticipantToParticipant.Handshake.Approval | null);
+                /** ApprovalEnvelope content. */
+                content?: ("grantApproval" | "approval");
+                /**
+                 * Encodes the specified ApprovalEnvelope message. Does not implicitly {@link group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope.verify|verify} messages.
+                 * @param message ApprovalEnvelope message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                static encode(message: group_call.ParticipantToParticipant.Handshake.ApprovalEnvelopeEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
+                /**
+                 * Decodes an ApprovalEnvelope message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns {group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope & group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope.$Shape} ApprovalEnvelope
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope & group_call.ParticipantToParticipant.Handshake.ApprovalEnvelope.$Shape;
+            }
+            namespace ApprovalEnvelope {
+                /** Properties of an ApprovalEnvelope. */
+                interface $Properties {
+                    /** ApprovalEnvelope padding */
+                    padding?: (Uint8Array | null);
+                    /** ApprovalEnvelope grantApproval */
+                    grantApproval?: (group_call.ParticipantToParticipant.Handshake.GrantApproval | null);
+                    /** ApprovalEnvelope approval */
+                    approval?: (group_call.ParticipantToParticipant.Handshake.Approval | null);
+                    /** ApprovalEnvelope content */
+                    content?: ("grantApproval" | "approval");
+                    /** Unknown fields preserved while decoding when enabled */
+                    $unknowns?: readonly Uint8Array[];
+                }
+                /** Narrowed shape of an ApprovalEnvelope. */
+                type $Shape = {
+                    padding?: Uint8Array | null;
+                    grantApproval?: group_call.ParticipantToParticipant.Handshake.GrantApproval.$Shape | null;
+                    approval?: group_call.ParticipantToParticipant.Handshake.Approval.$Shape | null;
+                    $unknowns?: readonly Uint8Array[];
+                } & (({
+                    content?: undefined;
+                    grantApproval?: null;
+                    approval?: null;
+                } | {
+                    content?: "grantApproval";
+                    grantApproval: group_call.ParticipantToParticipant.Handshake.GrantApproval.$Shape;
+                    approval?: null;
+                } | {
+                    content?: "approval";
+                    grantApproval?: null;
+                    approval: group_call.ParticipantToParticipant.Handshake.Approval.$Shape;
+                }));
+            }
+            /**
+             * Properties of a GrantApproval.
+             * @deprecated Use group_call.ParticipantToParticipant.Handshake.GrantApproval.$Properties instead.
+             */
+            interface IGrantApproval extends group_call.ParticipantToParticipant.Handshake.GrantApproval.$Properties {
+            }
+            type GrantApprovalEncodable = types.WeakOpaque<IGrantApproval, {
+                readonly GrantApprovalEncodable: unique symbol;
+            } & tag.ProtobufMessage>;
+            /** Represents a GrantApproval. */
+            class GrantApproval {
+                /**
+                 * Constructs a new GrantApproval.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: group_call.ParticipantToParticipant.Handshake.GrantApproval.$Properties);
+                /** Unknown fields preserved while decoding when enabled */
+                $unknowns?: readonly Uint8Array[];
+                /** GrantApproval signature. */
+                signature: Uint8Array;
+                /**
+                 * Encodes the specified GrantApproval message. Does not implicitly {@link group_call.ParticipantToParticipant.Handshake.GrantApproval.verify|verify} messages.
+                 * @param message GrantApproval message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                static encode(message: group_call.ParticipantToParticipant.Handshake.GrantApprovalEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
+                /**
+                 * Decodes a GrantApproval message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns {group_call.ParticipantToParticipant.Handshake.GrantApproval & group_call.ParticipantToParticipant.Handshake.GrantApproval.$Shape} GrantApproval
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): group_call.ParticipantToParticipant.Handshake.GrantApproval & group_call.ParticipantToParticipant.Handshake.GrantApproval.$Shape;
+            }
+            namespace GrantApproval {
+                /** Properties of a GrantApproval. */
+                interface $Properties {
+                    /** GrantApproval signature */
+                    signature?: (Uint8Array | null);
+                    /** Unknown fields preserved while decoding when enabled */
+                    $unknowns?: readonly Uint8Array[];
+                }
+                /** Shape of a GrantApproval. */
+                type $Shape = group_call.ParticipantToParticipant.Handshake.GrantApproval.$Properties;
+            }
+            /**
+             * Properties of an Approval.
+             * @deprecated Use group_call.ParticipantToParticipant.Handshake.Approval.$Properties instead.
+             */
+            interface IApproval extends group_call.ParticipantToParticipant.Handshake.Approval.$Properties {
+            }
+            type ApprovalEncodable = types.WeakOpaque<IApproval, {
+                readonly ApprovalEncodable: unique symbol;
+            } & tag.ProtobufMessage>;
+            /** Represents an Approval. */
+            class Approval {
+                /**
+                 * Constructs a new Approval.
+                 * @param [properties] Properties to set
+                 */
+                constructor(properties?: group_call.ParticipantToParticipant.Handshake.Approval.$Properties);
+                /** Unknown fields preserved while decoding when enabled */
+                $unknowns?: readonly Uint8Array[];
+                /** Approval signature. */
+                signature: Uint8Array;
+                /**
+                 * Encodes the specified Approval message. Does not implicitly {@link group_call.ParticipantToParticipant.Handshake.Approval.verify|verify} messages.
+                 * @param message Approval message or plain object to encode
+                 * @param [writer] Writer to encode to
+                 * @returns Writer
+                 */
+                static encode(message: group_call.ParticipantToParticipant.Handshake.ApprovalEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
+                /**
+                 * Decodes an Approval message from the specified reader or buffer.
+                 * @param reader Reader or buffer to decode from
+                 * @param [length] Message length if known beforehand
+                 * @returns {group_call.ParticipantToParticipant.Handshake.Approval & group_call.ParticipantToParticipant.Handshake.Approval.$Shape} Approval
+                 * @throws {Error} If the payload is not a reader or valid buffer
+                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                 */
+                static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): group_call.ParticipantToParticipant.Handshake.Approval & group_call.ParticipantToParticipant.Handshake.Approval.$Shape;
+            }
+            namespace Approval {
+                /** Properties of an Approval. */
+                interface $Properties {
+                    /** Approval signature */
+                    signature?: (Uint8Array | null);
+                    /** Unknown fields preserved while decoding when enabled */
+                    $unknowns?: readonly Uint8Array[];
+                }
+                /** Shape of an Approval. */
+                type $Shape = group_call.ParticipantToParticipant.Handshake.Approval.$Properties;
             }
         }
         /**
@@ -5810,16 +6064,14 @@ export namespace group_call {
             $unknowns?: readonly Uint8Array[];
             /** Envelope padding. */
             padding: Uint8Array;
-            /** Envelope encryptedAdminEnvelope. */
-            encryptedAdminEnvelope?: (Uint8Array | null);
             /** Envelope rekey. */
             rekey?: (group_call.ParticipantToParticipant.MediaKey | null);
             /** Envelope captureState. */
             captureState?: (group_call.ParticipantToParticipant.CaptureState | null);
-            /** Envelope holdState. */
-            holdState?: (group_call.ParticipantToParticipant.HoldState | null);
+            /** Envelope moderatorEnvelope. */
+            moderatorEnvelope?: (group_call.ParticipantToParticipant.Moderator.Envelope | null);
             /** Envelope content. */
-            content?: ("encryptedAdminEnvelope" | "rekey" | "captureState" | "holdState");
+            content?: ("rekey" | "captureState" | "moderatorEnvelope");
             /**
              * Encodes the specified Envelope message. Does not implicitly {@link group_call.ParticipantToParticipant.Envelope.verify|verify} messages.
              * @param message Envelope message or plain object to encode
@@ -5842,107 +6094,94 @@ export namespace group_call {
             interface $Properties {
                 /** Envelope padding */
                 padding?: (Uint8Array | null);
-                /** Envelope encryptedAdminEnvelope */
-                encryptedAdminEnvelope?: (Uint8Array | null);
                 /** Envelope rekey */
                 rekey?: (group_call.ParticipantToParticipant.MediaKey | null);
                 /** Envelope captureState */
                 captureState?: (group_call.ParticipantToParticipant.CaptureState | null);
-                /** Envelope holdState */
-                holdState?: (group_call.ParticipantToParticipant.HoldState | null);
+                /** Envelope moderatorEnvelope */
+                moderatorEnvelope?: (group_call.ParticipantToParticipant.Moderator.Envelope | null);
                 /** Envelope content */
-                content?: ("encryptedAdminEnvelope" | "rekey" | "captureState" | "holdState");
+                content?: ("rekey" | "captureState" | "moderatorEnvelope");
                 /** Unknown fields preserved while decoding when enabled */
                 $unknowns?: readonly Uint8Array[];
             }
             /** Narrowed shape of an Envelope. */
             type $Shape = {
                 padding?: Uint8Array | null;
-                encryptedAdminEnvelope?: Uint8Array | null;
                 rekey?: group_call.ParticipantToParticipant.MediaKey.$Shape | null;
                 captureState?: group_call.ParticipantToParticipant.CaptureState.$Shape | null;
-                holdState?: group_call.ParticipantToParticipant.HoldState.$Shape | null;
+                moderatorEnvelope?: group_call.ParticipantToParticipant.Moderator.Envelope.$Shape | null;
                 $unknowns?: readonly Uint8Array[];
             } & (({
                 content?: undefined;
-                encryptedAdminEnvelope?: null;
                 rekey?: null;
                 captureState?: null;
-                holdState?: null;
-            } | {
-                content?: "encryptedAdminEnvelope";
-                encryptedAdminEnvelope: Uint8Array;
-                rekey?: null;
-                captureState?: null;
-                holdState?: null;
+                moderatorEnvelope?: null;
             } | {
                 content?: "rekey";
-                encryptedAdminEnvelope?: null;
                 rekey: group_call.ParticipantToParticipant.MediaKey.$Shape;
                 captureState?: null;
-                holdState?: null;
+                moderatorEnvelope?: null;
             } | {
                 content?: "captureState";
-                encryptedAdminEnvelope?: null;
                 rekey?: null;
                 captureState: group_call.ParticipantToParticipant.CaptureState.$Shape;
-                holdState?: null;
+                moderatorEnvelope?: null;
             } | {
-                content?: "holdState";
-                encryptedAdminEnvelope?: null;
+                content?: "moderatorEnvelope";
                 rekey?: null;
                 captureState?: null;
-                holdState: group_call.ParticipantToParticipant.HoldState.$Shape;
+                moderatorEnvelope: group_call.ParticipantToParticipant.Moderator.Envelope.$Shape;
             }));
         }
         /**
-         * Properties of an Admin.
-         * @deprecated Use group_call.ParticipantToParticipant.Admin.$Properties instead.
+         * Properties of a Moderator.
+         * @deprecated Use group_call.ParticipantToParticipant.Moderator.$Properties instead.
          */
-        interface IAdmin extends group_call.ParticipantToParticipant.Admin.$Properties {
+        interface IModerator extends group_call.ParticipantToParticipant.Moderator.$Properties {
         }
-        type AdminEncodable = types.WeakOpaque<IAdmin, {
-            readonly AdminEncodable: unique symbol;
+        type ModeratorEncodable = types.WeakOpaque<IModerator, {
+            readonly ModeratorEncodable: unique symbol;
         } & tag.ProtobufMessage>;
-        /** Represents an Admin. */
-        class Admin {
+        /** Represents a Moderator. */
+        class Moderator {
             /**
-             * Constructs a new Admin.
+             * Constructs a new Moderator.
              * @param [properties] Properties to set
              */
-            constructor(properties?: group_call.ParticipantToParticipant.Admin.$Properties);
+            constructor(properties?: group_call.ParticipantToParticipant.Moderator.$Properties);
             /** Unknown fields preserved while decoding when enabled */
             $unknowns?: readonly Uint8Array[];
             /**
-             * Encodes the specified Admin message. Does not implicitly {@link group_call.ParticipantToParticipant.Admin.verify|verify} messages.
-             * @param message Admin message or plain object to encode
+             * Encodes the specified Moderator message. Does not implicitly {@link group_call.ParticipantToParticipant.Moderator.verify|verify} messages.
+             * @param message Moderator message or plain object to encode
              * @param [writer] Writer to encode to
              * @returns Writer
              */
-            static encode(message: group_call.ParticipantToParticipant.AdminEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
+            static encode(message: group_call.ParticipantToParticipant.ModeratorEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
             /**
-             * Decodes an Admin message from the specified reader or buffer.
+             * Decodes a Moderator message from the specified reader or buffer.
              * @param reader Reader or buffer to decode from
              * @param [length] Message length if known beforehand
-             * @returns {group_call.ParticipantToParticipant.Admin & group_call.ParticipantToParticipant.Admin.$Shape} Admin
+             * @returns {group_call.ParticipantToParticipant.Moderator & group_call.ParticipantToParticipant.Moderator.$Shape} Moderator
              * @throws {Error} If the payload is not a reader or valid buffer
              * @throws {$protobuf.util.ProtocolError} If required fields are missing
              */
-            static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): group_call.ParticipantToParticipant.Admin & group_call.ParticipantToParticipant.Admin.$Shape;
+            static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): group_call.ParticipantToParticipant.Moderator & group_call.ParticipantToParticipant.Moderator.$Shape;
         }
-        namespace Admin {
-            /** Properties of an Admin. */
+        namespace Moderator {
+            /** Properties of a Moderator. */
             interface $Properties {
                 /** Unknown fields preserved while decoding when enabled */
                 $unknowns?: readonly Uint8Array[];
             }
-            /** Shape of an Admin. */
-            type $Shape = group_call.ParticipantToParticipant.Admin.$Properties;
+            /** Shape of a Moderator. */
+            type $Shape = group_call.ParticipantToParticipant.Moderator.$Properties;
             /**
              * Properties of an Envelope.
-             * @deprecated Use group_call.ParticipantToParticipant.Admin.Envelope.$Properties instead.
+             * @deprecated Use group_call.ParticipantToParticipant.Moderator.Envelope.$Properties instead.
              */
-            interface IEnvelope extends group_call.ParticipantToParticipant.Admin.Envelope.$Properties {
+            interface IEnvelope extends group_call.ParticipantToParticipant.Moderator.Envelope.$Properties {
             }
             type EnvelopeEncodable = types.WeakOpaque<IEnvelope, {
                 readonly EnvelopeEncodable: unique symbol;
@@ -5953,205 +6192,240 @@ export namespace group_call {
                  * Constructs a new Envelope.
                  * @param [properties] Properties to set
                  */
-                constructor(properties?: group_call.ParticipantToParticipant.Admin.Envelope.$Properties);
+                constructor(properties?: group_call.ParticipantToParticipant.Moderator.Envelope.$Properties);
                 /** Unknown fields preserved while decoding when enabled */
                 $unknowns?: readonly Uint8Array[];
-                /** Envelope reportAsAdmin. */
-                reportAsAdmin?: (group_call.ParticipantToParticipant.Admin.ReportAsAdmin | null);
-                /** Envelope promoteToAdmin. */
-                promoteToAdmin?: (group_call.ParticipantToParticipant.Admin.PromoteToAdmin | null);
-                /** Envelope forceLeave. */
-                forceLeave?: (group_call.ParticipantToParticipant.Admin.ForceLeave | null);
-                /** Envelope forceCaptureStateOff. */
-                forceCaptureStateOff?: (group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff | null);
-                /** Envelope forceFocus. */
-                forceFocus?: (group_call.ParticipantToParticipant.Admin.ForceFocus | null);
                 /** Envelope content. */
-                content?: ("reportAsAdmin" | "promoteToAdmin" | "forceLeave" | "forceCaptureStateOff" | "forceFocus");
+                content: Uint8Array;
+                /** Envelope signature. */
+                signature: Uint8Array;
                 /**
-                 * Encodes the specified Envelope message. Does not implicitly {@link group_call.ParticipantToParticipant.Admin.Envelope.verify|verify} messages.
+                 * Encodes the specified Envelope message. Does not implicitly {@link group_call.ParticipantToParticipant.Moderator.Envelope.verify|verify} messages.
                  * @param message Envelope message or plain object to encode
                  * @param [writer] Writer to encode to
                  * @returns Writer
                  */
-                static encode(message: group_call.ParticipantToParticipant.Admin.EnvelopeEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
+                static encode(message: group_call.ParticipantToParticipant.Moderator.EnvelopeEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
                 /**
                  * Decodes an Envelope message from the specified reader or buffer.
                  * @param reader Reader or buffer to decode from
                  * @param [length] Message length if known beforehand
-                 * @returns {group_call.ParticipantToParticipant.Admin.Envelope & group_call.ParticipantToParticipant.Admin.Envelope.$Shape} Envelope
+                 * @returns {group_call.ParticipantToParticipant.Moderator.Envelope & group_call.ParticipantToParticipant.Moderator.Envelope.$Shape} Envelope
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): group_call.ParticipantToParticipant.Admin.Envelope & group_call.ParticipantToParticipant.Admin.Envelope.$Shape;
+                static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): group_call.ParticipantToParticipant.Moderator.Envelope & group_call.ParticipantToParticipant.Moderator.Envelope.$Shape;
             }
             namespace Envelope {
                 /** Properties of an Envelope. */
                 interface $Properties {
-                    /** Envelope reportAsAdmin */
-                    reportAsAdmin?: (group_call.ParticipantToParticipant.Admin.ReportAsAdmin | null);
-                    /** Envelope promoteToAdmin */
-                    promoteToAdmin?: (group_call.ParticipantToParticipant.Admin.PromoteToAdmin | null);
-                    /** Envelope forceLeave */
-                    forceLeave?: (group_call.ParticipantToParticipant.Admin.ForceLeave | null);
-                    /** Envelope forceCaptureStateOff */
-                    forceCaptureStateOff?: (group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff | null);
-                    /** Envelope forceFocus */
-                    forceFocus?: (group_call.ParticipantToParticipant.Admin.ForceFocus | null);
                     /** Envelope content */
-                    content?: ("reportAsAdmin" | "promoteToAdmin" | "forceLeave" | "forceCaptureStateOff" | "forceFocus");
+                    content?: (Uint8Array | null);
+                    /** Envelope signature */
+                    signature?: (Uint8Array | null);
                     /** Unknown fields preserved while decoding when enabled */
                     $unknowns?: readonly Uint8Array[];
                 }
-                /** Narrowed shape of an Envelope. */
-                type $Shape = {
-                    reportAsAdmin?: group_call.ParticipantToParticipant.Admin.ReportAsAdmin.$Shape | null;
-                    promoteToAdmin?: group_call.ParticipantToParticipant.Admin.PromoteToAdmin.$Shape | null;
-                    forceLeave?: group_call.ParticipantToParticipant.Admin.ForceLeave.$Shape | null;
-                    forceCaptureStateOff?: group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.$Shape | null;
-                    forceFocus?: group_call.ParticipantToParticipant.Admin.ForceFocus.$Shape | null;
+                /** Shape of an Envelope. */
+                type $Shape = group_call.ParticipantToParticipant.Moderator.Envelope.$Properties;
+                /**
+                 * Properties of a Content.
+                 * @deprecated Use group_call.ParticipantToParticipant.Moderator.Envelope.Content.$Properties instead.
+                 */
+                interface IContent extends group_call.ParticipantToParticipant.Moderator.Envelope.Content.$Properties {
+                }
+                type ContentEncodable = types.WeakOpaque<IContent, {
+                    readonly ContentEncodable: unique symbol;
+                } & tag.ProtobufMessage>;
+                /** Represents a Content. */
+                class Content {
+                    /**
+                     * Constructs a new Content.
+                     * @param [properties] Properties to set
+                     */
+                    constructor(properties?: group_call.ParticipantToParticipant.Moderator.Envelope.Content.$Properties);
+                    /** Unknown fields preserved while decoding when enabled */
                     $unknowns?: readonly Uint8Array[];
-                } & (({
-                    content?: undefined;
-                    reportAsAdmin?: null;
-                    promoteToAdmin?: null;
-                    forceLeave?: null;
-                    forceCaptureStateOff?: null;
-                    forceFocus?: null;
-                } | {
-                    content?: "reportAsAdmin";
-                    reportAsAdmin: group_call.ParticipantToParticipant.Admin.ReportAsAdmin.$Shape;
-                    promoteToAdmin?: null;
-                    forceLeave?: null;
-                    forceCaptureStateOff?: null;
-                    forceFocus?: null;
-                } | {
-                    content?: "promoteToAdmin";
-                    reportAsAdmin?: null;
-                    promoteToAdmin: group_call.ParticipantToParticipant.Admin.PromoteToAdmin.$Shape;
-                    forceLeave?: null;
-                    forceCaptureStateOff?: null;
-                    forceFocus?: null;
-                } | {
-                    content?: "forceLeave";
-                    reportAsAdmin?: null;
-                    promoteToAdmin?: null;
-                    forceLeave: group_call.ParticipantToParticipant.Admin.ForceLeave.$Shape;
-                    forceCaptureStateOff?: null;
-                    forceFocus?: null;
-                } | {
-                    content?: "forceCaptureStateOff";
-                    reportAsAdmin?: null;
-                    promoteToAdmin?: null;
-                    forceLeave?: null;
-                    forceCaptureStateOff: group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.$Shape;
-                    forceFocus?: null;
-                } | {
-                    content?: "forceFocus";
-                    reportAsAdmin?: null;
-                    promoteToAdmin?: null;
-                    forceLeave?: null;
-                    forceCaptureStateOff?: null;
-                    forceFocus: group_call.ParticipantToParticipant.Admin.ForceFocus.$Shape;
-                }));
+                    /** Content reportAsModerator. */
+                    reportAsModerator?: (group_call.ParticipantToParticipant.Moderator.ReportAsModerator | null);
+                    /** Content promoteToModerator. */
+                    promoteToModerator?: (group_call.ParticipantToParticipant.Moderator.PromoteToModerator | null);
+                    /** Content forceLeave. */
+                    forceLeave?: (group_call.ParticipantToParticipant.Moderator.ForceLeave | null);
+                    /** Content forceCaptureStateOff. */
+                    forceCaptureStateOff?: (group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff | null);
+                    /** Content content. */
+                    content?: ("reportAsModerator" | "promoteToModerator" | "forceLeave" | "forceCaptureStateOff");
+                    /**
+                     * Encodes the specified Content message. Does not implicitly {@link group_call.ParticipantToParticipant.Moderator.Envelope.Content.verify|verify} messages.
+                     * @param message Content message or plain object to encode
+                     * @param [writer] Writer to encode to
+                     * @returns Writer
+                     */
+                    static encode(message: group_call.ParticipantToParticipant.Moderator.Envelope.ContentEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
+                    /**
+                     * Decodes a Content message from the specified reader or buffer.
+                     * @param reader Reader or buffer to decode from
+                     * @param [length] Message length if known beforehand
+                     * @returns {group_call.ParticipantToParticipant.Moderator.Envelope.Content & group_call.ParticipantToParticipant.Moderator.Envelope.Content.$Shape} Content
+                     * @throws {Error} If the payload is not a reader or valid buffer
+                     * @throws {$protobuf.util.ProtocolError} If required fields are missing
+                     */
+                    static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): group_call.ParticipantToParticipant.Moderator.Envelope.Content & group_call.ParticipantToParticipant.Moderator.Envelope.Content.$Shape;
+                }
+                namespace Content {
+                    /** Properties of a Content. */
+                    interface $Properties {
+                        /** Content reportAsModerator */
+                        reportAsModerator?: (group_call.ParticipantToParticipant.Moderator.ReportAsModerator | null);
+                        /** Content promoteToModerator */
+                        promoteToModerator?: (group_call.ParticipantToParticipant.Moderator.PromoteToModerator | null);
+                        /** Content forceLeave */
+                        forceLeave?: (group_call.ParticipantToParticipant.Moderator.ForceLeave | null);
+                        /** Content forceCaptureStateOff */
+                        forceCaptureStateOff?: (group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff | null);
+                        /** Content content */
+                        content?: ("reportAsModerator" | "promoteToModerator" | "forceLeave" | "forceCaptureStateOff");
+                        /** Unknown fields preserved while decoding when enabled */
+                        $unknowns?: readonly Uint8Array[];
+                    }
+                    /** Narrowed shape of a Content. */
+                    type $Shape = {
+                        reportAsModerator?: group_call.ParticipantToParticipant.Moderator.ReportAsModerator.$Shape | null;
+                        promoteToModerator?: group_call.ParticipantToParticipant.Moderator.PromoteToModerator.$Shape | null;
+                        forceLeave?: group_call.ParticipantToParticipant.Moderator.ForceLeave.$Shape | null;
+                        forceCaptureStateOff?: group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.$Shape | null;
+                        $unknowns?: readonly Uint8Array[];
+                    } & (({
+                        content?: undefined;
+                        reportAsModerator?: null;
+                        promoteToModerator?: null;
+                        forceLeave?: null;
+                        forceCaptureStateOff?: null;
+                    } | {
+                        content?: "reportAsModerator";
+                        reportAsModerator: group_call.ParticipantToParticipant.Moderator.ReportAsModerator.$Shape;
+                        promoteToModerator?: null;
+                        forceLeave?: null;
+                        forceCaptureStateOff?: null;
+                    } | {
+                        content?: "promoteToModerator";
+                        reportAsModerator?: null;
+                        promoteToModerator: group_call.ParticipantToParticipant.Moderator.PromoteToModerator.$Shape;
+                        forceLeave?: null;
+                        forceCaptureStateOff?: null;
+                    } | {
+                        content?: "forceLeave";
+                        reportAsModerator?: null;
+                        promoteToModerator?: null;
+                        forceLeave: group_call.ParticipantToParticipant.Moderator.ForceLeave.$Shape;
+                        forceCaptureStateOff?: null;
+                    } | {
+                        content?: "forceCaptureStateOff";
+                        reportAsModerator?: null;
+                        promoteToModerator?: null;
+                        forceLeave?: null;
+                        forceCaptureStateOff: group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.$Shape;
+                    }));
+                }
             }
             /**
-             * Properties of a ReportAsAdmin.
-             * @deprecated Use group_call.ParticipantToParticipant.Admin.ReportAsAdmin.$Properties instead.
+             * Properties of a ReportAsModerator.
+             * @deprecated Use group_call.ParticipantToParticipant.Moderator.ReportAsModerator.$Properties instead.
              */
-            interface IReportAsAdmin extends group_call.ParticipantToParticipant.Admin.ReportAsAdmin.$Properties {
+            interface IReportAsModerator extends group_call.ParticipantToParticipant.Moderator.ReportAsModerator.$Properties {
             }
-            type ReportAsAdminEncodable = types.WeakOpaque<IReportAsAdmin, {
-                readonly ReportAsAdminEncodable: unique symbol;
+            type ReportAsModeratorEncodable = types.WeakOpaque<IReportAsModerator, {
+                readonly ReportAsModeratorEncodable: unique symbol;
             } & tag.ProtobufMessage>;
-            /** Represents a ReportAsAdmin. */
-            class ReportAsAdmin {
+            /** Represents a ReportAsModerator. */
+            class ReportAsModerator {
                 /**
-                 * Constructs a new ReportAsAdmin.
+                 * Constructs a new ReportAsModerator.
                  * @param [properties] Properties to set
                  */
-                constructor(properties?: group_call.ParticipantToParticipant.Admin.ReportAsAdmin.$Properties);
+                constructor(properties?: group_call.ParticipantToParticipant.Moderator.ReportAsModerator.$Properties);
                 /** Unknown fields preserved while decoding when enabled */
                 $unknowns?: readonly Uint8Array[];
                 /**
-                 * Encodes the specified ReportAsAdmin message. Does not implicitly {@link group_call.ParticipantToParticipant.Admin.ReportAsAdmin.verify|verify} messages.
-                 * @param message ReportAsAdmin message or plain object to encode
+                 * Encodes the specified ReportAsModerator message. Does not implicitly {@link group_call.ParticipantToParticipant.Moderator.ReportAsModerator.verify|verify} messages.
+                 * @param message ReportAsModerator message or plain object to encode
                  * @param [writer] Writer to encode to
                  * @returns Writer
                  */
-                static encode(message: group_call.ParticipantToParticipant.Admin.ReportAsAdminEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
+                static encode(message: group_call.ParticipantToParticipant.Moderator.ReportAsModeratorEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
                 /**
-                 * Decodes a ReportAsAdmin message from the specified reader or buffer.
+                 * Decodes a ReportAsModerator message from the specified reader or buffer.
                  * @param reader Reader or buffer to decode from
                  * @param [length] Message length if known beforehand
-                 * @returns {group_call.ParticipantToParticipant.Admin.ReportAsAdmin & group_call.ParticipantToParticipant.Admin.ReportAsAdmin.$Shape} ReportAsAdmin
+                 * @returns {group_call.ParticipantToParticipant.Moderator.ReportAsModerator & group_call.ParticipantToParticipant.Moderator.ReportAsModerator.$Shape} ReportAsModerator
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): group_call.ParticipantToParticipant.Admin.ReportAsAdmin & group_call.ParticipantToParticipant.Admin.ReportAsAdmin.$Shape;
+                static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): group_call.ParticipantToParticipant.Moderator.ReportAsModerator & group_call.ParticipantToParticipant.Moderator.ReportAsModerator.$Shape;
             }
-            namespace ReportAsAdmin {
-                /** Properties of a ReportAsAdmin. */
+            namespace ReportAsModerator {
+                /** Properties of a ReportAsModerator. */
                 interface $Properties {
                     /** Unknown fields preserved while decoding when enabled */
                     $unknowns?: readonly Uint8Array[];
                 }
-                /** Shape of a ReportAsAdmin. */
-                type $Shape = group_call.ParticipantToParticipant.Admin.ReportAsAdmin.$Properties;
+                /** Shape of a ReportAsModerator. */
+                type $Shape = group_call.ParticipantToParticipant.Moderator.ReportAsModerator.$Properties;
             }
             /**
-             * Properties of a PromoteToAdmin.
-             * @deprecated Use group_call.ParticipantToParticipant.Admin.PromoteToAdmin.$Properties instead.
+             * Properties of a PromoteToModerator.
+             * @deprecated Use group_call.ParticipantToParticipant.Moderator.PromoteToModerator.$Properties instead.
              */
-            interface IPromoteToAdmin extends group_call.ParticipantToParticipant.Admin.PromoteToAdmin.$Properties {
+            interface IPromoteToModerator extends group_call.ParticipantToParticipant.Moderator.PromoteToModerator.$Properties {
             }
-            type PromoteToAdminEncodable = types.WeakOpaque<IPromoteToAdmin, {
-                readonly PromoteToAdminEncodable: unique symbol;
+            type PromoteToModeratorEncodable = types.WeakOpaque<IPromoteToModerator, {
+                readonly PromoteToModeratorEncodable: unique symbol;
             } & tag.ProtobufMessage>;
-            /** Represents a PromoteToAdmin. */
-            class PromoteToAdmin {
+            /** Represents a PromoteToModerator. */
+            class PromoteToModerator {
                 /**
-                 * Constructs a new PromoteToAdmin.
+                 * Constructs a new PromoteToModerator.
                  * @param [properties] Properties to set
                  */
-                constructor(properties?: group_call.ParticipantToParticipant.Admin.PromoteToAdmin.$Properties);
+                constructor(properties?: group_call.ParticipantToParticipant.Moderator.PromoteToModerator.$Properties);
                 /** Unknown fields preserved while decoding when enabled */
                 $unknowns?: readonly Uint8Array[];
-                /** PromoteToAdmin gcak. */
-                gcak: Uint8Array;
+                /** PromoteToModerator gcmk. */
+                gcmk: Uint8Array;
                 /**
-                 * Encodes the specified PromoteToAdmin message. Does not implicitly {@link group_call.ParticipantToParticipant.Admin.PromoteToAdmin.verify|verify} messages.
-                 * @param message PromoteToAdmin message or plain object to encode
+                 * Encodes the specified PromoteToModerator message. Does not implicitly {@link group_call.ParticipantToParticipant.Moderator.PromoteToModerator.verify|verify} messages.
+                 * @param message PromoteToModerator message or plain object to encode
                  * @param [writer] Writer to encode to
                  * @returns Writer
                  */
-                static encode(message: group_call.ParticipantToParticipant.Admin.PromoteToAdminEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
+                static encode(message: group_call.ParticipantToParticipant.Moderator.PromoteToModeratorEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
                 /**
-                 * Decodes a PromoteToAdmin message from the specified reader or buffer.
+                 * Decodes a PromoteToModerator message from the specified reader or buffer.
                  * @param reader Reader or buffer to decode from
                  * @param [length] Message length if known beforehand
-                 * @returns {group_call.ParticipantToParticipant.Admin.PromoteToAdmin & group_call.ParticipantToParticipant.Admin.PromoteToAdmin.$Shape} PromoteToAdmin
+                 * @returns {group_call.ParticipantToParticipant.Moderator.PromoteToModerator & group_call.ParticipantToParticipant.Moderator.PromoteToModerator.$Shape} PromoteToModerator
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): group_call.ParticipantToParticipant.Admin.PromoteToAdmin & group_call.ParticipantToParticipant.Admin.PromoteToAdmin.$Shape;
+                static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): group_call.ParticipantToParticipant.Moderator.PromoteToModerator & group_call.ParticipantToParticipant.Moderator.PromoteToModerator.$Shape;
             }
-            namespace PromoteToAdmin {
-                /** Properties of a PromoteToAdmin. */
+            namespace PromoteToModerator {
+                /** Properties of a PromoteToModerator. */
                 interface $Properties {
-                    /** PromoteToAdmin gcak */
-                    gcak?: (Uint8Array | null);
+                    /** PromoteToModerator gcmk */
+                    gcmk?: (Uint8Array | null);
                     /** Unknown fields preserved while decoding when enabled */
                     $unknowns?: readonly Uint8Array[];
                 }
-                /** Shape of a PromoteToAdmin. */
-                type $Shape = group_call.ParticipantToParticipant.Admin.PromoteToAdmin.$Properties;
+                /** Shape of a PromoteToModerator. */
+                type $Shape = group_call.ParticipantToParticipant.Moderator.PromoteToModerator.$Properties;
             }
             /**
              * Properties of a ForceLeave.
-             * @deprecated Use group_call.ParticipantToParticipant.Admin.ForceLeave.$Properties instead.
+             * @deprecated Use group_call.ParticipantToParticipant.Moderator.ForceLeave.$Properties instead.
              */
-            interface IForceLeave extends group_call.ParticipantToParticipant.Admin.ForceLeave.$Properties {
+            interface IForceLeave extends group_call.ParticipantToParticipant.Moderator.ForceLeave.$Properties {
             }
             type ForceLeaveEncodable = types.WeakOpaque<IForceLeave, {
                 readonly ForceLeaveEncodable: unique symbol;
@@ -6162,25 +6436,25 @@ export namespace group_call {
                  * Constructs a new ForceLeave.
                  * @param [properties] Properties to set
                  */
-                constructor(properties?: group_call.ParticipantToParticipant.Admin.ForceLeave.$Properties);
+                constructor(properties?: group_call.ParticipantToParticipant.Moderator.ForceLeave.$Properties);
                 /** Unknown fields preserved while decoding when enabled */
                 $unknowns?: readonly Uint8Array[];
                 /**
-                 * Encodes the specified ForceLeave message. Does not implicitly {@link group_call.ParticipantToParticipant.Admin.ForceLeave.verify|verify} messages.
+                 * Encodes the specified ForceLeave message. Does not implicitly {@link group_call.ParticipantToParticipant.Moderator.ForceLeave.verify|verify} messages.
                  * @param message ForceLeave message or plain object to encode
                  * @param [writer] Writer to encode to
                  * @returns Writer
                  */
-                static encode(message: group_call.ParticipantToParticipant.Admin.ForceLeaveEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
+                static encode(message: group_call.ParticipantToParticipant.Moderator.ForceLeaveEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
                 /**
                  * Decodes a ForceLeave message from the specified reader or buffer.
                  * @param reader Reader or buffer to decode from
                  * @param [length] Message length if known beforehand
-                 * @returns {group_call.ParticipantToParticipant.Admin.ForceLeave & group_call.ParticipantToParticipant.Admin.ForceLeave.$Shape} ForceLeave
+                 * @returns {group_call.ParticipantToParticipant.Moderator.ForceLeave & group_call.ParticipantToParticipant.Moderator.ForceLeave.$Shape} ForceLeave
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): group_call.ParticipantToParticipant.Admin.ForceLeave & group_call.ParticipantToParticipant.Admin.ForceLeave.$Shape;
+                static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): group_call.ParticipantToParticipant.Moderator.ForceLeave & group_call.ParticipantToParticipant.Moderator.ForceLeave.$Shape;
             }
             namespace ForceLeave {
                 /** Properties of a ForceLeave. */
@@ -6189,13 +6463,13 @@ export namespace group_call {
                     $unknowns?: readonly Uint8Array[];
                 }
                 /** Shape of a ForceLeave. */
-                type $Shape = group_call.ParticipantToParticipant.Admin.ForceLeave.$Properties;
+                type $Shape = group_call.ParticipantToParticipant.Moderator.ForceLeave.$Properties;
             }
             /**
              * Properties of a ForceCaptureStateOff.
-             * @deprecated Use group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.$Properties instead.
+             * @deprecated Use group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.$Properties instead.
              */
-            interface IForceCaptureStateOff extends group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.$Properties {
+            interface IForceCaptureStateOff extends group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.$Properties {
             }
             type ForceCaptureStateOffEncodable = types.WeakOpaque<IForceCaptureStateOff, {
                 readonly ForceCaptureStateOffEncodable: unique symbol;
@@ -6206,38 +6480,38 @@ export namespace group_call {
                  * Constructs a new ForceCaptureStateOff.
                  * @param [properties] Properties to set
                  */
-                constructor(properties?: group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.$Properties);
+                constructor(properties?: group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.$Properties);
                 /** Unknown fields preserved while decoding when enabled */
                 $unknowns?: readonly Uint8Array[];
                 /** ForceCaptureStateOff device. */
-                device: group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.Device;
+                device: group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.Device;
                 /**
-                 * Encodes the specified ForceCaptureStateOff message. Does not implicitly {@link group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.verify|verify} messages.
+                 * Encodes the specified ForceCaptureStateOff message. Does not implicitly {@link group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.verify|verify} messages.
                  * @param message ForceCaptureStateOff message or plain object to encode
                  * @param [writer] Writer to encode to
                  * @returns Writer
                  */
-                static encode(message: group_call.ParticipantToParticipant.Admin.ForceCaptureStateOffEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
+                static encode(message: group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOffEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
                 /**
                  * Decodes a ForceCaptureStateOff message from the specified reader or buffer.
                  * @param reader Reader or buffer to decode from
                  * @param [length] Message length if known beforehand
-                 * @returns {group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff & group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.$Shape} ForceCaptureStateOff
+                 * @returns {group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff & group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.$Shape} ForceCaptureStateOff
                  * @throws {Error} If the payload is not a reader or valid buffer
                  * @throws {$protobuf.util.ProtocolError} If required fields are missing
                  */
-                static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff & group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.$Shape;
+                static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff & group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.$Shape;
             }
             namespace ForceCaptureStateOff {
                 /** Properties of a ForceCaptureStateOff. */
                 interface $Properties {
                     /** ForceCaptureStateOff device */
-                    device?: (group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.Device | null);
+                    device?: (group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.Device | null);
                     /** Unknown fields preserved while decoding when enabled */
                     $unknowns?: readonly Uint8Array[];
                 }
                 /** Shape of a ForceCaptureStateOff. */
-                type $Shape = group_call.ParticipantToParticipant.Admin.ForceCaptureStateOff.$Properties;
+                type $Shape = group_call.ParticipantToParticipant.Moderator.ForceCaptureStateOff.$Properties;
                 /** Device enum. */
                 enum Device {
                     /** ALL value */
@@ -6249,54 +6523,6 @@ export namespace group_call {
                     /** SCREEN value */
                     SCREEN = 3
                 }
-            }
-            /**
-             * Properties of a ForceFocus.
-             * @deprecated Use group_call.ParticipantToParticipant.Admin.ForceFocus.$Properties instead.
-             */
-            interface IForceFocus extends group_call.ParticipantToParticipant.Admin.ForceFocus.$Properties {
-            }
-            type ForceFocusEncodable = types.WeakOpaque<IForceFocus, {
-                readonly ForceFocusEncodable: unique symbol;
-            } & tag.ProtobufMessage>;
-            /** Represents a ForceFocus. */
-            class ForceFocus {
-                /**
-                 * Constructs a new ForceFocus.
-                 * @param [properties] Properties to set
-                 */
-                constructor(properties?: group_call.ParticipantToParticipant.Admin.ForceFocus.$Properties);
-                /** Unknown fields preserved while decoding when enabled */
-                $unknowns?: readonly Uint8Array[];
-                /** ForceFocus participantId. */
-                participantId: number;
-                /**
-                 * Encodes the specified ForceFocus message. Does not implicitly {@link group_call.ParticipantToParticipant.Admin.ForceFocus.verify|verify} messages.
-                 * @param message ForceFocus message or plain object to encode
-                 * @param [writer] Writer to encode to
-                 * @returns Writer
-                 */
-                static encode(message: group_call.ParticipantToParticipant.Admin.ForceFocusEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
-                /**
-                 * Decodes a ForceFocus message from the specified reader or buffer.
-                 * @param reader Reader or buffer to decode from
-                 * @param [length] Message length if known beforehand
-                 * @returns {group_call.ParticipantToParticipant.Admin.ForceFocus & group_call.ParticipantToParticipant.Admin.ForceFocus.$Shape} ForceFocus
-                 * @throws {Error} If the payload is not a reader or valid buffer
-                 * @throws {$protobuf.util.ProtocolError} If required fields are missing
-                 */
-                static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): group_call.ParticipantToParticipant.Admin.ForceFocus & group_call.ParticipantToParticipant.Admin.ForceFocus.$Shape;
-            }
-            namespace ForceFocus {
-                /** Properties of a ForceFocus. */
-                interface $Properties {
-                    /** ForceFocus participantId */
-                    participantId?: (number | null);
-                    /** Unknown fields preserved while decoding when enabled */
-                    $unknowns?: readonly Uint8Array[];
-                }
-                /** Shape of a ForceFocus. */
-                type $Shape = group_call.ParticipantToParticipant.Admin.ForceFocus.$Properties;
             }
         }
         /**
@@ -6703,50 +6929,6 @@ export namespace group_call {
                     type $Shape = group_call.ParticipantToParticipant.CaptureState.Screen.On.$Properties;
                 }
             }
-        }
-        /**
-         * Properties of a HoldState.
-         * @deprecated Use group_call.ParticipantToParticipant.HoldState.$Properties instead.
-         */
-        interface IHoldState extends group_call.ParticipantToParticipant.HoldState.$Properties {
-        }
-        type HoldStateEncodable = types.WeakOpaque<IHoldState, {
-            readonly HoldStateEncodable: unique symbol;
-        } & tag.ProtobufMessage>;
-        /** Represents a HoldState. */
-        class HoldState {
-            /**
-             * Constructs a new HoldState.
-             * @param [properties] Properties to set
-             */
-            constructor(properties?: group_call.ParticipantToParticipant.HoldState.$Properties);
-            /** Unknown fields preserved while decoding when enabled */
-            $unknowns?: readonly Uint8Array[];
-            /**
-             * Encodes the specified HoldState message. Does not implicitly {@link group_call.ParticipantToParticipant.HoldState.verify|verify} messages.
-             * @param message HoldState message or plain object to encode
-             * @param [writer] Writer to encode to
-             * @returns Writer
-             */
-            static encode(message: group_call.ParticipantToParticipant.HoldStateEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
-            /**
-             * Decodes a HoldState message from the specified reader or buffer.
-             * @param reader Reader or buffer to decode from
-             * @param [length] Message length if known beforehand
-             * @returns {group_call.ParticipantToParticipant.HoldState & group_call.ParticipantToParticipant.HoldState.$Shape} HoldState
-             * @throws {Error} If the payload is not a reader or valid buffer
-             * @throws {$protobuf.util.ProtocolError} If required fields are missing
-             */
-            static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): group_call.ParticipantToParticipant.HoldState & group_call.ParticipantToParticipant.HoldState.$Shape;
-        }
-        namespace HoldState {
-            /** Properties of a HoldState. */
-            interface $Properties {
-                /** Unknown fields preserved while decoding when enabled */
-                $unknowns?: readonly Uint8Array[];
-            }
-            /** Shape of a HoldState. */
-            type $Shape = group_call.ParticipantToParticipant.HoldState.$Properties;
         }
     }
 }
@@ -7596,7 +7778,9 @@ export namespace d2d {
             /** DROP_DEVICE value */
             DROP_DEVICE = 7,
             /** WORK_SYNC_DELTA value */
-            WORK_SYNC_DELTA = 8
+            WORK_SYNC_DELTA = 8,
+            /** O2O_CALL value */
+            O2O_CALL = 9
         }
     }
     /**
@@ -11927,6 +12111,88 @@ export namespace url {
                 requestToJoin?: null;
                 offerToJoin: common.Unit.$Shape;
             }));
+        }
+    }
+    /**
+     * Properties of a ConferenceCallInvite.
+     * @deprecated Use url.ConferenceCallInvite.$Properties instead.
+     */
+    interface IConferenceCallInvite extends url.ConferenceCallInvite.$Properties {
+    }
+    type ConferenceCallInviteEncodable = types.WeakOpaque<IConferenceCallInvite, {
+        readonly ConferenceCallInviteEncodable: unique symbol;
+    } & tag.ProtobufMessage>;
+    /** Represents a ConferenceCallInvite. */
+    class ConferenceCallInvite {
+        /**
+         * Constructs a new ConferenceCallInvite.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: url.ConferenceCallInvite.$Properties);
+        /** Unknown fields preserved while decoding when enabled */
+        $unknowns?: readonly Uint8Array[];
+        /** ConferenceCallInvite protocolVersion. */
+        protocolVersion: number;
+        /** ConferenceCallInvite gck. */
+        gck: Uint8Array;
+        /** ConferenceCallInvite gcmmkPublic. */
+        gcmmkPublic: Uint8Array;
+        /** ConferenceCallInvite guestPolicy. */
+        guestPolicy: url.ConferenceCallInvite.GuestPolicy;
+        /** ConferenceCallInvite joinPolicy. */
+        joinPolicy: url.ConferenceCallInvite.JoinPolicy;
+        /** ConferenceCallInvite sfuBaseUrl. */
+        sfuBaseUrl: string;
+        /**
+         * Encodes the specified ConferenceCallInvite message. Does not implicitly {@link url.ConferenceCallInvite.verify|verify} messages.
+         * @param message ConferenceCallInvite message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        static encode(message: url.ConferenceCallInviteEncodable, writer?: $protobuf.Writer): $protobuf.Writer;
+        /**
+         * Decodes a ConferenceCallInvite message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns {url.ConferenceCallInvite & url.ConferenceCallInvite.$Shape} ConferenceCallInvite
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        static decode(reader: ($protobuf.Reader | Uint8Array), length?: number): url.ConferenceCallInvite & url.ConferenceCallInvite.$Shape;
+    }
+    namespace ConferenceCallInvite {
+        /** Properties of a ConferenceCallInvite. */
+        interface $Properties {
+            /** ConferenceCallInvite protocolVersion */
+            protocolVersion?: (number | null);
+            /** ConferenceCallInvite gck */
+            gck?: (Uint8Array | null);
+            /** ConferenceCallInvite gcmmkPublic */
+            gcmmkPublic?: (Uint8Array | null);
+            /** ConferenceCallInvite guestPolicy */
+            guestPolicy?: (url.ConferenceCallInvite.GuestPolicy | null);
+            /** ConferenceCallInvite joinPolicy */
+            joinPolicy?: (url.ConferenceCallInvite.JoinPolicy | null);
+            /** ConferenceCallInvite sfuBaseUrl */
+            sfuBaseUrl?: (string | null);
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: readonly Uint8Array[];
+        }
+        /** Shape of a ConferenceCallInvite. */
+        type $Shape = url.ConferenceCallInvite.$Properties;
+        /** GuestPolicy enum. */
+        enum GuestPolicy {
+            /** DENY_GUESTS value */
+            DENY_GUESTS = 0,
+            /** ALLOW_GUESTS value */
+            ALLOW_GUESTS = 1
+        }
+        /** JoinPolicy enum. */
+        enum JoinPolicy {
+            /** UNRESTRICTED value */
+            UNRESTRICTED = 0,
+            /** REQUIRES_MODERATOR_APPROVAL value */
+            REQUIRES_MODERATOR_APPROVAL = 1
         }
     }
 }
