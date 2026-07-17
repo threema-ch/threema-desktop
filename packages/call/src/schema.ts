@@ -311,7 +311,7 @@ const P2P_HANDSHAKE_AUTH_SCHEMA = validator(
         .object({
             pck: instanceOf(Uint8Array).map(ensurePublicKey),
             pcck: instanceOf(Uint8Array).map(ensureCookie<LocalParticipantCookie>),
-            mediaKeys: v.array(P2P_MEDIA_KEY_SCHEMA),
+            deprecatedEarlyMediaKeys: v.array(P2P_MEDIA_KEY_SCHEMA),
         })
         .rest(v.unknown()),
 );

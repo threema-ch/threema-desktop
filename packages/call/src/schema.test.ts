@@ -592,14 +592,14 @@ describe('P2P_HANDSHAKE_AUTH_ENVELOPE_SCHEMA', () => {
         );
     }
 
-    it("decodes a normal 'auth' with its media keys", () => {
+    it("decodes a normal 'auth' with its deprecated early media keys", () => {
         // Act
         const envelope = P2P_HANDSHAKE_AUTH_ENVELOPE_SCHEMA.parse(
             encode({
                 auth: creator(group_call.ParticipantToParticipant.Handshake.Auth, {
                     pck: PCK,
                     pcck: PCCK,
-                    mediaKeys: [
+                    deprecatedEarlyMediaKeys: [
                         creator(group_call.ParticipantToParticipant.MediaKey, {
                             epoch: 1,
                             ratchetCounter: 2,
@@ -615,8 +615,8 @@ describe('P2P_HANDSHAKE_AUTH_ENVELOPE_SCHEMA', () => {
         const auth = unwrap(envelope.auth);
         expectBytes(auth.pck, PCK);
         expectBytes(auth.pcck, PCCK);
-        expect(auth.mediaKeys).toHaveLength(1);
-        const mediaKey = unwrap(auth.mediaKeys[0]);
+        expect(auth.deprecatedEarlyMediaKeys).toHaveLength(1);
+        const mediaKey = unwrap(auth.deprecatedEarlyMediaKeys[0]);
         expect(mediaKey.epoch).toBe(1);
         expect(mediaKey.ratchetCounter).toBe(2);
         expectBytes(mediaKey.pcmk.unwrap(), PCMK);
@@ -629,7 +629,6 @@ describe('P2P_HANDSHAKE_AUTH_ENVELOPE_SCHEMA', () => {
                 guestAuth: creator(group_call.ParticipantToParticipant.Handshake.GuestAuth, {
                     pck: PCK,
                     pcck: PCCK,
-                    mediaKeys: [],
                 }),
             }),
         );
@@ -651,7 +650,7 @@ describe('P2P_HANDSHAKE_AUTH_ENVELOPE_SCHEMA', () => {
                     auth: creator(group_call.ParticipantToParticipant.Handshake.Auth, {
                         pck: PCK,
                         pcck: PCCK,
-                        mediaKeys: [
+                        deprecatedEarlyMediaKeys: [
                             creator(group_call.ParticipantToParticipant.MediaKey, {
                                 epoch: 1,
                                 ratchetCounter: 2,

@@ -1059,7 +1059,7 @@ class UnauthenticatedRemoteParticipant
             {
                 contact: this._contact.unwrap(),
                 queuedLocalPcmks: this._queuedLocalPcmks,
-                initialRemotePcmks: envelope.auth.mediaKeys,
+                initialRemotePcmks: envelope.auth.deprecatedEarlyMediaKeys,
             },
         );
     }
@@ -1123,11 +1123,9 @@ class UnauthenticatedRemoteParticipant
             {
                 pck: pck as ReadonlyUint8Array as Uint8Array,
                 pcck: this._crypto.remote.pcck.unwrap() as ReadonlyUint8Array as Uint8Array,
-                mediaKeys: this._local.pcmk.all().map((state) => ({
-                    epoch: state.epoch,
-                    ratchetCounter: state.ratchetCounter,
-                    pcmk: state.pcmk.unwrap() as ReadonlyUint8Array as Uint8Array,
-                })),
+                // Newer implementations MUST send an empty list and follow up with a rekey after
+                // mutual authentication.
+                deprecatedEarlyMediaKeys: [],
             },
         );
         const encoded = tag<PlainData>(
