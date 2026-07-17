@@ -2725,14 +2725,16 @@ export class GroupCall {
     private _maybeSendStateUpdates(
         remote: ReadableStore<Map<ParticipantId, AnyRemoteParticipant>>,
     ): void {
-        const authenticated = [...remote.get().values()].filter(
+        const all = [...remote.get().values()];
+        const authenticated = all.filter(
             (participant): participant is AuthenticatedRemoteParticipant =>
                 participant.authentication === 'done',
         );
 
-        // Only the participant with the lowest ID should send state updates to the SFU
+        // Only the participant with the lowest ID among *all* participants (in any handshake
+        // state) should send state updates to the SFU.
         this._cancelSendStateUpdate?.();
-        if (this._local.id > Math.min(...authenticated.map((participant) => participant.id))) {
+        if (this._local.id > Math.min(...all.map((participant) => participant.id))) {
             if (this._cancelSendStateUpdate !== undefined) {
                 this._log.debug('No longer responsible for sending state updates to the SFU');
             }
