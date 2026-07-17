@@ -671,9 +671,9 @@ function createP2pEnvelopeFragment(
 ): ProtobufInstanceOf<typeof protobuf.group_call.ParticipantToParticipant.Envelope> {
     return protobuf.utils.creator(protobuf.group_call.ParticipantToParticipant.Envelope, {
         padding: new Uint8Array(randomU8(crypto)),
-        encryptedAdminEnvelope: undefined,
         rekey: undefined,
         captureState: undefined,
+        moderatorEnvelope: undefined,
     });
 }
 
@@ -1329,9 +1329,9 @@ class AuthenticatedRemoteParticipant implements BaseRemoteParticipant<'done'> {
 
         // Handle message
         switch (envelope.content) {
-            case 'encryptedAdminEnvelope':
-                // Ignored (for now))
-                this._log.warn('Discarding unsupported encrypted admin envelope message');
+            case 'moderatorEnvelope':
+                // Ignored (for now)
+                this._log.warn('Discarding unsupported moderator envelope message');
                 break;
             case 'rekey':
                 if (import.meta.env.VERBOSE_LOGGING.CALLS) {

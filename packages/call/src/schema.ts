@@ -484,9 +484,9 @@ const P2P_CAPTURE_STATE_SCHEMA = validator(
 
 const P2P_ENVELOPE_BASE_SCHEMA = {
     padding: v.unknown(),
-    encryptedAdminEnvelope: NULL_OR_UNDEFINED_SCHEMA,
     rekey: NULL_OR_UNDEFINED_SCHEMA,
     captureState: NULL_OR_UNDEFINED_SCHEMA,
+    moderatorEnvelope: NULL_OR_UNDEFINED_SCHEMA,
 } as const;
 export const P2P_ENVELOPE_SCHEMA = validator(
     group_call.ParticipantToParticipant.Envelope,
@@ -494,8 +494,8 @@ export const P2P_ENVELOPE_SCHEMA = validator(
         v
             .object({
                 ...P2P_ENVELOPE_BASE_SCHEMA,
-                content: v.literal('encryptedAdminEnvelope'),
-                encryptedAdminEnvelope: v.unknown(),
+                content: v.literal('moderatorEnvelope'),
+                moderatorEnvelope: v.unknown(),
             })
             .rest(v.unknown()),
         v

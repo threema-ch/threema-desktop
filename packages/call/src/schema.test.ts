@@ -666,7 +666,9 @@ describe('P2P_HANDSHAKE_AUTH_ENVELOPE_SCHEMA', () => {
 
 describe('P2P_ENVELOPE_SCHEMA', () => {
     function encode(content: {
-        readonly encryptedAdminEnvelope?: Uint8Array;
+        readonly moderatorEnvelope?: ProtobufInstanceOf<
+            typeof group_call.ParticipantToParticipant.Moderator.Envelope
+        >;
         readonly rekey?: ProtobufInstanceOf<typeof group_call.ParticipantToParticipant.MediaKey>;
         readonly captureState?: ProtobufInstanceOf<
             typeof group_call.ParticipantToParticipant.CaptureState
@@ -678,7 +680,7 @@ describe('P2P_ENVELOPE_SCHEMA', () => {
                 .encode(
                     creator(envelope, {
                         padding: NO_PADDING,
-                        encryptedAdminEnvelope: content.encryptedAdminEnvelope,
+                        moderatorEnvelope: content.moderatorEnvelope,
                         rekey: content.rekey,
                         captureState: content.captureState,
                     }),
@@ -705,12 +707,19 @@ describe('P2P_ENVELOPE_SCHEMA', () => {
         });
     }
 
-    it("decodes an 'encryptedAdminEnvelope' without interpreting it", () => {
+    it("decodes a 'moderatorEnvelope' without interpreting it", () => {
         // Act
-        const envelope = P2P_ENVELOPE_SCHEMA.parse(encode({encryptedAdminEnvelope: bytes(8)}));
+        const envelope = P2P_ENVELOPE_SCHEMA.parse(
+            encode({
+                moderatorEnvelope: creator(group_call.ParticipantToParticipant.Moderator.Envelope, {
+                    content: bytes(8),
+                    signature: bytes(64),
+                }),
+            }),
+        );
 
         // Assert
-        expect(envelope.content).toBe('encryptedAdminEnvelope');
+        expect(envelope.content).toBe('moderatorEnvelope');
     });
 
     it("decodes a 'rekey'", () => {
