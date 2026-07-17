@@ -5,6 +5,7 @@ import type {u64} from '@threema/ts-utils/integer/u64';
 import {unwrap} from '@threema/ts-utils/meta/unwrap';
 import {describe, expect, it} from 'vitest';
 
+import {ensureParticipantId} from './participant.js';
 import {
     CALL_STATE_SNAPSHOT_SCHEMA,
     JOIN_RESPONSE_SCHEMA,
@@ -375,33 +376,103 @@ describe('S2P_ENVELOPE_SCHEMA', () => {
         );
     }
 
-    function parseHello(participantIds: readonly number[]): S2pHello {
-        const envelope = S2P_ENVELOPE_SCHEMA.parse(
-            encode({
-                hello: creator(group_call.SfuToParticipant.Hello, {participantIds}),
-            }),
-        );
+    function parseHello(
+        hello: ProtobufInstanceOf<typeof group_call.SfuToParticipant.Hello>,
+    ): S2pHello {
+        const envelope = S2P_ENVELOPE_SCHEMA.parse(encode({hello}));
         expect(envelope.content).toBe('hello');
         return unwrap(envelope.hello);
     }
 
+    function helloWithDeprecatedIds(
+        deprecatedParticipantIds: readonly number[],
+    ): ProtobufInstanceOf<typeof group_call.SfuToParticipant.Hello> {
+        return creator(group_call.SfuToParticipant.Hello, {
+            deprecatedParticipantIds,
+            participants: creatorForMap(group_call.SfuToParticipant.Hello.Participant, []),
+        });
+    }
+
+    function helloWithParticipants(
+        participants: readonly (readonly [id: number, uid: Uint8Array])[],
+    ): ProtobufInstanceOf<typeof group_call.SfuToParticipant.Hello> {
+        return creator(group_call.SfuToParticipant.Hello, {
+            deprecatedParticipantIds: [],
+            participants: creatorForMap(
+                group_call.SfuToParticipant.Hello.Participant,
+                participants.map(([id, uid]) => [
+                    id.toString(),
+                    creator(group_call.SfuToParticipant.Hello.Participant, {participantUid: uid}),
+                ]),
+            ),
+        });
+    }
+
     // Regression test: When creating a group call, the SFU's 'hello' contains no other
-    // participants, so the (packed, repeated) field is absent on the wire. Parsing must not
-    // fail in that case.
+    // participants, so both the map and the (packed, repeated) fallback field are absent on the
+    // wire. Parsing must not fail in that case.
     it("accepts an SFU 'hello' without any participants", () => {
         // Act
-        const hello = parseHello([]);
+        const hello = parseHello(helloWithDeprecatedIds([]));
 
         // Assert
-        expect(hello.participantIds).toStrictEqual([]);
+        expect([...hello.participants.keys()]).toStrictEqual([]);
     });
 
-    it("accepts an SFU 'hello' with existing participants", () => {
+    it('falls back to the deprecated participant ids when the map is absent', () => {
         // Act
-        const hello = parseHello([1, 2, 42]);
+        const hello = parseHello(helloWithDeprecatedIds([1, 2, 42]));
 
         // Assert
-        expect(hello.participantIds).toStrictEqual([1, 2, 42]);
+        expect([...hello.participants.keys()]).toStrictEqual([1, 2, 42]);
+        expect(
+            [...hello.participants.values()].map(({participantUid}) => participantUid),
+        ).toStrictEqual([undefined, undefined, undefined]);
+    });
+
+    it('uses the participants map when present', () => {
+        // Arrange
+        const uid = bytes(16, 4);
+
+        // Act
+        const hello = parseHello(helloWithParticipants([[42, uid]]));
+
+        // Assert
+        expect([...hello.participants.keys()]).toStrictEqual([42]);
+        expectBytes(
+            unwrap(unwrap(hello.participants.get(ensureParticipantId(42))).participantUid),
+            uid,
+        );
+    });
+
+    it('treats an empty participant uid in the map as absent', () => {
+        // Act
+        const hello = parseHello(helloWithParticipants([[42, new Uint8Array(0)]]));
+
+        // Assert
+        expect(
+            unwrap(hello.participants.get(ensureParticipantId(42))).participantUid,
+        ).toBeUndefined();
+    });
+
+    it('prefers the participants map over the deprecated participant ids', () => {
+        // Act
+        const hello = parseHello(
+            creator(group_call.SfuToParticipant.Hello, {
+                deprecatedParticipantIds: [1, 2, 3],
+                participants: creatorForMap(group_call.SfuToParticipant.Hello.Participant, [
+                    [
+                        '42',
+                        creator(group_call.SfuToParticipant.Hello.Participant, {
+                            participantUid: bytes(16, 4),
+                        }),
+                    ],
+                ]),
+            }),
+        );
+
+        // Assert
+        expect([...hello.participants.keys()]).toStrictEqual([42]);
     });
 
     it("decodes a 'relay'", () => {
@@ -427,19 +498,43 @@ describe('S2P_ENVELOPE_SCHEMA', () => {
         expectBytes(relay.encryptedData, encryptedData);
     });
 
-    it("decodes a 'participantJoined'", () => {
+    it("decodes a 'participantJoined' carrying a participant uid", () => {
+        // Arrange
+        const participantUid = bytes(16, 5);
+
         // Act
         const envelope = S2P_ENVELOPE_SCHEMA.parse(
             encode({
                 participantJoined: creator(group_call.SfuToParticipant.ParticipantJoined, {
                     participantId: 7,
+                    participantUid,
                 }),
             }),
         );
 
         // Assert
         expect(envelope.content).toBe('participantJoined');
-        expect(unwrap(envelope.participantJoined).participantId).toBe(7);
+        const participantJoined = unwrap(envelope.participantJoined);
+        expect(participantJoined.participantId).toBe(7);
+        expectBytes(unwrap(participantJoined.participantUid), participantUid);
+    });
+
+    it("decodes a 'participantJoined' without a participant uid", () => {
+        // Act
+        const envelope = S2P_ENVELOPE_SCHEMA.parse(
+            encode({
+                participantJoined: creator(group_call.SfuToParticipant.ParticipantJoined, {
+                    participantId: 7,
+                    participantUid: new Uint8Array(0),
+                }),
+            }),
+        );
+
+        // Assert
+        expect(envelope.content).toBe('participantJoined');
+        const participantJoined = unwrap(envelope.participantJoined);
+        expect(participantJoined.participantId).toBe(7);
+        expect(participantJoined.participantUid).toBeUndefined();
     });
 
     it("decodes a 'participantLeft'", () => {
@@ -482,7 +577,9 @@ describe('S2P_ENVELOPE_SCHEMA', () => {
 
     it('rejects a participant id beyond the MID partitions', () => {
         // Act & assert
-        expect(() => parseHello([790])).toThrow("Not a valid participant id: '790'");
+        expect(() => parseHello(helloWithDeprecatedIds([790]))).toThrow(
+            "Not a valid participant id: '790'",
+        );
     });
 });
 

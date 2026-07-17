@@ -2114,18 +2114,17 @@ export class GroupCall {
                 connection,
                 guardedRemote,
                 local,
-                s2pHello.participantIds.length,
+                s2pHello.participants.size,
             );
 
             // Add initial remote participants (if any)
-            if (s2pHello.participantIds.length > 0) {
-                log.debug(
-                    `Adding initial participants '${s2pHello.participantIds.join(', ')}' to call`,
-                );
+            if (s2pHello.participants.size > 0) {
+                const participantIds = [...s2pHello.participants.keys()];
+                log.debug(`Adding initial participants '${participantIds.join(', ')}' to call`);
                 await call._update(remote, {
                     removed: new Map(),
                     added: new Map(
-                        s2pHello.participantIds.map((participantId) => [
+                        participantIds.map((participantId) => [
                             participantId,
                             {handshake: 'local-initiated'},
                         ]),

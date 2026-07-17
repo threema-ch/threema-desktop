@@ -74,6 +74,7 @@ export {
     type PeekResponse,
     type S2pEnvelope,
     type S2pHello,
+    type S2pHelloParticipant,
 } from './schema.js';
 
 export {

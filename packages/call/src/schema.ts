@@ -31,7 +31,7 @@ import type {
     RemoteParticipantCallKey,
     RemoteParticipantCookie,
 } from './participant-channel.js';
-import {ensureParticipantId} from './participant.js';
+import {ensureParticipantId, type ParticipantId} from './participant.js';
 import {SfuSupportedFeatures} from './sfu.js';
 
 export const CALL_STATE_SNAPSHOT_SCHEMA = validator(
@@ -154,14 +154,45 @@ export const JOIN_RESPONSE_SCHEMA = validator(
 );
 export type JoinResponse = Readonly<v.Infer<typeof JOIN_RESPONSE_SCHEMA>>;
 
+/** Normalised information about a single participant announced by the SFU. */
+export interface S2pHelloParticipant {
+    /** Participant UID (16 bytes), or `undefined` if not provided by the SFU. */
+    readonly participantUid: Uint8Array | undefined;
+}
+const S2P_HELLO_PARTICIPANT_SCHEMA = validator(
+    group_call.SfuToParticipant.Hello.Participant,
+    v
+        .object({
+            participantUid: instanceOf(Uint8Array),
+        })
+        .rest(v.unknown()),
+);
 const S2P_HELLO_SCHEMA = validator(
     group_call.SfuToParticipant.Hello,
     v
         .object({
-            participantIds: v.array(v.number().map(ensureParticipantId)),
+            deprecatedParticipantIds: v.array(v.number().map(ensureParticipantId)),
+            participants: v.record(S2P_HELLO_PARTICIPANT_SCHEMA),
         })
         .rest(v.unknown()),
-);
+).map(({deprecatedParticipantIds, participants}) => {
+    // Prefer the `participants` map (SFU >= v1.4.0). Fall back to the deprecated
+    // `deprecated_participant_ids` array for group calls scoped to groups towards older SFUs
+    // that don't provide the map.
+    const entries = Object.entries(participants);
+    const normalized = new Map<ParticipantId, S2pHelloParticipant>(
+        entries.length > 0
+            ? entries.map(([participantId, {participantUid}]) => [
+                  ensureParticipantId(ensureU53(Number.parseInt(participantId, 10))),
+                  {participantUid: participantUid.byteLength > 0 ? participantUid : undefined},
+              ])
+            : deprecatedParticipantIds.map((participantId) => [
+                  participantId,
+                  {participantUid: undefined},
+              ]),
+    );
+    return {participants: normalized};
+});
 export type S2pHello = Readonly<v.Infer<typeof S2P_HELLO_SCHEMA>>;
 const P2P_OUTER_ENVELOPE_SCHEMA = validator(
     group_call.ParticipantToParticipant.OuterEnvelope,
@@ -179,6 +210,9 @@ const S2P_PARTICIPANT_JOINED_SCHEMA = validator(
     v
         .object({
             participantId: v.number().map(ensureParticipantId),
+            participantUid: instanceOf(Uint8Array).map((uid) =>
+                uid.byteLength > 0 ? uid : undefined,
+            ),
         })
         .rest(v.unknown()),
 );
