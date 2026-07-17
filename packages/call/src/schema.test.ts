@@ -671,9 +671,6 @@ describe('P2P_ENVELOPE_SCHEMA', () => {
         readonly captureState?: ProtobufInstanceOf<
             typeof group_call.ParticipantToParticipant.CaptureState
         >;
-        readonly holdState?: ProtobufInstanceOf<
-            typeof group_call.ParticipantToParticipant.HoldState
-        >;
     }): group_call.ParticipantToParticipant.Envelope {
         const envelope = group_call.ParticipantToParticipant.Envelope;
         return envelope.decode(
@@ -684,7 +681,6 @@ describe('P2P_ENVELOPE_SCHEMA', () => {
                         encryptedAdminEnvelope: content.encryptedAdminEnvelope,
                         rekey: content.rekey,
                         captureState: content.captureState,
-                        holdState: content.holdState,
                     }),
                 )
                 .finish(),
@@ -735,16 +731,6 @@ describe('P2P_ENVELOPE_SCHEMA', () => {
         expect(rekey.epoch).toBe(3);
         expect(rekey.ratchetCounter).toBe(4);
         expectBytes(rekey.pcmk.unwrap(), PCMK);
-    });
-
-    it("decodes a 'holdState' without interpreting it", () => {
-        // Act
-        const envelope = P2P_ENVELOPE_SCHEMA.parse(
-            encode({holdState: creator(group_call.ParticipantToParticipant.HoldState, {})}),
-        );
-
-        // Assert
-        expect(envelope.content).toBe('holdState');
     });
 
     it('accepts an envelope whose content is a variant it does not know', () => {

@@ -674,7 +674,6 @@ function createP2pEnvelopeFragment(
         encryptedAdminEnvelope: undefined,
         rekey: undefined,
         captureState: undefined,
-        holdState: undefined,
     });
 }
 
@@ -1391,10 +1390,6 @@ class AuthenticatedRemoteParticipant implements BaseRemoteParticipant<'done'> {
                 });
                 break;
             }
-            case 'holdState':
-                // Ignored (for now)
-                this._log.warn('Discarding unsupported hold state message');
-                break;
             case undefined:
                 this._log.warn('Discarding unknown P2P envelope variant');
                 break;
