@@ -635,15 +635,18 @@ interface AuthenticatedRemoteParticipantInit {
     readonly contact: ModelStore<Contact> | 'me';
 
     /**
-     * Local PCMKs that have been created while the handshake has been ongoing that we still need to
-     * send.
-     *
-     * Note: An arbitrary amount of PCMKs could be queued if the handshake takes... forever. This is
-     * such an edge case that we simply don't care.
+     * The currently _applied_ PCMK plus any _pending_ PCMK, captured right after the ratchet was
+     * advanced in the _Participant Active Steps_. These are sent to the participant as the initial
+     * rekey.
      */
-    readonly queuedLocalPcmks: readonly ParticipantCallMediaKeyState[];
+    readonly initialLocalPcmks: readonly ParticipantCallMediaKeyState[];
 
-    /** Initial remote PCMKs gathered during the handshake. */
+    /**
+     * Initial remote PCMKs gathered during the handshake.
+     *
+     * Note: Empty for newer peers (which rekey after authentication) but may be populated by older
+     * peers that still send PCMKs in `Auth`/`GuestAuth`.
+     */
     readonly initialRemotePcmks: readonly ParticipantCallMediaKeyState[];
 
     /** Current local capture state. */
@@ -700,7 +703,7 @@ interface UnauthenticatedParticipantGroupCallHandle extends BaseGroupCallHandle 
      */
     readonly authenticate: (
         crypto: RemoteParticipantCryptoContext,
-        init: Omit<AuthenticatedRemoteParticipantInit, 'localCaptureState'>,
+        init: Omit<AuthenticatedRemoteParticipantInit, 'localCaptureState' | 'initialLocalPcmks'>,
     ) => void;
 }
 
@@ -755,9 +758,6 @@ interface BaseRemoteParticipant<TAuthentication extends RemoteParticipantAuthSta
 
     /** Handle a relayed message received from the remote participant. */
     readonly handleP2p: (encrypted: Uint8Array) => void;
-
-    /** Relay new PCMKs to the remote participant (or queue it if not yet authenticated). */
-    readonly sendLocalPcmks: (states: readonly ParticipantCallMediaKeyState[]) => void;
 }
 
 /**
@@ -767,7 +767,6 @@ class UnauthenticatedRemoteParticipant
     implements BaseRemoteParticipant<Exclude<RemoteParticipantAuthState, 'done'>>
 {
     private readonly _log: Logger;
-    private readonly _queuedLocalPcmks: ParticipantCallMediaKeyState[] = [];
     private readonly _contact = Delayed.simple<ModelStore<Contact> | 'me'>('ContactOrSelf');
     private readonly _crypto: {
         readonly gcnhak: Delayed<GroupCallNormalHandshakeAuthBox>;
@@ -842,14 +841,6 @@ class UnauthenticatedRemoteParticipant
             default:
                 return unreachable(this._state);
         }
-    }
-
-    /** @inheritdoc */
-    public sendLocalPcmks(states: readonly ParticipantCallMediaKeyState[]): void {
-        if (import.meta.env.VERBOSE_LOGGING.CALLS) {
-            this._log.debug(`Queuing #${states.length} Rekeys to be sent once authenticated`);
-        }
-        this._queuedLocalPcmks.push(...states);
     }
 
     protected _handleHello(encrypted: Uint8Array): void {
@@ -1057,7 +1048,6 @@ class UnauthenticatedRemoteParticipant
             },
             {
                 contact: this._contact.unwrap(),
-                queuedLocalPcmks: this._queuedLocalPcmks,
                 initialRemotePcmks: envelope.auth.deprecatedEarlyMediaKeys,
             },
         );
@@ -1269,11 +1259,12 @@ class AuthenticatedRemoteParticipant implements BaseRemoteParticipant<'done'> {
             },
         });
 
-        // Add initial remote PCMKs
+        // Add initial remote PCMKs (only populated by older peers that still send PCMKs in `Auth`)
         this._handleRemotePcmk(init.initialRemotePcmks);
 
-        // Send new local PCMKs (if any and only those who haven't already been purged)
-        this.sendLocalPcmks(init.queuedLocalPcmks.filter((state) => !state.pcmk.purged));
+        // Send the applied + pending PCMK (_Participant Active Steps_ steps 4 and 5) before any
+        // capture states.
+        this.sendLocalPcmks(init.initialLocalPcmks.filter((state) => !state.pcmk.purged));
 
         // Send initial local capture states
         this.localCaptureState({
@@ -2319,6 +2310,9 @@ export class GroupCall {
         });
         assert(remote.get().has(participantId));
 
+        // Step 2: Run the _Reschedule State Task Steps_.
+        this._maybeSendStateUpdates(remote);
+
         // Stop the lingering loner timer, if any
         this._updateLingeringLonerTimer(remote.get().size);
     }
@@ -2471,6 +2465,10 @@ export class GroupCall {
                         // (step 2).
                         this._increaseRatchetCounter();
 
+                        // Steps 4 and 5: Capture the now-applied PCMK plus any pending PCMK so the
+                        // newly authenticated participant is sent them via a rekey.
+                        const initialLocalPcmks = this._local.pcmk.all();
+
                         // Step 7: Add the participant as an _active_ participant.
                         remote_.update((participants) => {
                             // Create a new _authenticated_ participant to replace the current instance
@@ -2488,13 +2486,18 @@ export class GroupCall {
                                 participantId,
                                 abort,
                                 crypto,
-                                {...init, localCaptureState: this._state.local.get().capture},
+                                {
+                                    ...init,
+                                    initialLocalPcmks,
+                                    localCaptureState: this._state.local.get().capture,
+                                },
                             );
                             participants.set(participantId, authenticated);
                             return participants;
                         });
 
-                        // Send state updates to the SFU, if designated
+                        // Send state updates to the SFU, if designated (_Reschedule State Task
+                        // Steps_).
                         this._maybeSendStateUpdates(remote_);
                     },
                 },
@@ -2641,9 +2644,13 @@ export class GroupCall {
             this._log.debug(`Replacing PCMK (epoch ${currentEpoch} -> ${pending.state.epoch})`);
         }
 
-        // Distribute the new PCMK to all (remaining) participants
+        // Distribute the new PCMK to all (remaining) participants whose _handshake state_ is
+        // `done`. Participants still handshaking receive the applied + pending PCMK once they reach
+        // `done` in the _Participant Active Steps_.
         for (const participant of remote.get().values()) {
-            participant.sendLocalPcmks([pending.state]);
+            if (participant.authentication === 'done') {
+                participant.sendLocalPcmks([pending.state]);
+            }
         }
 
         // Delay applying the PCMK by 2s to hopefully prevent our media frames from being dropped
