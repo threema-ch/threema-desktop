@@ -2304,14 +2304,15 @@ export class GroupCall {
             return;
         }
 
-        // Update PCMK (for outbound media frames) with a new ratchet round and apply it
-        // immediately.
+        // _Participant Joined Steps_
+        //
+        // Step 1: Add the participant with a _handshake state_ of `await-np-hello`.
+        //
+        // Note: The PCMK ratchet is no longer advanced here; this now happens in the _Participant
+        // Active Steps_ once the handshake with the participant reaches `done`.
         //
         // IMPORTANT: The surrounding async lock ensures that we cannot race with other add/remove
         // calls.
-        this._increaseRatchetCounter();
-
-        // Add participant
         this._log.debug(`Adding participant '${participantId}' to call`);
         await this._update(remote, {
             removed: new Map(),
@@ -2463,6 +2464,15 @@ export class GroupCall {
                         // correct locking context.
                         assert(this._state.remote.context === 'incoming-p2s');
                         const remote_ = this._state.remote.unwrap();
+
+                        // _Participant Active Steps_
+                        //
+                        // Step 3: Advance and apply the ratchet once (keeping the MFSN). Aborts the
+                        // call via `nextRatchetCounter` if the ratchet counter would overflow
+                        // (step 2).
+                        this._increaseRatchetCounter();
+
+                        // Step 7: Add the participant as an _active_ participant.
                         remote_.update((participants) => {
                             // Create a new _authenticated_ participant to replace the current instance
                             // with.
