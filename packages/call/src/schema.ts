@@ -98,6 +98,11 @@ export const JOIN_RESPONSE_SCHEMA = validator(
             startedAt: unsignedLongAsU64().map(unixTimestampToDateMs),
             maxParticipants: v.number().map(ensureU53),
             participantId: v.number().map(ensureParticipantId),
+            // Present since SFU v1.4.0 (empty otherwise). Unused for group calls scoped to
+            // groups; required for conference calls.
+            participantUid: instanceOf(Uint8Array).map((uid) =>
+                uid.byteLength > 0 ? uid : undefined,
+            ),
             addresses: v.array(
                 validator(
                     group_call.SfuHttpResponse.Join.Address,

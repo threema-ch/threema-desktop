@@ -197,12 +197,14 @@ describe('JOIN_RESPONSE_SCHEMA', () => {
 
     function encode({
         addresses = [ADDRESS],
+        participantUid,
         rtpHeaderExtensionIds,
         supportedFeatures,
     }: {
         readonly addresses?: readonly ProtobufInstanceOf<
             typeof group_call.SfuHttpResponse.Join.Address
         >[];
+        readonly participantUid?: Uint8Array;
         readonly rtpHeaderExtensionIds?: ProtobufInstanceOf<
             typeof group_call.SfuHttpResponse.Join.RtpHeaderExtensionIds
         >;
@@ -214,6 +216,7 @@ describe('JOIN_RESPONSE_SCHEMA', () => {
                     startedAt: u64ToUnsignedLong(42n),
                     maxParticipants: 16,
                     participantId: 3,
+                    participantUid,
                     addresses,
                     iceUsernameFragment: 'ufrag',
                     icePassword: 'a'.repeat(22),
@@ -236,6 +239,7 @@ describe('JOIN_RESPONSE_SCHEMA', () => {
         expect(response.startedAt).toStrictEqual(new Date(42));
         expect(response.maxParticipants).toBe(16);
         expect(response.participantId).toBe(3);
+        expect(response.participantUid).toBeUndefined();
         expect(response.addresses).toStrictEqual([
             {
                 protocol: group_call.SfuHttpResponse.Join.Address.Protocol.UDP,
@@ -246,6 +250,17 @@ describe('JOIN_RESPONSE_SCHEMA', () => {
         expect(response.iceUsernameFragment).toBe('ufrag');
         expect(response.icePassword).toBe('a'.repeat(22));
         expectBytes(response.dtlsFingerprint, bytes(32));
+    });
+
+    it('decodes the participant uid when the SFU provides one', () => {
+        // Arrange
+        const participantUid = bytes(16, 6);
+
+        // Act
+        const response = JOIN_RESPONSE_SCHEMA.parse(encode({participantUid}));
+
+        // Assert
+        expectBytes(unwrap(response.participantUid), participantUid);
     });
 
     it('falls back to the well-known RTP header extension IDs when absent', () => {

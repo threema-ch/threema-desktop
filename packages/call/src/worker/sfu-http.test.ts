@@ -149,6 +149,7 @@ function encodeJoinResponse(dtlsFingerprint: Uint8Array = bytes(32)): Uint8Array
                 startedAt: u64ToUnsignedLong(42n),
                 maxParticipants: 16,
                 participantId: 3,
+                participantUid: undefined,
                 addresses: [
                     creator(group_call.SfuHttpResponse.Join.Address, {
                         protocol: group_call.SfuHttpResponse.Join.Address.Protocol.UDP,
