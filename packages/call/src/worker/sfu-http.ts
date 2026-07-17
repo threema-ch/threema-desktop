@@ -28,7 +28,7 @@ import {
 import type {SfuPeekResult} from '../sfu.js';
 
 const TIMEOUT_MS = {
-    PEEK: 5_000,
+    PEEK: 15_000,
     JOIN: 10_000,
 } as const;
 

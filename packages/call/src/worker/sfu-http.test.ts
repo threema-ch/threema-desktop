@@ -362,11 +362,11 @@ describe.each([
             const assertion = expectGroupCallError(client.peek(callData(), TOKEN), {
                 kind: 'sfu-timeout',
             });
-            await vi.advanceTimersByTimeAsync(5_000);
+            await vi.advanceTimersByTimeAsync(15_000);
             const error = await assertion;
 
             // Assert
-            expect(error.message).toBe('Timer timed out after 5000ms');
+            expect(error.message).toBe('Timer timed out after 15000ms');
             expect(unwrap(unwrap(REQUESTS[0]).init.signal).aborted).toBe(true);
         });
     });

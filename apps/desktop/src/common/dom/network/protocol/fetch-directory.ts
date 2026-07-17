@@ -271,6 +271,13 @@ export class FetchDirectoryBackend implements DirectoryBackend {
         //
         // Note: Apply lock to prevent multiple concurrent SFU token updates
         return await this._lock.with(async () => {
+            // Another caller may have refreshed the token while we were waiting for the lock, so
+            // re-check the cache before making a request of our own.
+            const refreshed = this._cache.sfuToken.get({minRemainingValidityMs});
+            if (refreshed !== undefined) {
+                return refreshed;
+            }
+
             const response = await this._authenticatedRequest(
                 'SFU token',
                 'identity/sfu_cred',
