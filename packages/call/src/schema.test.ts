@@ -64,6 +64,7 @@ describe('CALL_STATE_SNAPSHOT_SCHEMA', () => {
         nickname: string,
     ): ProtobufInstanceOf<typeof group_call.CallState.Participant> {
         return creator(group_call.CallState.Participant, {
+            participationState: group_call.CallState.Participant.ParticipationState.PARTICIPATING,
             threema: creator(group_call.CallState.Participant.Normal, {identity, nickname}),
             guest: undefined,
         });
@@ -105,6 +106,8 @@ describe('CALL_STATE_SNAPSHOT_SCHEMA', () => {
                     [
                         '1',
                         creator(group_call.CallState.Participant, {
+                            participationState:
+                                group_call.CallState.Participant.ParticipationState.PARTICIPATING,
                             threema: undefined,
                             guest: creator(group_call.CallState.Participant.Guest, {
                                 name: 'Guest',
@@ -124,6 +127,8 @@ describe('CALL_STATE_SNAPSHOT_SCHEMA', () => {
                     [
                         '1',
                         creator(group_call.CallState.Participant, {
+                            participationState:
+                                group_call.CallState.Participant.ParticipationState.PARTICIPATING,
                             threema: undefined,
                             guest: undefined,
                         }),

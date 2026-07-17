@@ -2754,6 +2754,11 @@ export class GroupCall {
                         [
                             this._local.id.toString(),
                             protobuf.utils.creator(protobuf.group_call.CallState.Participant, {
+                                // Group calls scoped to groups have no join policy, so every
+                                // participant is always actively participating.
+                                participationState:
+                                    protobuf.group_call.CallState.Participant.ParticipationState
+                                        .PARTICIPATING,
                                 threema: protobuf.utils.creator(
                                     protobuf.group_call.CallState.Participant.Normal,
                                     {
@@ -2777,6 +2782,9 @@ export class GroupCall {
                             ] => [
                                 participant.id.toString(),
                                 protobuf.utils.creator(protobuf.group_call.CallState.Participant, {
+                                    participationState:
+                                        protobuf.group_call.CallState.Participant.ParticipationState
+                                            .PARTICIPATING,
                                     threema: protobuf.utils.creator(
                                         protobuf.group_call.CallState.Participant.Normal,
                                         participant.state.run(({contact}) =>

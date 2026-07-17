@@ -46,6 +46,9 @@ export const CALL_STATE_SNAPSHOT_SCHEMA = validator(
                     group_call.CallState.Participant,
                     v
                         .object({
+                            // Ignored for group calls scoped to groups (only relevant for
+                            // conference calls with a moderator-approval join policy).
+                            participationState: v.number(),
                             threema: nullOptional(
                                 validator(
                                     group_call.CallState.Participant.Normal,

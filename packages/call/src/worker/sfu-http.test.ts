@@ -115,6 +115,8 @@ function encodeCallState(
                     participants.map(([participantId, identity, nickname]) => [
                         participantId,
                         creator(group_call.CallState.Participant, {
+                            participationState:
+                                group_call.CallState.Participant.ParticipationState.PARTICIPATING,
                             threema: creator(group_call.CallState.Participant.Normal, {
                                 identity,
                                 nickname,
