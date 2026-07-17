@@ -332,7 +332,7 @@ class TestSfuHttpBackend implements SfuHttpBackend {
     // eslint-disable-next-line @typescript-eslint/require-await
     public async peek(
         data: GroupCallBaseData,
-        token: SfuToken,
+        token: SfuToken | undefined,
     ): Promise<SfuPeekResult | undefined> {
         return {startedAt: new Date(), maxParticipants: 1337, participants: []};
     }
@@ -341,7 +341,7 @@ class TestSfuHttpBackend implements SfuHttpBackend {
     public async join(
         data: GroupCallBaseData,
         fingerprint: DtlsFingerprint,
-        token: SfuToken,
+        token: SfuToken | undefined,
     ): Promise<JoinResponse> {
         throw new GroupCallError({kind: 'sfu-timeout'}, 'Bad luck, mate');
     }

@@ -12,8 +12,13 @@ export interface SfuHttpBackend {
      * @returns the current group call state (if known) or `undefined` (which still means the group
      *   call exists).
      * @throws {GroupCallError} if something went wrong.
+     *
+     * Note: `token` may be `undefined` when peeking a conference call as an external guest.
      */
-    peek: (data: GroupCallBaseData, token: SfuToken) => Promise<SfuPeekResult | undefined>;
+    peek: (
+        data: GroupCallBaseData,
+        token: SfuToken | undefined,
+    ) => Promise<SfuPeekResult | undefined>;
 
     /**
      * Join or create a call on the SFU.
@@ -23,10 +28,12 @@ export interface SfuHttpBackend {
      *
      * @returns necessary information to connect to the group call via WebRTC.
      * @throws {GroupCallError} if something went wrong.
+     *
+     * Note: `token` may be `undefined` when joining a conference call as an external guest.
      */
     join: (
         data: GroupCallBaseData,
         fingerprint: DtlsFingerprint,
-        token: SfuToken,
+        token: SfuToken | undefined,
     ) => Promise<JoinResponse>;
 }

@@ -78,12 +78,13 @@ export interface SfuHttpClient {
      * Peek a call on the SFU.
      *
      * @param data Call properties of the call to be peeked.
-     * @param token SFU token to authenticate with. How it is obtained is up to the app.
+     * @param token SFU token to authenticate with, or `undefined` to peek without
+     *   authenticating. How it is obtained is up to the app.
      * @returns the current call state (if known) or `undefined` (which still means the call
      *   exists).
      * @throws {GroupCallError} if something went wrong.
      */
-    peek: (data: SfuCallData, token: string) => Promise<SfuPeekResult | undefined>;
+    peek: (data: SfuCallData, token: string | undefined) => Promise<SfuPeekResult | undefined>;
 
     /**
      * Join or create a call on the SFU.
@@ -92,11 +93,16 @@ export interface SfuHttpClient {
      *
      * @param data Call properties of the call to be joined.
      * @param fingerprint DTLS fingerprint of the local certificate.
-     * @param token SFU token to authenticate with. How it is obtained is up to the app.
+     * @param token SFU token to authenticate with, or `undefined` to join without
+     *   authenticating. How it is obtained is up to the app.
      * @returns necessary information to connect to the call via WebRTC.
      * @throws {GroupCallError} if something went wrong.
      */
-    join: (data: SfuCallData, fingerprint: DtlsFingerprint, token: string) => Promise<JoinResponse>;
+    join: (
+        data: SfuCallData,
+        fingerprint: DtlsFingerprint,
+        token: string | undefined,
+    ) => Promise<JoinResponse>;
 }
 
 /**
@@ -115,7 +121,10 @@ export class FetchSfuHttpClient implements SfuHttpClient {
     }
 
     /** @inheritdoc */
-    public async peek(data: SfuCallData, token: string): Promise<SfuPeekResult | undefined> {
+    public async peek(
+        data: SfuCallData,
+        token: string | undefined,
+    ): Promise<SfuPeekResult | undefined> {
         const log = this._logging?.logger(`sfu-http.peek.${data.callId.shortened}`);
 
         // Peek the call on the SFU
@@ -225,7 +234,7 @@ export class FetchSfuHttpClient implements SfuHttpClient {
     public async join(
         data: SfuCallData,
         fingerprint: DtlsFingerprint,
-        token: string,
+        token: string | undefined,
     ): Promise<JoinResponse> {
         const log = this._logging?.logger(`sfu-http.join.${data.callId.shortened}`);
 
@@ -303,7 +312,7 @@ export class FetchSfuHttpClient implements SfuHttpClient {
     private async _fetch(
         path: string,
         base: BaseUrl,
-        token: string,
+        token: string | undefined,
         init: RequestInit,
     ): Promise<Response> {
         return await fetch(new URL(path, base), {
@@ -315,7 +324,8 @@ export class FetchSfuHttpClient implements SfuHttpClient {
                 // eslint-disable-next-line @typescript-eslint/no-misused-spread
                 ...init.headers,
                 ...this._headers,
-                authorization: `ThreemaSfuToken ${token}`,
+                // Note: An external guest joins/peeks a conference call without a token.
+                ...(token === undefined ? {} : {authorization: `ThreemaSfuToken ${token}`}),
             },
         });
     }

@@ -34,17 +34,17 @@ export class FetchSfuHttpBackend implements SfuHttpBackend {
     /** @inheritdoc */
     public async peek(
         data: GroupCallBaseData,
-        token: SfuToken,
+        token: SfuToken | undefined,
     ): Promise<SfuPeekResult | undefined> {
-        return await this._client.peek(sfuCallData(data), token.sfuToken);
+        return await this._client.peek(sfuCallData(data), token?.sfuToken);
     }
 
     /** @inheritdoc */
     public async join(
         data: GroupCallBaseData,
         fingerprint: DtlsFingerprint,
-        token: SfuToken,
+        token: SfuToken | undefined,
     ): Promise<JoinResponse> {
-        return await this._client.join(sfuCallData(data), fingerprint, token.sfuToken);
+        return await this._client.join(sfuCallData(data), fingerprint, token?.sfuToken);
     }
 }

@@ -257,6 +257,20 @@ describe.each([
             });
         });
 
+        it('omits the authorization header when no token is provided', async () => {
+            // Arrange
+            respond = () => new Response(encodePeekResponse());
+
+            // Act
+            await client.peek(callData(), undefined);
+
+            // Assert
+            expect(unwrap(REQUESTS[0]).init.headers).toStrictEqual({
+                'content-type': 'application/octet-stream',
+                'user-agent': USER_AGENT,
+            });
+        });
+
         it('decrypts the call state and reduces it to the participants', async () => {
             // Arrange
             const callState = encodeCallState([
