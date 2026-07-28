@@ -327,4 +327,13 @@ export type GroupRepository = {
         creatorIdentity: IdentityString,
     ) => ModelStore<Group> | undefined;
     readonly getAll: () => LocalSetStore<ModelStore<Group>>;
+
+    /**
+     * Run the Group Call Refresh Steps for every group, as mandated by step 7 of the Application
+     * Start Steps.
+     *
+     * Note: Groups without any group call considered running are implicitly skipped because the
+     * refresh steps are a no-op for them.
+     */
+    readonly refreshCallsOfAllGroups: () => void;
 } & ProxyMarked;

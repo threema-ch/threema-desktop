@@ -434,6 +434,32 @@ function all(services: ServicesForModel): LocalSetStore<ModelStore<Group>> {
     });
 }
 
+/**
+ * Run the Group Call Refresh Steps for every group, as mandated by step 7 of the Application Start
+ * Steps.
+ *
+ * Note: Groups without any group call running are implicitly skipped because the
+ * refresh steps are a no-op for them.
+ */
+function refreshCallsOfAllGroups(services: ServicesForModel, log: Logger): void {
+    const groupUids = services.db.getGroupUidsWithRunningCalls();
+    if (groupUids.length === 0) {
+        return;
+    }
+    log.info(`Running the group call refresh steps for ${groupUids.length} group(s)`);
+    for (const {groupUid} of groupUids) {
+        try {
+            getByUid(services, groupUid, Existence.ENSURED);
+        } catch (error) {
+            // Don't let a single broken group prevent the remaining groups from being refreshed.
+            log.error(
+                `Unable to run the group call refresh steps for group with UID ${groupUid}`,
+                error,
+            );
+        }
+    }
+}
+
 /** @inheritdoc */
 export class GroupModelController implements GroupController {
     public readonly [TRANSFER_HANDLER] = PROXY_HANDLER;
@@ -1827,6 +1853,11 @@ export class GroupModelRepository implements GroupRepository {
     /** @inheritdoc */
     public getAll(): LocalSetStore<ModelStore<Group>> {
         return all(this._services);
+    }
+
+    /** @inheritdoc */
+    public refreshCallsOfAllGroups(): void {
+        refreshCallsOfAllGroups(this._services, this._log);
     }
 
     public getProfilePicture(uid: DbGroupUid): ModelStore<ProfilePicture> | undefined {

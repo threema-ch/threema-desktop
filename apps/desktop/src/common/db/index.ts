@@ -1503,6 +1503,14 @@ export interface DatabaseBackend extends NonceDatabaseBackend {
      * Get all running group calls of a specified group.
      */
     readonly getRunningGroupCalls: (groupUid: DbGroupUid) => DbList<DbRunningGroupCall>;
+
+    /**
+     * Get the UID of every group that has at least one group call considered _running_ stored.
+     *
+     * Note: This does not filter out groups the user is no longer a member of. Those are pruned by
+     * {@link getRunningGroupCalls}.
+     */
+    readonly getGroupUidsWithRunningCalls: () => DbList<DbRunningGroupCall, 'groupUid'>;
 }
 
 export interface NonceDatabaseBackend {

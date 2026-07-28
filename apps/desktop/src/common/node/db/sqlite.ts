@@ -4155,6 +4155,16 @@ export class SqliteDatabaseBackend implements DatabaseBackend {
     }
 
     /** @inheritdoc */
+    public getGroupUidsWithRunningCalls(): DbList<DbRunningGroupCall, 'groupUid'> {
+        return sync(
+            this._db
+                .selectDistinctFrom(tRunningGroupCalls)
+                .select({groupUid: tRunningGroupCalls.groupUid})
+                .executeSelectMany(),
+        );
+    }
+
+    /** @inheritdoc */
     public createPollMessage(message: DbCreateMessage<DbPollMessage>): DbCreated<DbPollMessage> {
         return this._db.syncTransaction(() => {
             let type: PollMessageType;

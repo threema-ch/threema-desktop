@@ -870,6 +870,9 @@ export class Backend {
                       this._services,
                       this._backgroundJobScheduler,
                   );
+
+        // _Application Start Steps_, step 7: For each group, run the _Group Call Refresh Steps_.
+        this._services.model.groups.refreshCallsOfAllGroups();
     }
 
     /**
