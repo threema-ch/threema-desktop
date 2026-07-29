@@ -6,6 +6,7 @@ import type {u53} from '@threema/ts-utils/integer/u53';
 import {AsyncLock} from '@threema/ts-utils/lock/async-lock';
 import {ResolvablePromise} from '@threema/ts-utils/promise/resolvable-promise';
 import {TIMER} from '@threema/ts-utils/timer/global-timer';
+import {TimeoutError} from '@threema/ts-utils/timer/timeout-error';
 import type {TimerCanceller} from '@threema/ts-utils/timer/timer-canceller';
 
 import type {PublicKey} from '~/common/crypto';
@@ -507,7 +508,7 @@ class GroupCallRunningContext {
         running: readonly RunningGroupCall[],
         token: SfuToken,
     ): Promise<{
-        readonly running: RunningGroupCall<'failed' | 'peeked' | 'ongoing'>[];
+        readonly running: RunningGroupCall[];
         readonly chosen: ChosenGroupCall | undefined;
     }> {
         const {log} = context;
@@ -520,7 +521,12 @@ class GroupCallRunningContext {
 
             readonly ['not-selectable']: {
                 readonly type: 'not-selectable';
-                readonly call: RunningGroupCall<'failed' | 'peeked' | 'ongoing'>;
+
+                /**
+                 * Note: This may carry any state, including the unchanged state of a call whose
+                 * _peek_ yielded an _unknown_ status (i.e. timed out).
+                 */
+                readonly call: RunningGroupCall;
             };
 
             readonly ['not-running']: {
@@ -590,25 +596,24 @@ class GroupCallRunningContext {
                         log.warn(`Refreshing unsupported group call (id=${id.id})`);
                         return {type: 'not-selectable', call: refreshed};
                     }
-                    case 'failed':
                     case 'timeout': {
-                        // Remove (if necessary) or increase failed counter
-                        let nFailed = current.type === 'failed' ? current.nFailed : 0;
-                        if (result.type === 'failed') {
-                            ++nFailed;
-                            if (nFailed < 3 || import.meta.env.VERBOSE_LOGGING.CALLS) {
-                                log.debug(
-                                    `Increased failed counter for group call (id=${id.id}, n-failed=${nFailed})`,
-                                );
-                            }
-                        } else {
-                            log.debug(
-                                `Refreshing group call timed out (id=${id.id}, n-failed=${nFailed})`,
-                            );
-                        }
+                        // The status is _unknown_, so the call is only dropped from the candidates
+                        // of this iteration.
+                        //
+                        // Note: The call deliberately retains its current state (including any
+                        // previously peeked state and its _failed_ counter) because a timeout may
+                        // simply mean that we currently don't have a sufficient network connection.
+                        const nFailed = current.type === 'failed' ? current.nFailed : 0;
+                        log.debug(
+                            `Refreshing group call timed out (id=${id.id}, n-failed=${nFailed})`,
+                        );
+                        return {type: 'not-selectable', call: current};
+                    }
+                    case 'failed': {
+                        const nFailed = current.type === 'failed' ? current.nFailed : 0;
 
-                        // The call is no longer considered running if the failed counter is >= 3
-                        // and the call was received more than 10h ago.
+                        // The call is no longer considered running if the failed counter is already
+                        // >= 3 and the call was received more than 10h ago.
                         if (
                             nFailed >= 3 &&
                             new Date().getTime() - current.base.startedAt.getTime() > 36_000_000
@@ -617,11 +622,17 @@ class GroupCallRunningContext {
                             return {type: 'not-running', ended: current};
                         }
 
+                        // Increase the failed counter
                         const refreshed: RunningGroupCall<'failed'> = {
                             type: 'failed',
                             base: current.base,
-                            nFailed,
+                            nFailed: nFailed + 1,
                         };
+                        if (refreshed.nFailed < 3 || import.meta.env.VERBOSE_LOGGING.CALLS) {
+                            log.debug(
+                                `Increased failed counter for group call (id=${id.id}, n-failed=${refreshed.nFailed})`,
+                            );
+                        }
                         return {type: 'not-selectable', call: refreshed};
                     }
                     default:
@@ -1011,14 +1022,23 @@ export class GroupCallManager {
             const startedAt = Date.now();
             let token;
             try {
-                token = await this._services.directory.sfuToken(
-                    this._services.device.identity.string,
-                    this._services.device.csp.ck,
-                    SFU_TOKEN_MIN_REMAINING_VALIDITY_MS,
+                token = await TIMER.waitFor(
+                    this._services.directory.sfuToken(
+                        this._services.device.identity.string,
+                        this._services.device.csp.ck,
+                        SFU_TOKEN_MIN_REMAINING_VALIDITY_MS,
+                    ),
+                    SFU_TOKEN_REFRESH_TIMEOUT_MS,
                 );
             } catch (error) {
-                const type: DirectoryErrorType =
-                    error instanceof DirectoryError ? error.type : 'fetch';
+                let type: DirectoryErrorType;
+                if (error instanceof DirectoryError) {
+                    type = error.type;
+                } else if (error instanceof TimeoutError) {
+                    type = 'timeout';
+                } else {
+                    type = 'fetch';
+                }
                 const message = 'Unable to fetch SFU token from directory';
                 throw new GroupCallError({kind: 'directory-error', type}, message, {
                     from: error,

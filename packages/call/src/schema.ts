@@ -48,6 +48,11 @@ export const CALL_STATE_SNAPSHOT_SCHEMA = validator(
                         .object({
                             // Ignored for group calls scoped to groups (only relevant for
                             // conference calls with a moderator-approval join policy).
+                            //
+                            // Note: Deliberately not validated against the enum. An unknown variant
+                            // from a future client must not reject the whole `CallState`. A mapping
+                            // (with a `PARTICIPATING` fallback, matching the protobuf default) is to
+                            // be added when conference calls actually consume this.
                             participationState: v.number(),
                             threema: nullOptional(
                                 validator(

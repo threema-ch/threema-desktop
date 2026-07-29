@@ -53,6 +53,7 @@ import {
     type RemoteParticipantSequenceNumberValue,
 } from '~/common/crypto/group-call';
 import {randomU8} from '~/common/crypto/random';
+import {ActivityState} from '~/common/enum';
 import {TRANSFER_HANDLER} from '~/common/index';
 import type {Logger} from '~/common/logging';
 import type {Contact} from '~/common/model';
@@ -878,10 +879,15 @@ class UnauthenticatedRemoteParticipant
                 const {identity} = envelope.hello;
                 ({pck, pcck} = envelope.hello);
 
-                // Check if the participant is a member of our group and get its public key.
+                // Check if the participant is a member of our group and get its public key (step
+                // 1.1).
                 //
-                // We need to backlog participants which are not a member of the group yet but
-                // become a member of the group later at which point we answer the hello.
+                // IMPORTANT: Desktop deliberately deviates from step 1.2 for unknown members: We
+                // backlog participants which are not a member of the group yet but become a member
+                // of the group later at which point we answer the hello. Dropping the participant
+                // instead would be unrecoverable because the SFU does not re-announce it via a
+                // subsequent `ParticipantJoined`, so a member that was added concurrently to
+                // joining the call would remain invisible for the remainder of the call.
                 const member = getGroupMember(
                     this._services,
                     this._call.data.group.get(),
@@ -902,6 +908,21 @@ class UnauthenticatedRemoteParticipant
                         this._handleHello(encrypted);
                     });
                     this.abort.subscribe(unsubscribe);
+                    return;
+                }
+
+                // Drop the participant if the associated contact is marked as _invalid_ (step 1.2).
+                //
+                // Note: Unlike an unknown member, an _invalid_ contact will not become valid again,
+                // so backlogging would be pointless here.
+                if (
+                    member.contact !== 'me' &&
+                    member.contact.get().view.activityState === ActivityState.INVALID
+                ) {
+                    this._log.warn(
+                        `Remote participant '${identity}' is marked as invalid, dropping it`,
+                    );
+                    this.abort.raise({origin: 'remote', cause: 'protocol-error'});
                     return;
                 }
 
