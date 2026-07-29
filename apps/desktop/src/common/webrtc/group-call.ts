@@ -1927,14 +1927,14 @@ export class GroupCall {
             _services.logging.logger('com.bw.group-call-connection-handle'),
         );
 
-        // Start sending state updates to the SFU and start the lingering loner timer, if necessary.
-        // Stop sending state updates when aborting.
+        // Stop sending state updates when aborting and start the lingering loner timer, if
+        // necessary.
         //
-        // Note: Unwrap is fine here as the `assert` at the beginning ensures we're in the correct
-        // locking context.
+        // Note: The _Reschedule State Task Steps_ are deliberately not run here. `create` runs them
+        // once the participants announced by the SFU's `Hello` have been added, because the
+        // designation depends on their participant IDs.
         _abort.subscribe(() => this._cancelSendStateUpdate?.());
         if (nInitialParticipants === 0) {
-            this._maybeSendStateUpdates(remote.unwrap());
             this._updateLingeringLonerTimer(0);
         }
     }
@@ -2122,6 +2122,9 @@ export class GroupCall {
                     ),
                 });
             }
+
+            // `SfuToParticipant.Hello` step 5: Run the _Reschedule State Task Steps_.
+            call._maybeSendStateUpdates(remote);
 
             log.info('Established');
             return call;
