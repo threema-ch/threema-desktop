@@ -31,6 +31,8 @@ function generateTest(testConfiguration: ScreenshotConfiguration) {
 
                 await conversationPage.goto();
 
+                await conversationPage.unlockApp();
+
                 settingsPage = new SettingsPage(page);
 
                 await settingsPage.goto();
