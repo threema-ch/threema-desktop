@@ -24,6 +24,7 @@ build
 /apps/desktop/packaging/flatpak/flathub
 /apps/desktop/playwright-report/
 /apps/desktop/src/common/internal-protobuf/
+/apps/desktop/src/common/dom/debug/screenshot-data-*.json
 /apps/desktop/src/rust/
 /apps/desktop/build/playwright/test-results
 # Forked code, keep differences to original minimal.
