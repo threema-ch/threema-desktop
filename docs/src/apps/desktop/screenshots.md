@@ -1,16 +1,20 @@
 # Generating Screenshots
 
-> ⚠️ **TODO(DESK-2070):** Documentation is out of date.
-
 Requirements:
 
 - Access to the internal "screenshot"-repository
-- Python 3
 - A fresh identity in the correct build variant with an empty contact- and chat-list
 
 Convert the screenshot data files:
 
-    python tools/convert-screenshot-data.py ../path/to/screenshot/repository/
+    node tools/convert-screenshot-data.mjs ../path/to/screenshot/repository/
+
+Run the playwright secreenshot test:
+
+    pnpm generate:desktop:screenshots:consumer-sandbox
+
+Note: For this script you need a sandbox identity, see
+[Playwright: End-to-End Tests](./testing-playwright.md) in section "Test Data" for the fundamentals.
 
 ### Adding a new language
 
