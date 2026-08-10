@@ -13,6 +13,7 @@ node_modules
 *.tsbuildinfo
 build/
 temp/
+temp_*/
 /.local
 
 # Local config
