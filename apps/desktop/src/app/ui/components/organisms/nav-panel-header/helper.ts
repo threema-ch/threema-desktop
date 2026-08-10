@@ -13,21 +13,22 @@ import type {Theme} from '~/common/dom/ui/theme';
 
 export function getFallbackLogoUrl(theme: Exclude<Theme, 'system'>): string {
     const flavor = import.meta.env.BUILD_FLAVOR;
+    const isTesting = import.meta.env.BUILD_MODE === 'testing';
     const logoMap: Record<typeof theme, Record<typeof flavor, string>> = {
         light: {
             'consumer-live': ThreemaPrivateLight,
-            'consumer-sandbox': ThreemaGreenLight,
+            'consumer-sandbox': isTesting ? ThreemaPrivateLight : ThreemaGreenLight,
             'work-live': ThreemaWorkLight,
             'work-onprem': ThreemaOnpremLight,
-            'work-sandbox': ThreemaBlueLight,
+            'work-sandbox': isTesting ? ThreemaWorkLight : ThreemaBlueLight,
             'custom-onprem': ThreemaOnpremLight,
         },
         dark: {
             'consumer-live': ThreemaPrivateDark,
-            'consumer-sandbox': ThreemaGreenDark,
+            'consumer-sandbox': isTesting ? ThreemaPrivateDark : ThreemaGreenDark,
             'work-live': ThreemaWorkDark,
             'work-onprem': ThreemaOnpremDark,
-            'work-sandbox': ThreemaBlueDark,
+            'work-sandbox': isTesting ? ThreemaWorkDark : ThreemaBlueDark,
             'custom-onprem': ThreemaOnpremDark,
         },
     };

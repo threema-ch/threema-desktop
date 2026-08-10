@@ -53,7 +53,12 @@
     };
   });
 
-  const logoUrl = $derived<string>(logoObjectUrl ?? getFallbackLogoUrl(finalTheme));
+  const logoUrl = $derived.by<string>(() => {
+    if (import.meta.env.BUILD_MODE === 'testing') {
+      return getFallbackLogoUrl(finalTheme);
+    }
+    return logoObjectUrl ?? getFallbackLogoUrl(finalTheme);
+  });
 </script>
 
 <header
