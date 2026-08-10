@@ -34,6 +34,9 @@ variables:
   # requires this project to be on each repository's job token allowlist.
   STRUCTBUF_TYPESCRIPT_REPO: '${CI_SERVER_HOST}/technology-org/libraries/protocols/structbuf-typescript.git'
   THREEMA_PROTOCOLS_REPO: '${CI_SERVER_HOST}/technology-org/libraries/protocols/threema-protocols.git'
+  # Repository containing the screenshot data used by `generate:desktop:screenshots`. It is cloned
+  # via `CI_JOB_TOKEN`, which requires this project to be on the repository's job token allowlist.
+  SCREENSHOT_REPO: '${CI_SERVER_HOST}/technology-org/products/clients/screenshot.git'
   # Path to central image registry
   THREEMA_REGISTRY_IMAGE: $CI_REGISTRY_THREEMA/$CI_PROJECT_NAME
 
@@ -922,6 +925,38 @@ validate:rust-versions-in-sync:
         exit 1
       fi
       echo "All toolchain files and RUST_VERSION (${RUST_VERSION}) are consistent with RUST_CHANNEL (${RUST_CHANNEL})"
+
+generate:desktop:screenshots:
+  stage: test
+  needs: [libthreema]
+  <<: *linux_nodejs_config
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v[0-9a-z\.-]*$/
+    - when: manual
+  allow_failure: true # Job is optional.
+  artifacts:
+    expire_in: 7d
+    paths:
+      - build/playwright/screenshots/marketing
+  before_script:
+    - set -euo pipefail
+    - apt-get update && apt-get install -y xvfb openssl libxshmfence1 libnss3 libatk1.0-0 libatk-bridge2.0-0 libdrm2 libgtk-3-0 libgbm1 libasound2
+    - *linux_nodejs_before_script
+  script:
+    - set -euo pipefail
+    - bash scripts/run-with-retry.sh --retries 3 --delay 15 -- pnpm ci
+    # Clone the screenshot repository containing the screenshot data.
+    - |
+      set -euo pipefail
+      SCREENSHOT_DIR="${CI_PROJECT_DIR}/.screenshots/screenshot"
+      rm -rf "${SCREENSHOT_DIR}"
+      bash scripts/run-with-retry.sh --retries 3 --delay 15 -- \
+        git clone --depth 1 "https://gitlab-ci-token:${CI_JOB_TOKEN}@${SCREENSHOT_REPO}" "${SCREENSHOT_DIR}"
+      # Convert the screenshot data into the format consumed by Desktop.
+      node apps/desktop/tools/convert-screenshot-data.mjs "${SCREENSHOT_DIR}"
+    # Generate the screenshots.
+    - SKIP_LAUNCHER_BINARY=true xvfb-run pnpm run generate:desktop:screenshots:consumer-sandbox
+    - SKIP_LAUNCHER_BINARY=true xvfb-run pnpm run generate:desktop:screenshots:work-sandbox
 
 # Package stage: Flatpak
 
