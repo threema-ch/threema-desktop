@@ -934,10 +934,13 @@ generate:desktop:screenshots:
     - if: $CI_COMMIT_TAG =~ /^v[0-9a-z\.-]*$/
     - when: manual
   allow_failure: true # Job is optional.
+  after_script:
+    - mv build/playwright/screenshots/marketing ./screenshots
   artifacts:
     expire_in: 7d
     paths:
-      - build/playwright/screenshots/marketing
+      - ./screenshots
+    name: screenshots
   before_script:
     - set -euo pipefail
     - apt-get update && apt-get install -y xvfb openssl libxshmfence1 libnss3 libatk1.0-0 libatk-bridge2.0-0 libdrm2 libgtk-3-0 libgbm1 libasound2
