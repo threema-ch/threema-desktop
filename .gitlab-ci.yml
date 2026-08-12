@@ -83,6 +83,7 @@ stages:
   - build
   - test
   - package
+  - publish
 
 .container-build-steps: &container-build-steps
   stage: build
@@ -927,7 +928,7 @@ validate:rust-versions-in-sync:
       echo "All toolchain files and RUST_VERSION (${RUST_VERSION}) are consistent with RUST_CHANNEL (${RUST_CHANNEL})"
 
 generate:desktop:screenshots:
-  stage: test
+  stage: publish
   needs: [libthreema]
   <<: *linux_nodejs_config
   rules:
