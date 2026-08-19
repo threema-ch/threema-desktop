@@ -12,7 +12,7 @@ import {SUBRESOURCE_INTEGRITY_JSON_SCHEMA} from '@threema/vite-plugin-subresourc
 /**
  * Container engines we know how to drive.
  */
-const ENGINES = /** @type {const} */ (['docker', 'podman']);
+const ENGINES = /** @type {const} */ (['docker', 'podman', 'buildah']);
 
 /**
  * @typedef {(typeof ENGINES)[number]} Engine
@@ -220,7 +220,11 @@ function main() {
     // respective tag and labels.
     const tarballPath = path.resolve(appDir, 'dist', 'image.tar');
     fs.mkdirSync(path.dirname(tarballPath), {recursive: true});
-    run(engine, ['image', 'save', '--output', tarballPath, tag]);
+    if (engine === 'buildah') {
+        run(engine, ['push', tag, `oci-archive:${tarballPath}`]);
+    } else {
+        run(engine, ['image', 'save', '--output', tarballPath, tag]);
+    }
 
     console.info(`\nSaved image '${tag}' to ${tarballPath}`);
 }
