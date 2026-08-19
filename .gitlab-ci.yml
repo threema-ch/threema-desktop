@@ -27,6 +27,9 @@ variables:
   GIT_SUBMODULE_STRATEGY: recursive
   NODE_VERSION: '24.22.1'
   NVM_VERSION: '0.40.3'
+  # Keep in sync with the `playwright` entry of `pnpm-workspace.yaml`. Used to install the Firefox
+  # and WebKit builds of the `node-browsers` image, which Playwright only drives at its own version.
+  PLAYWRIGHT_VERSION: '1.65.1'
   # Major.minor channel form of RUST_VERSION (e.g. 1.94). Used for rustup and Dockerfiles.
   RUST_CHANNEL: '1.99'
   # Keep in sync with `apps/desktop/src/rust/{common, helper, launcher}/rust-toolchain.toml` and
@@ -259,7 +262,9 @@ image:node-browsers:
   needs: [image:buildah]
   variables:
     IMAGE: 'node-browsers'
-    BUILD_ARGS: '--build-arg NODE_VERSION=$NODE_VERSION'
+    BUILD_ARGS: >-
+      --build-arg NODE_VERSION=$NODE_VERSION
+      --build-arg PLAYWRIGHT_VERSION=$PLAYWRIGHT_VERSION
 
 image:mdbook:
   <<: *container-build-steps
@@ -308,7 +313,7 @@ libthreema:
     - bash scripts/run-with-retry.sh --retries 3 --delay 15 -- pnpm ci
     - pnpm run build:packages:libthreema-wasm --summarize
 
-dist:
+dist:desktop:
   stage: build
   needs: [libthreema]
   <<: *linux_nodejs_config
@@ -325,7 +330,7 @@ dist:
     # Note: Launcher binary is tested using a separate job, so we skip it here.
     - SKIP_LAUNCHER_BINARY=true pnpm run dist:desktop:consumer-sandbox --summarize
 
-launcher:
+build:desktop:launcher:
   stage: build
   image: rust:${RUST_VERSION}
   before_script:
@@ -417,6 +422,31 @@ test:vitest:
     - set -euo pipefail
     - bash scripts/run-with-retry.sh --retries 3 --delay 15 -- pnpm ci
     - pnpm run test:vitest --summarize
+
+test:conferencing:playwright:work-sandbox:
+  stage: test
+  needs: [image:node-browsers]
+  image: $THREEMA_REGISTRY_IMAGE/node-browsers:latest
+  <<: *linux_nodejs_config
+  variables:
+    <<: *linux_nodejs_variables
+    # Point Vitest's Playwright provider (`executablePath`) at the image's system Chromium.
+    CHROMIUM_BIN: /usr/bin/chromium
+    TURBO_BUILD_ENVIRONMENT: sandbox
+    TURBO_BUILD_VARIANT: work
+  artifacts:
+    when: always
+    expire_in: 1d
+    paths:
+      - apps/conferencing/playwright-report
+      - apps/conferencing/test-results
+  before_script:
+    - set -euo pipefail
+    - *linux_nodejs_before_script
+  script:
+    - set -euo pipefail
+    - bash scripts/run-with-retry.sh --retries 3 --delay 15 -- pnpm install --frozen-lockfile --filter=threema-conferencing...
+    - pnpm run test:conferencing:playwright
 
 test:desktop:karma:consumer-sandbox:linux:
   stage: test
@@ -1517,3 +1547,113 @@ package:desktop:windows:publish:
     FTP_USER: threema-desktop
     PUBLISH: 'true'
     TURBO_PACKAGE_SIGNATURE: 'true'
+
+# Package stage: Conferencing
+
+# Build the conferencing container image for every Work flavor and, when publishing, push it to the
+# Threema Harbor registry.
+.conferencing_package_config: &conferencing_package_config
+  stage: package
+  image: $THREEMA_REGISTRY_IMAGE/buildah:latest
+  tags:
+    - docker-privileged
+  parallel:
+    matrix:
+      # IMPORTANT: `CONFERENCING_SFU_ORIGINS` is the SFU trust boundary of the image, see
+      # `apps/conferencing/Containerfile.template`. Widening it widens the set of hosts a crafted
+      # invite link can make a visitor's browser contact.
+      - TURBO_BUILD_VARIANT: 'work'
+        TURBO_BUILD_ENVIRONMENT: 'sandbox'
+        CONFERENCING_SFU_ORIGINS: 'https://*.sfu.test.threema.ch'
+      - TURBO_BUILD_VARIANT: 'work'
+        TURBO_BUILD_ENVIRONMENT: 'live'
+        CONFERENCING_SFU_ORIGINS: 'https://*.sfu.threema.ch'
+  cache:
+    - key:
+        prefix: linux
+        files:
+          - package.json
+          - pnpm-lock.yaml
+      paths:
+        - .corepack/
+        - .nvm/
+        - .pnpm-store/
+  before_script:
+    - set -euo pipefail
+    - *linux_nodejs_before_script
+    - buildah info
+    - buildah login -u $DOCKERHUB_USER -p $DOCKERHUB_TOKEN docker.io
+    - |
+      if [ "$PUBLISH" = "true" ]; then
+        buildah login -u "$CI_REGISTRY_THREEMA_INTERNAL_USER" -p "$CI_REGISTRY_THREEMA_INTERNAL_SECRET" "$CI_REGISTRY_THREEMA_INTERNAL"
+      fi
+  script:
+    - set -euo pipefail
+    - bash scripts/run-with-retry.sh --retries 3 --delay 15 -- pnpm install --frozen-lockfile --filter=threema-conferencing...
+    - pnpm run dist:conferencing:${TURBO_BUILD_VARIANT}-${TURBO_BUILD_ENVIRONMENT} -- --engine buildah
+    # Read back the name, version and flavor the packaging script recorded for the image it built.
+    - |
+      set -a
+      . apps/conferencing/dist/image-metadata.env
+      set +a
+    # Push the image that is already in local storage, i.e. without a tarball round-trip.
+    - |
+      if [ "$PUBLISH" = "true" ]; then
+        echo "\$CI_COMMIT_REF_NAME=$CI_COMMIT_REF_NAME"
+        if [ -n "${CI_COMMIT_TAG:-}" ]; then
+          TAG="$CONFERENCING_IMAGE_VERSION"
+        elif [ "${CI_COMMIT_BRANCH:-}" = "develop" ]; then
+          TAG=latest
+        else
+          echo "Error: Invalid ref"
+          exit 1
+        fi
+        TARGET="${CI_REGISTRY_THREEMA_INTERNAL}/${CI_REGISTRY_THREEMA_INTERNAL_PROJECT}/${CONFERENCING_IMAGE_NAME}:${TAG}"
+        echo "Pushing ${TARGET}"
+        buildah push "${CONFERENCING_IMAGE_NAME}:${CONFERENCING_IMAGE_VERSION}" "${TARGET}"
+      else
+        echo "Skipping publication, \$PUBLISH=$PUBLISH"
+      fi
+
+# A build-but-not-publish conferencing image job. It runs automatically when the app changes, so
+# that a merge request still proves the image builds, and is triggered manually everywhere else.
+package:conferencing:preview:
+  <<: *conferencing_package_config
+  needs: [image:buildah]
+  allow_failure: true # Job is optional.
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'develop'
+      when: never
+    - if: $CI_COMMIT_TAG =~ /^v[0-9a-z\.-]*$/
+      when: never
+    - when: manual
+  variables:
+    <<: *linux_nodejs_variables
+    PUBLISH: 'false'
+  artifacts:
+    expire_in: 1w
+    paths:
+      - apps/conferencing/dist/image.tar
+      # Note: Exported next to the tarball, so that the image can be identified without loading it.
+      - apps/conferencing/dist/image-metadata.env
+
+# Build and publish conferencing images.
+package:conferencing:publish:
+  <<: *conferencing_package_config
+  needs:
+    - image:buildah
+    # Note: Only the outcome of the suite matters here, not the report and traces it uploads.
+    - job: test:conferencing:playwright:work-sandbox
+      artifacts: false
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'develop'
+    - if: $CI_COMMIT_TAG =~ /^v[0-9a-z\.-]*$/
+  # Serialize the Harbor writes of a flavor, so that concurrent pipelines cannot race for its tags.
+  # The flavors do not share a repository, so they are free to run in parallel.
+  #
+  # Note: A resource group processes its jobs `unordered` by default. Set `oldest_first` through the
+  # API to make the newest pipeline the one that wins a race.
+  resource_group: conferencing-harbor-$TURBO_BUILD_ENVIRONMENT
+  variables:
+    <<: *linux_nodejs_variables
+    PUBLISH: 'true'
