@@ -1267,26 +1267,26 @@ class AuthenticatedRemoteParticipant implements BaseRemoteParticipant<'done'> {
         this.sendLocalPcmks(init.initialLocalPcmks.filter((state) => !state.pcmk.purged));
 
         // Send initial local capture states
-        this.localCaptureState({
-            state: init.localCaptureState.microphone.state,
-            device: 'microphone',
-        });
-        this.localCaptureState({
-            state: init.localCaptureState.camera.state,
-            device: 'camera',
-        });
-        this.localCaptureState(
-            init.localCaptureState.screen.state === 'off'
-                ? {
-                      state: init.localCaptureState.screen.state,
-                      device: 'screen',
-                  }
-                : {
-                      state: init.localCaptureState.screen.state,
-                      device: 'screen',
-                      timestamp: init.localCaptureState.screen.timestamp,
-                  },
-        );
+        // 6. Send a `CaptureState` message for each device whose capturing state is not _off_.
+        if (init.localCaptureState.microphone.state === 'on') {
+            this.localCaptureState({
+                state: init.localCaptureState.microphone.state,
+                device: 'microphone',
+            });
+        }
+        if (init.localCaptureState.camera.state === 'on') {
+            this.localCaptureState({
+                state: init.localCaptureState.camera.state,
+                device: 'camera',
+            });
+        }
+        if (init.localCaptureState.screen.state === 'on') {
+            this.localCaptureState({
+                state: init.localCaptureState.screen.state,
+                device: 'screen',
+                timestamp: init.localCaptureState.screen.timestamp,
+            });
+        }
 
         // Auto-subscribe remote microphone
         this.remoteMicrophone('subscribe');
