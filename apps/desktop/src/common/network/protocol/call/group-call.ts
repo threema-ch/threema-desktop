@@ -376,6 +376,10 @@ class GroupCallRunningContext {
               readonly type: 'refreshed';
               readonly state: GroupCallState['peeked'] | GroupCallState['ongoing'];
           }
+        | {
+              readonly type: 'unsupported';
+              readonly state: GroupCallState['peeked'];
+          }
         | {readonly type: 'invalid' | 'ended' | 'unauthorized' | 'failed' | 'timeout'}
     > {
         const log = services.logging.logger(
@@ -441,17 +445,28 @@ class GroupCallRunningContext {
                         participant !== undefined,
                 );
 
-            return {
-                type: 'refreshed',
+            const peeked: GroupCallState['peeked'] = {
+                type: 'peeked',
                 state: {
-                    type: 'peeked',
-                    state: {
-                        startedAt: state.startedAt,
-                        maxParticipants: state.maxParticipants,
-                        participants: participants?.length === 0 ? undefined : participants,
-                    },
+                    startedAt: state.startedAt,
+                    maxParticipants: state.maxParticipants,
+                    participants: participants?.length === 0 ? undefined : participants,
                 },
             };
+
+            // 6. If the protocol version of the `call` is not supported, abort these steps and
+            //    return the status _unsupported_.
+            //
+            // Note: This must happen after peeking so that an unsupported call which is no longer
+            // running on the SFU (`404`) is removed from the calls considered _running_.
+            if (call.base.protocolVersion !== 1) {
+                log.warn(
+                    `Refreshed group call's protocol version is currently unsupported (id=${call.base.derivations.callId.id}, protocol-version=${call.base.protocolVersion})`,
+                );
+                return {type: 'unsupported', state: peeked};
+            }
+
+            return {type: 'refreshed', state: peeked};
         } catch (error) {
             // Check for unexpected error
             if (!(error instanceof GroupCallError)) {
@@ -552,14 +567,6 @@ class GroupCallRunningContext {
                             ...result.state,
                         };
                         log.debug(`Refreshed group call (id=${id.id})`);
-
-                        // Only yield the call if its protocol version is supported
-                        if (refreshed.base.protocolVersion !== 1) {
-                            log.info(
-                                `Refreshed group call's protocol version is currently unsupported (id=${id.id}, protocol-version=${refreshed.base.protocolVersion})`,
-                            );
-                            return {type: 'not-selectable', call: refreshed};
-                        }
                         return {type: 'selectable', call: refreshed};
                     }
                     case 'invalid':
@@ -573,6 +580,16 @@ class GroupCallRunningContext {
                         // Remove call
                         log.warn(`Removed group call we are not authorised to peek (id=${id.id})`);
                         return {type: 'not-running', ended: current};
+                    case 'unsupported': {
+                        // Reset the failed counter (by storing the peeked state) but don't yield
+                        // the call as a candidate.
+                        const refreshed: RunningGroupCall<'peeked'> = {
+                            base: current.base,
+                            ...result.state,
+                        };
+                        log.warn(`Refreshing unsupported group call (id=${id.id})`);
+                        return {type: 'not-selectable', call: refreshed};
+                    }
                     case 'failed':
                     case 'timeout': {
                         // Remove (if necessary) or increase failed counter
