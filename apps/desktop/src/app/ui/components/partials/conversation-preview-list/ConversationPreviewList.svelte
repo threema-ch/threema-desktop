@@ -2,11 +2,15 @@
   @component Renders a list of preview cards for the given conversations.
 -->
 <script lang="ts" generics="THandlerProps = never">
-  import {TIMER} from '@threema/ts-utils/timer/global-timer';
+  import {assertUnreachable} from '@threema/ts-utils/meta/assert-unreachable';
+  import {
+    VirtualList,
+    type VirtualListHandle,
+  } from '@threema/ui';
 
   import {ROUTE_DEFINITIONS} from '~/app/routing/routes';
-  import LazyList from '~/app/ui/components/hocs/lazy-list/LazyList.svelte';
   import type {ConversationRouteParams} from '~/app/ui/components/partials/conversation/types';
+  import type {ConversationPreviewListId} from '~/app/ui/components/partials/conversation-nav/types';
   import ConversationPreview from '~/app/ui/components/partials/conversation-preview-list/internal/conversation-preview/ConversationPreview.svelte';
   import type {
     ConversationPreviewListItem,
@@ -16,35 +20,45 @@
   import {reactive, type SvelteNullableBinding} from '~/app/ui/utils/svelte';
   import type {DbReceiverLookup} from '~/common/db';
   import {ReceiverType} from '~/common/enum';
+  import type {IQueryableStore} from '~/common/utils/store';
 
   const {
     actions,
     contextMenuItems,
     highlights,
     items = [],
-    onitementereddebounced = () => {},
     services,
   }: ConversationPreviewListProps<THandlerProps> = $props();
 
   const {router} = services;
 
-  const initiallyVisibleItemId = items?.at(0)?.get().id;
-
   let routeParams = $state<ConversationRouteParams | undefined>(undefined);
 
+  interface VirtualListItemType {
+    readonly id: ConversationPreviewListId;
+    readonly itemStore: IQueryableStore<ConversationPreviewListItem<THandlerProps>>;
+  }
+
+  let virtualListHandle: VirtualListHandle<ConversationPreviewListId> | undefined = $state();
+
   let containerElement = $state<SvelteNullableBinding<HTMLElement>>(null);
-  let lazyListComponent =
-    $state<SvelteNullableBinding<LazyList<ConversationPreviewListItem<THandlerProps>>>>(null);
+
+  const virtualListItems: VirtualListItemType[] = $derived(
+    items.map((itemStore) => {
+      const item = itemStore.get();
+      return {
+        id: item.id,
+        itemStore,
+      };
+    }),
+  );
 
   /**
    * Scrolls the view to the item with the given id. Note: If the item is not already present, the
    * view will not scroll.
    */
-  export async function scrollToItem(
-    id: ConversationPreviewListItem<THandlerProps>['id'],
-    options?: ScrollIntoViewOptions,
-  ): Promise<void> {
-    return await lazyListComponent?.scrollToItem(id, options);
+  export function scrollToItem(id: ConversationPreviewListItem<THandlerProps>['id']): void {
+    virtualListHandle?.scrollToId(id).catch(assertUnreachable);
   }
 
   function handleChangeRouterState(): void {
@@ -57,12 +71,6 @@
       routeParams = undefined;
     }
   }
-
-  const handleItemEntered = TIMER.debounce(
-    (item: ConversationPreviewListItem<unknown>) => onitementereddebounced(item.id),
-    100,
-    false,
-  );
 
   async function handleClickItem(
     event: MouseEvent,
@@ -100,16 +108,12 @@
   {#if items.length === 0}
     <!--Empty `ConversationPreviewList` list-->
   {:else}
-    <LazyList
-      bind:this={lazyListComponent}
-      {items}
-      onitementered={handleItemEntered}
-      visibleItemId={initiallyVisibleItemId}
-    >
-      {#snippet snippetItem(item)}
+    <VirtualList bind:this={virtualListHandle} items={virtualListItems}>
+      {#snippet snippet({itemStore})}
+        {@const item = itemStore.get()}
         {@const active =
-          routeParams?.receiverLookup.type === item.get().receiver.lookup.type &&
-          routeParams.receiverLookup.uid === item.get().receiver.lookup.uid}
+          routeParams?.receiverLookup.type === item.receiver.lookup.type &&
+          routeParams.receiverLookup.uid === item.receiver.lookup.uid}
 
         <ConversationPreview
           {active}
@@ -117,17 +121,16 @@
             ? undefined
             : {
                 container: containerElement,
-                ...transformContextMenuItemsToContextMenuOptions(item, contextMenuItems),
+                ...transformContextMenuItemsToContextMenuOptions(itemStore, contextMenuItems),
               }}
           {highlights}
-          onclick={async (event) =>
-            await handleClickItem(event, item.get().receiver.lookup, active)}
-          onclickjoincall={() => handleclickjoincall(item.get().receiver.lookup)}
+          onclick={async (event) => await handleClickItem(event, item.receiver.lookup, active)}
+          onclickjoincall={() => handleclickjoincall(item.receiver.lookup)}
           {services}
-          store={item}
+          store={itemStore}
         />
       {/snippet}
-    </LazyList>
+    </VirtualList>
   {/if}
 </div>
 
@@ -135,6 +138,7 @@
   @use 'component' as *;
 
   .container {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -145,5 +149,26 @@
     padding: 0;
     max-width: 100%;
     height: 100%;
+
+    .new-message-info {
+      @extend %neutral-input;
+
+      position: absolute;
+      top: 0;
+      align-self: center;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: rem(2px);
+
+      padding: rem(4px) rem(12px) rem(4px) rem(8px);
+      border-radius: rem(16px);
+      color: white;
+      cursor: pointer;
+      z-index: 1;
+
+      background-color: var(--c-button-filled-background-color);
+    }
   }
 </style>

@@ -2,7 +2,6 @@
   @component Renders the conversation navigation sidebar.
 -->
 <script lang="ts">
-  import type {u53} from '@threema/ts-utils/integer/u53';
   import {ensureError} from '@threema/ts-utils/meta/ensure-error';
   import {onMount, tick} from 'svelte';
 
@@ -20,7 +19,6 @@
     ModalState,
     ContextMenuItemHandlerProps,
     RemoteConversationListViewModelStoreValue,
-    ConversationPreviewListId,
   } from '~/app/ui/components/partials/conversation-nav/types';
   import ConversationPreviewList from '~/app/ui/components/partials/conversation-preview-list/ConversationPreviewList.svelte';
   import type {ConversationPreviewListItem} from '~/app/ui/components/partials/conversation-preview-list/props';
@@ -31,16 +29,13 @@
   import SearchResultList from '~/app/ui/components/partials/search-result-list/SearchResultList.svelte';
   import {i18n} from '~/app/ui/i18n';
   import {toast} from '~/app/ui/snackbar';
-  import {MAX_LAZY_CONVERSATION_PREVIEWS} from '~/app/ui/utils/constants';
-  import type {ScrollWindow} from '~/app/ui/utils/scroll';
   import {svelteUnreachable, type SvelteNullableBinding} from '~/app/ui/utils/svelte';
   import type {DbReceiverLookup} from '~/common/db';
   import {WorkAvailabilityStatusCategory} from '~/common/enum';
   import {extractErrorMessage} from '~/common/error';
   import type {WorkAvailabilityStatus} from '~/common/model/types/work-availability-status';
-  import {assertUnreachable, unreachable} from '~/common/utils/assert';
+  import {unreachable} from '~/common/utils/assert';
   import type {Remote} from '~/common/utils/endpoint';
-  import {hasProperty} from '~/common/utils/object';
   import {ReadableStore, type IQueryableStore} from '~/common/utils/store';
   import type {ConversationListViewModelBundle} from '~/common/viewmodel/conversation/list';
 
@@ -48,11 +43,6 @@
   const log = uiLogging.logger('ui.component.conversation-nav');
 
   const {services}: ConversationNavProps = $props();
-
-  let scrollWindow = $state<ScrollWindow>({
-    startIndex: 0,
-    endIndex: MAX_LAZY_CONVERSATION_PREVIEWS,
-  });
 
   const {backend, router} = services;
 
@@ -82,7 +72,7 @@
   }
 
   async function handleClearSearchBar(): Promise<void> {
-    await scrollToActiveItem();
+    scrollToActiveItem();
   }
 
   function handleRequestRefreshSearchResults(): void {
@@ -179,99 +169,47 @@
     };
   }
 
-  function handleItemEntered(id: ConversationPreviewListId): void {
-    updateScrollWindow({id});
-  }
-
-  function updateScrollWindow(
-    anchoredItem:
-      | {
-          readonly id: ConversationPreviewListId;
-        }
-      | {
-          readonly index: u53;
-        },
-  ): void {
-    let targetIndex: u53 | undefined = undefined;
-    if (hasProperty(anchoredItem, 'id')) {
-      targetIndex = $conversationPreviewListProps?.items.findIndex(
-        (item) => item.get().id === anchoredItem.id,
-      );
-    } else {
-      targetIndex = anchoredItem.index;
-    }
-
-    // Do nothing if the index is invalid or the item was not found.
-    if (targetIndex === undefined || targetIndex < 0) {
-      return;
-    }
-
-    // Calculate start and end indices such that `targetIndex` is roughly near the middle of the
-    // window.
-    const start = Math.max(targetIndex - Math.floor(MAX_LAZY_CONVERSATION_PREVIEWS / 2), 0);
-    const end = start + MAX_LAZY_CONVERSATION_PREVIEWS;
-
-    scrollWindow = {
-      startIndex: start,
-      endIndex: end,
-    };
-  }
-
-  async function scrollToFirstConversation(): Promise<void> {
+  function scrollToFirstConversation(): void {
     const firstItem = $conversationPreviewListProps?.items.at(0)?.get();
     if (firstItem === undefined) {
       return;
     }
 
-    updateScrollWindow({index: 0});
-    try {
-      await tick();
-      await conversationPreviewListComponent?.scrollToItem(firstItem.id, {
-        behavior: 'instant',
-        block: 'start',
-      });
-    } catch (error: unknown) {
-      log.error('Error scrolling to top in ConversationNav: ', error);
-    }
+    conversationPreviewListComponent?.scrollToItem(firstItem.id);
   }
 
-  async function scrollToConversation(lookup: DbReceiverLookup): Promise<void> {
-    let targetItemIndex: u53 | undefined = undefined;
+  function scrollToConversation(lookup: DbReceiverLookup): void {
     const targetItem = $conversationPreviewListProps?.items
-      .find((item, index) => {
+      .find((item) => {
         if (
           item.get().receiver.lookup.type === lookup.type &&
           item.get().receiver.lookup.uid === lookup.uid
         ) {
-          targetItemIndex = index;
-
           return true;
         }
 
         return false;
       })
       ?.get();
-    if (targetItem === undefined || targetItemIndex === undefined) {
+
+    if (targetItem === undefined) {
       return;
     }
 
-    updateScrollWindow({index: targetItemIndex});
-    try {
-      await tick();
-      await conversationPreviewListComponent?.scrollToItem(targetItem.id, {
-        behavior: 'instant',
-        block: 'start',
+    tick()
+      .then(() => {
+        conversationPreviewListComponent?.scrollToItem(targetItem.id);
+      })
+      .catch((error) => {
+        log.error(`Failed to tick: ${ensureError(error)}`);
       });
-    } catch (error) {
-      log.error('ConversationNav: Error scrolling to item: ', error);
-    }
   }
 
-  async function scrollToActiveItem(): Promise<void> {
+  function scrollToActiveItem(): void {
     const routerState = router.get();
 
     if (routerState.main.id === 'conversation') {
-      await scrollToConversation(routerState.main.params.receiverLookup);
+      scrollToConversation(routerState.main.params.receiverLookup);
     }
   }
 
@@ -282,20 +220,6 @@
       ? undefined
       : conversationListItemSetStoreToConversationPreviewListPropsStore(conversationSearchResults),
   );
-
-  const currentPreviewList = $derived.by(() => {
-    if ($conversationPreviewListProps === undefined) {
-      return [];
-    }
-    if ($conversationPreviewListProps.items.length <= MAX_LAZY_CONVERSATION_PREVIEWS) {
-      return $conversationPreviewListProps.items;
-    }
-
-    return $conversationPreviewListProps.items.slice(
-      scrollWindow.startIndex,
-      scrollWindow.endIndex,
-    );
-  });
 
   onMount(async () => {
     await backend.viewModel
@@ -315,7 +239,7 @@
         );
       });
 
-    await scrollToActiveItem();
+    scrollToActiveItem();
   });
 
   onMount(() => {
@@ -331,7 +255,7 @@
     conversationListEvent.attach((eventType) => {
       switch (eventType.action) {
         case 'scroll-to-top':
-          scrollToFirstConversation().catch(assertUnreachable);
+          scrollToFirstConversation();
           break;
 
         default:
@@ -349,6 +273,7 @@
   </div>
 
   {#if $viewModelStore !== undefined && isViewModelLoaded}
+    {@const items = $conversationPreviewListProps?.items ?? []}
     {#if import.meta.env.BUILD_FLAVOR === 'work-sandbox' || import.meta.env.BUILD_FLAVOR === 'work-live'}
       {#if workAvailabilityStatus !== undefined && workAvailabilityStatus.category !== WorkAvailabilityStatusCategory.NONE}
         <div class="availability">
@@ -374,14 +299,13 @@
     </div>
 
     <div class="list">
-      {#if currentPreviewList.length > 0}
+      {#if items.length > 0}
         {#if searchTerm === undefined || searchTerm === ''}
           <ConversationPreviewList
             bind:this={conversationPreviewListComponent}
             contextMenuItems={(item) =>
               getContextMenuItems(item, $i18n, log, handleOpenClearModal, handleOpenDeleteModal)}
-            items={currentPreviewList}
-            onitementereddebounced={handleItemEntered}
+            {items}
             {services}
           />
         {:else}
