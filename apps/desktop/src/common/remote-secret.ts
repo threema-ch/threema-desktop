@@ -21,7 +21,7 @@ export function isRemoteSecretMonitorErrorType<
     TRemoteSecretErrorType extends RemoteSecretErrorType,
 >(raw: unknown): raw is TRemoteSecretErrorType {
     switch (raw) {
-        case 'invalid-state':
+        case 'contract-violation':
         case 'server-error':
         case 'timeout':
         case 'not-found':
@@ -30,6 +30,7 @@ export function isRemoteSecretMonitorErrorType<
         case 'network-error':
         case 'rate-limit-exceeded':
         case 'invalid-credentials':
+        case 'internal-error':
         case 'unknown':
             raw satisfies RemoteSecretErrorType;
             return true;

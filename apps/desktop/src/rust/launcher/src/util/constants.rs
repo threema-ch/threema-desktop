@@ -19,7 +19,7 @@ pub const EXIT_CODE_REMOTE_SECRET_SYSTEM_SUSPEND_RESTART: i32 = 40;
 #[derive(Copy, Clone, Debug, Eq, PartialEq, IntoPrimitive, TryFromPrimitive)]
 pub enum ExitCodeRestartRemoteSecretError {
     Blocked = 30,
-    InvalidState = 31,
+    ContractViolation = 31,
     Mismatch = 32,
     NotFound = 33,
     ServerError = 34,
@@ -28,12 +28,14 @@ pub enum ExitCodeRestartRemoteSecretError {
     RateLimitExceeded = 37,
     InvalidCredentials = 38,
     Unknown = 39,
+    InternalError = 41,
 }
 
 impl ExitCodeRestartRemoteSecretError {
     pub fn as_cli_flag_value(self) -> &'static str {
         match self {
-            Self::InvalidState => "invalid-state",
+            Self::ContractViolation => "contract-violation",
+            Self::InternalError => "internal-error",
             Self::ServerError => "server-error",
             Self::Timeout => "timeout",
             Self::NotFound => "not-found",

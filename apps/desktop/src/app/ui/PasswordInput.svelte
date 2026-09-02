@@ -145,15 +145,28 @@
           ),
         };
 
-      case 'invalid-state':
+      case 'contract-violation':
         return {
           type: 'error',
           title: $i18n.t(
-            'dialog--startup-unlock.label--remote-secret-error-invalid-state',
+            'dialog--startup-unlock.label--remote-secret-error-contract-violation',
             'App Has Been Locked',
           ),
           description: $i18n.t(
-            'dialog--startup-unlock.prose--remote-secret-error-invalid-state',
+            'dialog--startup-unlock.prose--remote-secret-error-contract-violation',
+            'An unknown error in relation to DualLock occurred. Please try again or contact your administrator.',
+          ),
+        };
+
+      case 'internal-error':
+        return {
+          type: 'error',
+          title: $i18n.t(
+            'dialog--startup-unlock.label--remote-secret-error-internal-error',
+            'App Has Been Locked',
+          ),
+          description: $i18n.t(
+            'dialog--startup-unlock.prose--remote-secret-error-internal-error',
             'An unknown error in relation to DualLock occurred. Please try again or contact your administrator.',
           ),
         };

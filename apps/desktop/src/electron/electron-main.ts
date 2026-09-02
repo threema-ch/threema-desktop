@@ -92,7 +92,7 @@ const EXIT_CODE_RENAME_PROFILE_AND_RESTART = 10;
 const EXIT_CODE_RESTART_AND_INSTALL_UPDATE = 11;
 
 const EXIT_CODE_RESTART_REMOTE_SECRET_ERROR_BLOCKED = 30;
-const EXIT_CODE_RESTART_REMOTE_SECRET_ERROR_INVALID_STATE = 31;
+const EXIT_CODE_RESTART_REMOTE_SECRET_ERROR_CONTRACT_VIOLATION = 31;
 const EXIT_CODE_RESTART_REMOTE_SECRET_ERROR_MISMATCH = 32;
 const EXIT_CODE_RESTART_REMOTE_SECRET_ERROR_NOT_FOUND = 33;
 const EXIT_CODE_RESTART_REMOTE_SECRET_ERROR_SERVER_ERROR = 34;
@@ -102,6 +102,7 @@ const EXIT_CODE_RESTART_REMOTE_SECRET_ERROR_RATE_LIMIT_EXCEEDED = 37;
 const EXIT_CODE_RESTART_REMOTE_SECRET_ERROR_INVALID_CREDENTIALS = 38;
 const EXIT_CODE_RESTART_REMOTE_SECRET_ERROR_UNKNOWN = 39;
 const EXIT_CODE_RESTART_REMOTE_SECRET_SYSTEM_SUSPENSION = 40;
+const EXIT_CODE_RESTART_REMOTE_SECRET_ERROR_INTERNAL = 41;
 
 // Path name for user data, see
 // https://www.electronjs.org/docs/latest/api/app#appgetpathname
@@ -598,9 +599,13 @@ function main(
                 log.info(`Requesting app restart due to remote secret error: ${mode}`);
                 return electron.app.exit(EXIT_CODE_RESTART_REMOTE_SECRET_ERROR_BLOCKED);
 
-            case 'remote-secret-error-invalid-state':
+            case 'remote-secret-error-internal-error':
                 log.info(`Requesting app restart due to remote secret error: ${mode}`);
-                return electron.app.exit(EXIT_CODE_RESTART_REMOTE_SECRET_ERROR_INVALID_STATE);
+                return electron.app.exit(EXIT_CODE_RESTART_REMOTE_SECRET_ERROR_INTERNAL);
+
+            case 'remote-secret-error-contract-violation':
+                log.info(`Requesting app restart due to remote secret error: ${mode}`);
+                return electron.app.exit(EXIT_CODE_RESTART_REMOTE_SECRET_ERROR_CONTRACT_VIOLATION);
 
             case 'remote-secret-error-mismatch':
                 log.info(`Requesting app restart due to remote secret error: ${mode}`);
