@@ -99,11 +99,13 @@ export class RemoteSecretMonitoringProtocolBackend extends RemoteSecretMonitorin
 
         // Schedule a recurring job running the protocol.
         this._backgroundJobHandle = backgroundJobScheduler.scheduleRecurringJob(
-            (log) => {
+            async (log) => {
                 log.debug('Starting libthreema job');
-                this._runProtocol(this._services.keyStorage.remoteSecretDataStore.get()).catch(
-                    assertUnreachable,
-                );
+                try {
+                    await this._runProtocol(this._services.keyStorage.remoteSecretDataStore.get());
+                } catch (error: unknown) {
+                    assertUnreachable(error);
+                }
             },
             {
                 tag: 'remote-secret-monitor',

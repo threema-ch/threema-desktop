@@ -6,20 +6,40 @@ import {WorkError} from '~/common/network/protocol/work';
 import {assertUnreachable, unreachable, unwrap} from '~/common/utils/assert';
 
 /**
+ * Decide whether a failed Work job should be retried by the background job scheduler.
+ */
+export function isRetryableWorkJobError(error: unknown): boolean {
+    if (!(error instanceof WorkError)) {
+        return true;
+    }
+    switch (error.type) {
+        case 'fetch':
+        case 'invalid-response':
+            return true;
+        case 'invalid-credentials':
+        case 'non-work-build':
+        case 'rate-limit-exceeded':
+            return false;
+        default:
+            return unreachable(error.type);
+    }
+}
+
+/**
  * Check the work license supplied by the key storage.
  *
  * Note: This function must not be called before the joinProtocol has succeeded!
  */
-export function workLicenseCheckJob(
+export async function workLicenseCheckJob(
     services: Pick<ServicesForBackend, 'systemDialog' | 'work' | 'keyStorage'>,
     log: Logger,
-): void {
+): Promise<void> {
     const workCredentials = unwrap(
         services.keyStorage.workCredentialsStore.get(),
         'Require work credentials to run work license check job',
     );
     log.debug('Checking Threema work license');
-    unwrap(services.work, 'Require work backend to run work license check job')
+    await unwrap(services.work, 'Require work backend to run work license check job')
         .checkLicense(workCredentials)
         .then((result) => {
             if (result.valid) {
@@ -38,15 +58,16 @@ export function workLicenseCheckJob(
         })
         .catch((error: unknown) => {
             log.error(`Work license check failed: ${error}`);
+            throw error;
         });
 }
 
-export function workSyncJob(
+export async function workSyncJob(
     services: Pick<ServicesForBackend, 'work' | 'keyStorage' | 'model' | 'systemDialog'>,
     log: Logger,
     cancel: JobCanceller,
     update: JobIntervalUpdater,
-): void {
+): Promise<void> {
     const workCredentials = unwrap(
         services.keyStorage.workCredentialsStore.get(),
         'Require work credentials to run work sync job',
@@ -57,7 +78,7 @@ export function workSyncJob(
     );
 
     log.debug('Running work sync job');
-    unwrap(services.work, 'Require work backend to run work sync job')
+    await unwrap(services.work, 'Require work backend to run work sync job')
         .sync(workCredentials, contacts)
         .then(async (result) => {
             async function fetchLogo(url: string): Promise<Uint8Array> {
@@ -123,27 +144,29 @@ export function workSyncJob(
         });
 }
 
-export function autoUpdateCheckJob(
+export async function autoUpdateCheckJob(
     services: Pick<
         EarlyBackendServicesThatDontRequireConfig,
         'electron' | 'logging' | 'systemDialog' | 'systemInfo' | 'tempFile'
     >,
     log: Logger,
     isFirstRun: boolean,
-): void {
+): Promise<void> {
     const updater = new Updater(services);
     // Only report a failed update installation once per app start.
-    (isFirstRun ? services.electron.updateFailedLaunchParameter() : Promise.resolve(false))
-        .then(
-            async (previousInstallFailed) =>
-                await updater.checkAndPerformUpdate({
-                    forceManualUpdate:
-                        // Force manual update for sandbox builds.
-                        import.meta.env.BUILD_ENVIRONMENT === 'sandbox',
-                    previousInstallFailed,
-                }),
-        )
-        .catch((error: unknown) => {
-            log.error(`Update check or download failed: ${error}`);
+    const previousInstallFailed = isFirstRun
+        ? await services.electron.updateFailedLaunchParameter()
+        : false;
+
+    try {
+        await updater.checkAndPerformUpdate({
+            forceManualUpdate:
+                // Force manual update for sandbox builds.
+                import.meta.env.BUILD_ENVIRONMENT === 'sandbox',
+            previousInstallFailed,
         });
+    } catch (error) {
+        log.error(`Update check or download failed: ${error}`);
+        throw error;
+    }
 }

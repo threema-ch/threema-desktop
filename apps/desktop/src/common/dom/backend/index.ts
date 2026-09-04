@@ -42,6 +42,7 @@ import {
 } from '~/common/device';
 import {
     autoUpdateCheckJob,
+    isRetryableWorkJobError,
     workLicenseCheckJob,
     workSyncJob,
 } from '~/common/dom/backend/background-jobs';
@@ -2176,8 +2177,11 @@ export class Backend {
         if (!import.meta.env.DEBUG && import.meta.env.BUILD_MODE !== 'testing' && checkForUpdates) {
             let isFirstAutoUpdateCheck = true;
             this._backgroundJobScheduler.scheduleRecurringJob(
-                (log) => {
-                    autoUpdateCheckJob(this._services, log, isFirstAutoUpdateCheck);
+                async (log) => {
+                    await autoUpdateCheckJob(this._services, log, isFirstAutoUpdateCheck);
+                    // Only cleared after a successful run, so a retried first check still counts as
+                    // the first one. Overlapping runs are not a concern with a 24h interval.
+                    // eslint-disable-next-line require-atomic-updates
                     isFirstAutoUpdateCheck = false;
                 },
                 {
@@ -2194,21 +2198,24 @@ export class Backend {
         ) {
             // Schedule license check every 12h
             this._backgroundJobScheduler.scheduleRecurringJob(
-                (log) => workLicenseCheckJob(this._services, log),
+                async (log) => await workLicenseCheckJob(this._services, log),
                 {
                     tag: 'work-license-check',
                     intervalS: 12 * 3600,
                     initialTimeoutS: 1,
+                    isRetryable: isRetryableWorkJobError,
                 },
             );
 
             // Schedule work sync every 24h (initially)
             this._backgroundJobScheduler.scheduleRecurringJob(
-                (log, cancel, update) => workSyncJob(this._services, log, cancel, update),
+                async (log, cancel, update) =>
+                    await workSyncJob(this._services, log, cancel, update),
                 {
                     tag: 'work-sync',
                     intervalS: 24 * 3600,
                     initialTimeoutS: 1,
+                    isRetryable: isRetryableWorkJobError,
                 },
             );
         }
