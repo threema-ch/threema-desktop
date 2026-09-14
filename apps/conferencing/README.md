@@ -47,4 +47,4 @@ The steps below build the app and run it in a simple single-host setup. More com
 - **Health check**: The image declares a health check, which `docker ps` reports in its `STATUS`
   column. Kubernetes ignores it, so define readiness and liveness probes on `/` instead.
 - **Podman**: `podman` can be used instead of `docker` for the commands above. To build the image
-  with it, run `pnpm run dist:conferencing -- -- --engine podman`.
+  with it, run `pnpm run dist:conferencing -- --engine podman`.
