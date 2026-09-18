@@ -4,11 +4,7 @@
 -->
 <script lang="ts">
   import {ensureError} from '@threema/ts-utils/meta/ensure-error';
-  import {
-    VerticalNavigationStrip,
-    type VerticalNavigationAvatar,
-    type VerticalNavigationItem,
-  } from '@threema/ui';
+  import {Avatar, VerticalNavigationStrip, CharmsProvider} from '@threema/ui';
   import {onMount, untrack} from 'svelte';
   import {cx} from 'tailwind-variants';
 
@@ -73,45 +69,9 @@
     router.goToSettings({category: DEFAULT_CATEGORY});
   }
 
-  const startItems = $derived<VerticalNavigationItem[]>([
-    {
-      active: $router.nav.id === 'conversationList',
-      icon: {glyph: 'chat_bubble'},
-      label: $i18n.t('conversations.label--title-conversations', 'Chats'),
-      onclick: handleClickChats,
-      testId: 'nav-item-chats',
-    },
-    {
-      active: $router.nav.id === 'receiverList',
-      icon: {glyph: 'person'},
-      label: $i18n.t('contacts.label--contacts', 'Contacts'),
-      onclick: handleClickContacts,
-      testId: 'nav-item-contacts',
-    },
-  ]);
-
-  const endItems = $derived<VerticalNavigationItem[]>([
-    {
-      active: $router.nav.id === 'settingsList',
-      icon: {glyph: 'settings'},
-      label: $i18n.t('settings.label--title', 'Settings'),
-      onclick: handleClickSettings,
-      testId: 'nav-item-settings',
-    },
-  ]);
-
-  const avatar = $derived<VerticalNavigationAvatar | undefined>(
-    $profileViewModelStore === undefined
-      ? undefined
-      : {
-          color: $profileViewModelStore.profilePicture.color,
-          image: $profileViewModelStore.profilePicture.picture,
-          initials: $profileViewModelStore.initials,
-          label: $profileViewModelStore.displayName,
-          onclick: handleClickSettings,
-          testId: 'nav-avatar',
-        },
-  );
+  const isChatsActive = $derived($router.nav.id === 'conversationList');
+  const isContactsActive = $derived($router.nav.id === 'receiverList');
+  const isSettingsActive = $derived($router.nav.id === 'settingsList');
 
   onMount(async () => {
     await backend.viewModel
@@ -125,6 +85,78 @@
   });
 </script>
 
+{#snippet start()}
+  <VerticalNavigationStrip.Items>
+    <VerticalNavigationStrip.Item
+      active={isChatsActive}
+      onclick={handleClickChats}
+      testId="nav-item-chats"
+    >
+      <CharmsProvider>
+        {#snippet charms()}
+          {#if true}
+            <CharmsProvider.Charm position={{type: 'radial', degrees: 45}}>
+              <div
+                class="flex size-4 items-center justify-center rounded-full bg-profile-deep-orange text-[0.625rem] text-white text-shadow-xs"
+              >
+                9+
+              </div>
+            </CharmsProvider.Charm>
+          {/if}
+        {/snippet}
+
+        <VerticalNavigationStrip.ButtonAndLabel
+          active={isChatsActive}
+          icon={{glyph: 'chat_bubble'}}
+          label={$i18n.t('conversations.label--title-conversations', 'Chats')}
+        />
+      </CharmsProvider>
+    </VerticalNavigationStrip.Item>
+
+    <VerticalNavigationStrip.Item
+      active={isContactsActive}
+      onclick={handleClickContacts}
+      testId="nav-item-contacts"
+    >
+      <VerticalNavigationStrip.ButtonAndLabel
+        active={isContactsActive}
+        icon={{glyph: 'person'}}
+        label={$i18n.t('contacts.label--contacts', 'Contacts')}
+      />
+    </VerticalNavigationStrip.Item>
+  </VerticalNavigationStrip.Items>
+{/snippet}
+
+{#snippet end()}
+  <VerticalNavigationStrip.Items>
+    <VerticalNavigationStrip.Item
+      active={isSettingsActive}
+      onclick={handleClickSettings}
+      testId="nav-item-settings"
+    >
+      <VerticalNavigationStrip.ButtonAndLabel
+        active={isSettingsActive}
+        icon={{glyph: 'settings'}}
+        label={$i18n.t('settings.label--title', 'Settings')}
+      />
+    </VerticalNavigationStrip.Item>
+    {#if $profileViewModelStore !== undefined}
+      <VerticalNavigationStrip.Item
+        class="mt-2 size-10 shrink-0 rounded-full px-0 focus-visible:ring-1 focus-visible:ring-black dark:focus-visible:ring-white"
+        label={$profileViewModelStore.displayName}
+        onclick={handleClickSettings}
+        testId="nav-avatar"
+      >
+        <Avatar
+          color={$profileViewModelStore.profilePicture.color}
+          image={$profileViewModelStore.profilePicture.picture}
+          initials={$profileViewModelStore.initials}
+        />
+      </VerticalNavigationStrip.Item>
+    {/if}
+  </VerticalNavigationStrip.Items>
+{/snippet}
+
 <div
   class={cx(
     'box-border flex w-full flex-col overflow-hidden border-r',
@@ -137,9 +169,8 @@
   {/if}
 
   <VerticalNavigationStrip
+    {end}
+    {start}
     class={cx('pb-6', import.meta.env.BUILD_PLATFORM === 'macos' ? 'pt-2' : 'pt-2.5')}
-    {avatar}
-    {endItems}
-    {startItems}
   />
 </div>
