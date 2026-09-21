@@ -27,6 +27,7 @@ export function getConversationListViewModelStore(
 
     const conversationListViewModel: ConversationListViewModel = {
         listItemSetStore: conversationListItemSetStore,
+        totalUnreadMessageCount: services.model.conversations.totalUnreadMessageCount,
         workAvailabilityStatus,
     };
 

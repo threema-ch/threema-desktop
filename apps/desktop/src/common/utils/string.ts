@@ -1,4 +1,5 @@
 import {UTF8} from '@threema/ts-utils/codec/utf8';
+import type {f64} from '@threema/ts-utils/float/f64';
 import type {u53} from '@threema/ts-utils/integer/u53';
 import {getGraphemeClusters} from '@threema/ts-utils/string/get-grapheme-clusters';
 
@@ -349,4 +350,17 @@ export function getLongestValidMatchingGraphemeSequence(
     // If we landed here without having found a correct sequence, there must have been a mismatch
     // between the indices, the UTF8-encoded and the string text.
     return undefined;
+}
+
+/**
+ * Format a count for display, capping it at {@link max} and appending {@link postfix} if the actual
+ * count exceeds that limit (e.g. `capCount(12)` returns `"9+"`).
+ *
+ * @param num The count to format.
+ * @param max The highest value to display as-is before capping kicks in.
+ * @param postfix The suffix appended to {@link max} when {@link num} exceeds it.
+ * @returns The formatted count as a string.
+ */
+export function capCount(num: f64, max: f64 = 9, postfix: string = '+'): string {
+    return num > max ? `${max}${postfix}` : `${num}`;
 }

@@ -1,3 +1,5 @@
+import type {u53} from '@threema/ts-utils/integer/u53';
+
 import type {ConversationModelStore} from '~/common/model/conversation';
 import type {WorkAvailabilityStatus} from '~/common/model/types/work-availability-status';
 import type {LocalStore} from '~/common/utils/store';
@@ -11,6 +13,7 @@ import type {ConversationListItemViewModelBundle} from '~/common/viewmodel/conve
  */
 export interface ConversationListViewModel {
     readonly listItemSetStore: ConversationListItemSetStore;
+    readonly totalUnreadMessageCount: LocalStore<u53>;
     readonly workAvailabilityStatus: LocalStore<WorkAvailabilityStatus>;
 }
 
