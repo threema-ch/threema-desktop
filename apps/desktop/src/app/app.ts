@@ -66,6 +66,7 @@ import type {ReusablePromise} from '~/common/utils/promise';
 import {createScreenshotPreventionState} from '~/common/utils/settings';
 import {type ReadableStore, WritableStore, type IQueryableStore} from '~/common/utils/store';
 import {derive} from '~/common/utils/store/derived-store';
+import {capCount} from '~/common/utils/string';
 
 export interface Elements {
     readonly splash: HTMLElement;
@@ -736,12 +737,8 @@ async function main(): Promise<() => Promise<void>> {
     // Subscribe to unread message count changes and update all counters.
     function updateUnreadMessageAppBadge(count: u53 | undefined): void {
         let title = import.meta.env.APP_NAME;
-        if (count === undefined || count < 1) {
-            // Do not append anything to the title
-        } else if (count > 99) {
-            title += ' (99+)';
-        } else {
-            title += ` (${count})`;
+        if (count !== undefined && count >= 1) {
+            title += ` (${capCount(count, 99)})`;
         }
         document.title = title;
         electron.updateAppBadge(count ?? 0);

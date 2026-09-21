@@ -18,6 +18,7 @@
   import {unreachable} from '~/common/utils/assert';
   import {mapToColor, mapToIcon} from '~/common/utils/availability-status';
   import {type IQueryableStore, ReadableStore} from '~/common/utils/store';
+  import {capCount} from '~/common/utils/string';
   import type {ContactReceiverData} from '~/common/viewmodel/utils/receiver';
 
   const {uiLogging} = globals.unwrap();
@@ -156,7 +157,7 @@
             {
               content: {
                 type: 'text',
-                text: `${unreadMessageCount > 9 ? '9+' : unreadMessageCount}`,
+                text: capCount(unreadMessageCount),
               },
               offset: {
                 x: 0,
