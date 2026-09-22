@@ -1,6 +1,5 @@
-import Charm from '../../hocs/charms-provider/Charm.svelte';
-
 import AvatarRoot from './Avatar.svelte';
+import Charm from './AvatarCharm.svelte';
 
 export type {AvatarProps} from './Avatar.svelte';
 

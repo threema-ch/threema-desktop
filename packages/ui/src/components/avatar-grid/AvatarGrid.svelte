@@ -74,15 +74,19 @@ actions.
   <li class="flex flex-col items-center gap-1.5">
     <Avatar class="size-12" {color} {description} {image} {initials}>
       {#if actions?.remove !== undefined}
-        <Avatar.Charm position={{type: 'radial', degrees: 45, offsetPx: {x: -1, y: 1}}}>
-          <button
-            class="flex size-4 items-center justify-center rounded-full bg-grey-400 text-xs text-white hover:cursor-pointer dark:bg-grey-400 dark:text-grey-800"
-            aria-label={actions.remove.label}
-            onclick={actions.remove.onclick}
-            type="button"
+        <Avatar.Charm
+          position={{type: 'radial', degrees: 45, offsetPx: {x: -1, y: 1}}}
+          action={actions.remove !== undefined
+            ? {ariaLabel: actions.remove.label, onclick: actions.remove.onclick}
+            : undefined}
+        >
+          <!-- The glyph is decorative, as the button is named by its `aria-label`. -->
+          <span
+            class="inline-block shrink-0 font-icon-material-outlined text-[1lh] leading-none not-italic antialiased dark:font-medium"
+            aria-hidden="true"
           >
-            <Icon class="dark:font-medium" glyph="close" />
-          </button>
+            close
+          </span>
         </Avatar.Charm>
       {/if}
     </Avatar>
