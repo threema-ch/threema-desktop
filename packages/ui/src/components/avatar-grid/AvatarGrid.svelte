@@ -10,6 +10,7 @@ actions.
 -->
 
 <script lang="ts" module>
+  import type {Snippet} from 'svelte';
   import type {HTMLAttributes} from 'svelte/elements';
   import {cn} from 'tailwind-variants';
 
@@ -19,18 +20,6 @@ actions.
   import Icon from '../icon/Icon.svelte';
 
   export type AvatarGridItem = Pick<AvatarProps, 'color' | 'description' | 'image' | 'initials'> & {
-    readonly actions?: {
-      /**
-       * If provided, an option for removing the item will be rendered.
-       */
-      readonly remove?: {
-        /**
-         * A11y label to add to the respective button of this action.
-         */
-        readonly label: string;
-        readonly onclick: () => void;
-      };
-    };
     /**
      * Stable identifier of the item, used to keep track of the rendered items.
      */
@@ -41,7 +30,7 @@ actions.
     readonly label: string;
   };
 
-  type BaseProps = WithElementRef<
+  type BaseProps<T extends AvatarGridItem> = WithElementRef<
     {
       /**
        * Heading displayed above the items, e.g. how many of the maximum number of members are
@@ -51,43 +40,34 @@ actions.
       /**
        * The items which are currently selected.
        */
-      readonly items: readonly AvatarGridItem[];
+      readonly items: readonly T[];
+
+      readonly itemDecorations?: Snippet<[T]>;
     },
     HTMLDivElement
   >;
 
-  export type AvatarGridProps = BaseProps &
-    WithoutChildren<Omit<HTMLAttributes<HTMLDivElement>, keyof BaseProps>>;
+  export type AvatarGridProps<T extends AvatarGridItem> = BaseProps<T> &
+    WithoutChildren<Omit<HTMLAttributes<HTMLDivElement>, keyof BaseProps<T>>>;
 </script>
 
-<script lang="ts">
+<script lang="ts" generics="T extends AvatarGridItem">
   let {
     class: className,
     heading,
     items,
+    itemDecorations,
     ref = $bindable(null),
     ...restProps
-  }: AvatarGridProps = $props();
+  }: AvatarGridProps<T> = $props();
 </script>
 
-{#snippet item({actions, color, description, image, initials, label}: AvatarGridItem)}
+{#snippet item(avatarGridItem: T)}
+  {@const {color, description, image, initials, label} = avatarGridItem}
   <li class="flex flex-col items-center gap-1.5">
     <Avatar class="size-12" {color} {description} {image} {initials}>
-      {#if actions?.remove !== undefined}
-        <Avatar.Charm
-          position={{type: 'radial', degrees: 45, offsetPx: {x: -1, y: 1}}}
-          action={actions.remove !== undefined
-            ? {ariaLabel: actions.remove.label, onclick: actions.remove.onclick}
-            : undefined}
-        >
-          <!-- The glyph is decorative, as the button is named by its `aria-label`. -->
-          <span
-            class="inline-block shrink-0 font-icon-material-outlined text-[1lh] leading-none not-italic antialiased dark:font-medium"
-            aria-hidden="true"
-          >
-            close
-          </span>
-        </Avatar.Charm>
+      {#if itemDecorations !== undefined}
+        {@render itemDecorations(avatarGridItem)}
       {/if}
     </Avatar>
 

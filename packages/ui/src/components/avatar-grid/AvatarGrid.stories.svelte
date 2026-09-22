@@ -3,6 +3,7 @@
   import {fn} from 'storybook/test';
 
   import {createTestImageBytes} from '../../utils/test/create-test-image-bytes';
+  import {Avatar} from '../avatar';
 
   import AvatarGrid, {type AvatarGridItem} from './AvatarGrid.svelte';
 
@@ -31,7 +32,6 @@
   ];
 
   const items: AvatarGridItem[] = names.map((name, index) => ({
-    actions: {remove: {label: `Remove ${name}`, onclick: fn()}},
     color: (['teal', 'red', 'blue', 'amber', 'purple', 'green'] as const)[index % 6],
     description: `Profile picture of ${name}`,
     id: `${index}`,
@@ -39,11 +39,25 @@
     label: name,
   }));
 
-  const itemsWithoutActions: AvatarGridItem[] = items.map(({actions, ...rest}) => rest);
-
   // Example image, created as PNG data to match the pixel-based profile pictures used at runtime.
   const imageBytes = createTestImageBytes({width: 240, height: 240});
 </script>
+
+{#snippet charm(withAction: boolean)}
+  {#if withAction}
+    <Avatar.Charm
+      position={{type: 'radial', degrees: 45, offsetPx: {x: -1, y: 1}}}
+      action={{ariaLabel: 'ariaLabel', onclick: fn()}}
+    >
+      <span
+        class="inline-block shrink-0 font-icon-material-outlined text-[1lh] leading-none not-italic antialiased dark:font-medium"
+        aria-hidden="true"
+      >
+        close
+      </span>
+    </Avatar.Charm>
+  {/if}
+{/snippet}
 
 <!--
   Every selected item is displayed as its avatar with its label below it, and a charm to remove it
@@ -51,7 +65,11 @@
 -->
 <Story name="Default" args={{heading: '3 members selected', items: items.slice(0, 3)}}>
   {#snippet template(args)}
-    <AvatarGrid {...args} />
+    <AvatarGrid {...args}>
+      {#snippet itemDecorations()}
+        {@render charm(true)}
+      {/snippet}
+    </AvatarGrid>
   {/snippet}
 </Story>
 
@@ -60,7 +78,11 @@
 -->
 <Story name="Without Heading" args={{items: items.slice(0, 3)}}>
   {#snippet template(args)}
-    <AvatarGrid {...args} />
+    <AvatarGrid {...args}>
+      {#snippet itemDecorations()}
+        {@render charm(true)}
+      {/snippet}
+    </AvatarGrid>
   {/snippet}
 </Story>
 
@@ -68,12 +90,13 @@
   An item is only removable if it provides the respective action. Without it, no charm is displayed
   on its avatar, i.e. the summary can also display a selection which cannot be changed.
 -->
-<Story
-  name="Without Actions"
-  args={{heading: '3 members selected', items: itemsWithoutActions.slice(0, 3)}}
->
+<Story name="Without Actions" args={{heading: '3 members selected', items: items.slice(0, 3)}}>
   {#snippet template(args)}
-    <AvatarGrid {...args} />
+    <AvatarGrid {...args}>
+      {#snippet itemDecorations()}
+        {@render charm(false)}
+      {/snippet}
+    </AvatarGrid>
   {/snippet}
 </Story>
 
@@ -83,7 +106,11 @@
 <Story name="With Profile Pictures" args={{heading: '2 members selected'}}>
   {#snippet template(args)}
     {#await imageBytes then image}
-      <AvatarGrid {...args} items={items.slice(0, 2).map((item) => ({...item, image}))} />
+      <AvatarGrid {...args} items={items.slice(0, 2).map((item) => ({...item, image}))}>
+        {#snippet itemDecorations()}
+          {@render charm(true)}
+        {/snippet}
+      </AvatarGrid>
     {/await}
   {/snippet}
 </Story>
@@ -95,7 +122,11 @@
 -->
 <Story name="Scrolling" args={{heading: '11 members selected', items}}>
   {#snippet template(args)}
-    <AvatarGrid {...args} />
+    <AvatarGrid {...args}>
+      {#snippet itemDecorations()}
+        {@render charm(true)}
+      {/snippet}
+    </AvatarGrid>
   {/snippet}
 </Story>
 

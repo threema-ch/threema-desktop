@@ -1,4 +1,4 @@
-import {describe, expect, it, vi} from 'vitest';
+import {describe, expect, it} from 'vitest';
 import {page} from 'vitest/browser';
 import {render} from 'vitest-browser-svelte';
 
@@ -9,25 +9,16 @@ import AvatarGrid, {type AvatarGridItem} from './AvatarGrid.svelte';
  * created with. Note: The item is removable unless `options.removable` is `false`, in which case it
  * does not provide any actions.
  */
-function createItem(
-    label: string,
-    options: {readonly removable?: boolean} = {},
-): {
+function createItem(label: string): {
     readonly item: AvatarGridItem;
-    readonly onclick: ReturnType<typeof vi.fn>;
 } {
-    const {removable = true} = options;
-    const onclick = vi.fn();
-
     return {
         item: {
-            actions: removable ? {remove: {label: `Remove ${label}`, onclick}} : undefined,
             description: `Profile picture of ${label}`,
             id: label,
             initials: label.slice(0, 2),
             label,
         },
-        onclick,
     };
 }
 
@@ -74,40 +65,5 @@ describe('AvatarGrid.svelte', () => {
 
         // Assert
         await expect.element(page.getByText('1 of 256 members')).toBeInTheDocument();
-    });
-
-    it('names the remove button of an item by the label of the action', async () => {
-        // Act
-        render(AvatarGrid, {items: [createItem('Jane Doe').item]});
-
-        // Assert
-        await expect
-            .element(page.getByRole('button', {name: 'Remove Jane Doe'}))
-            .toBeInTheDocument();
-    });
-
-    it('does not render a remove button for an item without the respective action', async () => {
-        // Act
-        render(AvatarGrid, {
-            items: [createItem('Jane Doe', {removable: false}).item],
-        });
-
-        // Assert
-        await expect.element(page.getByRole('listitem')).toBeInTheDocument();
-        expect(page.getByRole('button').elements()).toHaveLength(0);
-    });
-
-    it('calls the remove action of the respective item when its button is clicked', async () => {
-        // Arrange
-        const jane = createItem('Jane Doe');
-        const john = createItem('John Doe');
-
-        // Act
-        render(AvatarGrid, {items: [jane.item, john.item]});
-        await page.getByRole('button', {name: 'Remove John Doe'}).click();
-
-        // Assert
-        expect(john.onclick).toHaveBeenCalledTimes(1);
-        expect(jane.onclick).not.toHaveBeenCalled();
     });
 });

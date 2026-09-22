@@ -4,7 +4,7 @@
 <script lang="ts" generics="THandlerProps = never">
   import {AsyncLock} from '@threema/ts-utils/lock/async-lock';
   import {TIMER} from '@threema/ts-utils/timer/global-timer';
-  import {AvatarGrid, type AvatarGridItem} from '@threema/ui';
+  import {Avatar, AvatarGrid} from '@threema/ui';
   import {onDestroy} from 'svelte';
   import {SvelteMap} from 'svelte/reactivity';
 
@@ -72,7 +72,7 @@
    * profile pictures, so that the `$effect` which loads them does not depend on the state it writes
    * to.
    */
-  const avatarGridItemData = $derived(
+  const avatarGridItems = $derived(
     summaryItems === undefined
       ? []
       : summaryItems.flatMap((item) => {
@@ -84,12 +84,13 @@
           }
 
           const {name, lookup, initials, color} = receiver;
+          const key = profilePictureKeyFor(lookup);
 
           return receiver.isCreator !== true && interaction.isSelected
             ? {
                 actions: {
                   remove: {
-                    label: $i18n.t('groups.action--remove-member', {name}),
+                    ariaLabel: $i18n.t('groups.action--remove-member', {name}),
                     onclick: () => oninteraction?.({type: 'select', receiver, selected: false}),
                   },
                 },
@@ -97,19 +98,13 @@
                 description: $i18n.t('contacts.hint--profile-picture', {name}),
                 id: itemData.id,
                 initials,
-                key: profilePictureKeyFor(lookup),
+                key,
                 label: name,
+                image: profilePictures.get(key),
                 lookup,
               }
             : [];
         }),
-  );
-
-  const avatarGridItems: AvatarGridItem[] = $derived(
-    avatarGridItemData.map(({key, lookup, ...rest}) => ({
-      ...rest,
-      image: profilePictures.get(key),
-    })),
   );
 
   /**
@@ -121,7 +116,7 @@
    * profile picture of the same contact more than once (compare the cache lock of the
    * `ProfilePictureService`).
    */
-  async function updateProfilePictures(contacts: typeof avatarGridItemData): Promise<void> {
+  async function updateProfilePictures(contacts: typeof avatarGridItems): Promise<void> {
     await profilePictureLock.with(async () => {
       for (const {key, lookup} of contacts) {
         if (profilePictureUnsubscribers.has(key)) {
@@ -199,7 +194,7 @@
   });
 
   $effect(() => {
-    updateProfilePictures(avatarGridItemData).catch(assertUnreachable);
+    updateProfilePictures(avatarGridItems).catch(assertUnreachable);
   });
 
   onDestroy(() => {
@@ -223,7 +218,21 @@
           {n: avatarGridItems.length},
         )}
         items={avatarGridItems}
-      />
+      >
+        {#snippet itemDecorations({actions})}
+          <Avatar.Charm
+            position={{type: 'radial', degrees: 45, offsetPx: {x: -1, y: 1}}}
+            action={actions.remove}
+          >
+            <span
+              class="inline-block shrink-0 font-icon-material-outlined text-[1lh] leading-none not-italic antialiased dark:font-medium"
+              aria-hidden="true"
+            >
+              close
+            </span>
+          </Avatar.Charm>
+        {/snippet}
+      </AvatarGrid>
     </div>
   {/if}
   {#if items.length === 0}
