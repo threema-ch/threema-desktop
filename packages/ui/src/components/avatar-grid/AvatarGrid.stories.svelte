@@ -4,14 +4,12 @@
 
   import {createTestImageBytes} from '../../utils/test/create-test-image-bytes';
 
-  import AvatarSelectionSummary, {
-    type AvatarSelectionSummaryItem,
-  } from './AvatarSelectionSummary.svelte';
+  import AvatarGrid, {type AvatarGridItem} from './AvatarGrid.svelte';
 
   // eslint-disable-next-line @typescript-eslint/naming-convention
   const {Story} = defineMeta({
-    title: 'Components/AvatarSelectionSummary',
-    component: AvatarSelectionSummary,
+    title: 'Components/AvatarGrid',
+    component: AvatarGrid,
     tags: ['autodocs'],
     parameters: {
       layout: 'fullscreen',
@@ -32,7 +30,7 @@
     'Maxine Muster',
   ];
 
-  const items: AvatarSelectionSummaryItem[] = names.map((name, index) => ({
+  const items: AvatarGridItem[] = names.map((name, index) => ({
     actions: {remove: {label: `Remove ${name}`, onclick: fn()}},
     color: (['teal', 'red', 'blue', 'amber', 'purple', 'green'] as const)[index % 6],
     description: `Profile picture of ${name}`,
@@ -41,7 +39,7 @@
     label: name,
   }));
 
-  const itemsWithoutActions: AvatarSelectionSummaryItem[] = items.map(({actions, ...rest}) => rest);
+  const itemsWithoutActions: AvatarGridItem[] = items.map(({actions, ...rest}) => rest);
 
   // Example image, created as PNG data to match the pixel-based profile pictures used at runtime.
   const imageBytes = createTestImageBytes({width: 240, height: 240});
@@ -53,7 +51,7 @@
 -->
 <Story name="Default" args={{heading: '3 members selected', items: items.slice(0, 3)}}>
   {#snippet template(args)}
-    <AvatarSelectionSummary {...args} />
+    <AvatarGrid {...args} />
   {/snippet}
 </Story>
 
@@ -62,7 +60,7 @@
 -->
 <Story name="Without Heading" args={{items: items.slice(0, 3)}}>
   {#snippet template(args)}
-    <AvatarSelectionSummary {...args} />
+    <AvatarGrid {...args} />
   {/snippet}
 </Story>
 
@@ -75,7 +73,7 @@
   args={{heading: '3 members selected', items: itemsWithoutActions.slice(0, 3)}}
 >
   {#snippet template(args)}
-    <AvatarSelectionSummary {...args} />
+    <AvatarGrid {...args} />
   {/snippet}
 </Story>
 
@@ -85,10 +83,7 @@
 <Story name="With Profile Pictures" args={{heading: '2 members selected'}}>
   {#snippet template(args)}
     {#await imageBytes then image}
-      <AvatarSelectionSummary
-        {...args}
-        items={items.slice(0, 2).map((item) => ({...item, image}))}
-      />
+      <AvatarGrid {...args} items={items.slice(0, 2).map((item) => ({...item, image}))} />
     {/await}
   {/snippet}
 </Story>
@@ -100,7 +95,7 @@
 -->
 <Story name="Scrolling" args={{heading: '11 members selected', items}}>
   {#snippet template(args)}
-    <AvatarSelectionSummary {...args} />
+    <AvatarGrid {...args} />
   {/snippet}
 </Story>
 
@@ -110,6 +105,6 @@
 -->
 <Story name="Empty" args={{heading: '0 members selected', items: []}}>
   {#snippet template(args)}
-    <AvatarSelectionSummary {...args} />
+    <AvatarGrid {...args} />
   {/snippet}
 </Story>

@@ -2,9 +2,7 @@ import {describe, expect, it, vi} from 'vitest';
 import {page} from 'vitest/browser';
 import {render} from 'vitest-browser-svelte';
 
-import AvatarSelectionSummary, {
-    type AvatarSelectionSummaryItem,
-} from './AvatarSelectionSummary.svelte';
+import AvatarGrid, {type AvatarGridItem} from './AvatarGrid.svelte';
 
 /**
  * Create an item with the given `label`, along with the `onclick` mock its remove action was
@@ -15,7 +13,7 @@ function createItem(
     label: string,
     options: {readonly removable?: boolean} = {},
 ): {
-    readonly item: AvatarSelectionSummaryItem;
+    readonly item: AvatarGridItem;
     readonly onclick: ReturnType<typeof vi.fn>;
 } {
     const {removable = true} = options;
@@ -33,10 +31,10 @@ function createItem(
     };
 }
 
-describe('AvatarSelectionSummary.svelte', () => {
+describe('AvatarGrid.svelte', () => {
     it('forwards extra props to the underlying element', () => {
         // Arrange
-        const {container} = render(AvatarSelectionSummary, {
+        const {container} = render(AvatarGrid, {
             'items': [createItem('Jane Doe').item],
             'data-testid': 'summary',
         });
@@ -50,7 +48,7 @@ describe('AvatarSelectionSummary.svelte', () => {
         const items = [createItem('Jane Doe').item, createItem('John Doe').item];
 
         // Act
-        render(AvatarSelectionSummary, {items});
+        render(AvatarGrid, {items});
 
         // Assert
         await expect.element(page.getByRole('listitem').first()).toBeInTheDocument();
@@ -61,7 +59,7 @@ describe('AvatarSelectionSummary.svelte', () => {
 
     it('renders the initials of an item without a profile picture', async () => {
         // Act
-        render(AvatarSelectionSummary, {items: [createItem('Jane Doe').item]});
+        render(AvatarGrid, {items: [createItem('Jane Doe').item]});
 
         // Assert: An exact match, as the label below the avatar starts with the initials.
         await expect.element(page.getByText('Ja', {exact: true})).toBeInTheDocument();
@@ -69,7 +67,7 @@ describe('AvatarSelectionSummary.svelte', () => {
 
     it('displays the heading if one is given', async () => {
         // Act
-        render(AvatarSelectionSummary, {
+        render(AvatarGrid, {
             heading: '1 of 256 members',
             items: [createItem('Jane Doe').item],
         });
@@ -80,7 +78,7 @@ describe('AvatarSelectionSummary.svelte', () => {
 
     it('names the remove button of an item by the label of the action', async () => {
         // Act
-        render(AvatarSelectionSummary, {items: [createItem('Jane Doe').item]});
+        render(AvatarGrid, {items: [createItem('Jane Doe').item]});
 
         // Assert
         await expect
@@ -90,7 +88,7 @@ describe('AvatarSelectionSummary.svelte', () => {
 
     it('does not render a remove button for an item without the respective action', async () => {
         // Act
-        render(AvatarSelectionSummary, {
+        render(AvatarGrid, {
             items: [createItem('Jane Doe', {removable: false}).item],
         });
 
@@ -105,7 +103,7 @@ describe('AvatarSelectionSummary.svelte', () => {
         const john = createItem('John Doe');
 
         // Act
-        render(AvatarSelectionSummary, {items: [jane.item, john.item]});
+        render(AvatarGrid, {items: [jane.item, john.item]});
         await page.getByRole('button', {name: 'Remove John Doe'}).click();
 
         // Assert

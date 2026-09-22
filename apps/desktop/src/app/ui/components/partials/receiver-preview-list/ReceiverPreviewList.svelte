@@ -4,7 +4,7 @@
 <script lang="ts" generics="THandlerProps = never">
   import {AsyncLock} from '@threema/ts-utils/lock/async-lock';
   import {TIMER} from '@threema/ts-utils/timer/global-timer';
-  import {AvatarSelectionSummary, type AvatarSelectionSummaryItem} from '@threema/ui';
+  import {AvatarGrid, type AvatarGridItem} from '@threema/ui';
   import {onDestroy} from 'svelte';
   import {SvelteMap} from 'svelte/reactivity';
 
@@ -72,7 +72,7 @@
    * profile pictures, so that the `$effect` which loads them does not depend on the state it writes
    * to.
    */
-  const avatarSelectionSummaryItemData = $derived(
+  const avatarGridItemData = $derived(
     summaryItems === undefined
       ? []
       : summaryItems.flatMap((item) => {
@@ -105,8 +105,8 @@
         }),
   );
 
-  const avatarSelectionSummaryItems: AvatarSelectionSummaryItem[] = $derived(
-    avatarSelectionSummaryItemData.map(({key, lookup, ...rest}) => ({
+  const avatarGridItems: AvatarGridItem[] = $derived(
+    avatarGridItemData.map(({key, lookup, ...rest}) => ({
       ...rest,
       image: profilePictures.get(key),
     })),
@@ -121,9 +121,7 @@
    * profile picture of the same contact more than once (compare the cache lock of the
    * `ProfilePictureService`).
    */
-  async function updateProfilePictures(
-    contacts: typeof avatarSelectionSummaryItemData,
-  ): Promise<void> {
+  async function updateProfilePictures(contacts: typeof avatarGridItemData): Promise<void> {
     await profilePictureLock.with(async () => {
       for (const {key, lookup} of contacts) {
         if (profilePictureUnsubscribers.has(key)) {
@@ -201,7 +199,7 @@
   });
 
   $effect(() => {
-    updateProfilePictures(avatarSelectionSummaryItemData).catch(assertUnreachable);
+    updateProfilePictures(avatarGridItemData).catch(assertUnreachable);
   });
 
   onDestroy(() => {
@@ -216,15 +214,15 @@
 </script>
 
 <div bind:this={containerElement} class="container">
-  {#if avatarSelectionSummaryItems.length > 0}
+  {#if avatarGridItems.length > 0}
     <div class="px-4 pb-3">
-      <AvatarSelectionSummary
+      <AvatarGrid
         heading={$i18n.t(
           'groups.label--members-selected',
           '{n, plural, =1 {1 member selected} other {# members selected}}',
-          {n: avatarSelectionSummaryItems.length},
+          {n: avatarGridItems.length},
         )}
-        items={avatarSelectionSummaryItems}
+        items={avatarGridItems}
       />
     </div>
   {/if}

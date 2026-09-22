@@ -2,10 +2,10 @@
 
 export {Avatar, type AvatarProps} from './components/avatar';
 export {
-    default as AvatarSelectionSummary,
-    type AvatarSelectionSummaryItem,
-    type AvatarSelectionSummaryProps,
-} from './components/avatar-selection-summary/AvatarSelectionSummary.svelte';
+    default as AvatarGrid,
+    type AvatarGridItem,
+    type AvatarGridProps,
+} from './components/avatar-grid/AvatarGrid.svelte';
 export {
     default as Button,
     type ButtonProps,

@@ -5,7 +5,7 @@ actions.
 
 @example
 ```svelte
-<AvatarSelectionSummary heading="..." items={...} />
+<AvatarGrid heading="..." items={...} />
 ```
 -->
 
@@ -18,10 +18,7 @@ actions.
   import {Avatar, type AvatarProps} from '../avatar';
   import Icon from '../icon/Icon.svelte';
 
-  export type AvatarSelectionSummaryItem = Pick<
-    AvatarProps,
-    'color' | 'description' | 'image' | 'initials'
-  > & {
+  export type AvatarGridItem = Pick<AvatarProps, 'color' | 'description' | 'image' | 'initials'> & {
     readonly actions?: {
       /**
        * If provided, an option for removing the item will be rendered.
@@ -54,12 +51,12 @@ actions.
       /**
        * The items which are currently selected.
        */
-      readonly items: readonly AvatarSelectionSummaryItem[];
+      readonly items: readonly AvatarGridItem[];
     },
     HTMLDivElement
   >;
 
-  export type AvatarSelectionSummaryProps = BaseProps &
+  export type AvatarGridProps = BaseProps &
     WithoutChildren<Omit<HTMLAttributes<HTMLDivElement>, keyof BaseProps>>;
 </script>
 
@@ -70,10 +67,10 @@ actions.
     items,
     ref = $bindable(null),
     ...restProps
-  }: AvatarSelectionSummaryProps = $props();
+  }: AvatarGridProps = $props();
 </script>
 
-{#snippet item({actions, color, description, image, initials, label}: AvatarSelectionSummaryItem)}
+{#snippet item({actions, color, description, image, initials, label}: AvatarGridItem)}
   <li class="flex flex-col items-center gap-1.5">
     <Avatar class="size-12" {color} {description} {image} {initials}>
       {#if actions?.remove !== undefined}
