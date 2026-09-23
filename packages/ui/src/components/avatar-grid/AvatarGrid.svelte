@@ -17,7 +17,6 @@ actions.
   import type {WithoutChildren} from '../../utils/children';
   import type {WithElementRef} from '../../utils/element';
   import {Avatar, type AvatarProps} from '../avatar';
-  import Icon from '../icon/Icon.svelte';
 
   export type AvatarGridItem = Pick<AvatarProps, 'color' | 'description' | 'image' | 'initials'> & {
     /**

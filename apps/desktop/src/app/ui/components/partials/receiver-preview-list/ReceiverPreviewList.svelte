@@ -4,7 +4,7 @@
 <script lang="ts" generics="THandlerProps = never">
   import {AsyncLock} from '@threema/ts-utils/lock/async-lock';
   import {TIMER} from '@threema/ts-utils/timer/global-timer';
-  import {Avatar, AvatarGrid} from '@threema/ui';
+  import {Avatar, AvatarGrid, Icon} from '@threema/ui';
   import {onDestroy} from 'svelte';
   import {SvelteMap} from 'svelte/reactivity';
 
@@ -18,6 +18,7 @@
   } from '~/app/ui/components/partials/receiver-preview-list/props';
   import {transformContextMenuItemsToContextMenuOptions} from '~/app/ui/components/partials/receiver-preview-list/transformers';
   import {i18n} from '~/app/ui/i18n';
+  import {getReceiverContactTypeIconInfo} from '~/app/ui/utils/receiver';
   import {reactive, type SvelteNullableBinding} from '~/app/ui/utils/svelte';
   import type {DbContactReceiverLookup} from '~/common/db';
   import {assertUnreachable} from '~/common/utils/assert';
@@ -101,7 +102,7 @@
                 key,
                 label: name,
                 image: profilePictures.get(key),
-                lookup,
+                receiver,
               }
             : [];
         }),
@@ -118,7 +119,10 @@
    */
   async function updateProfilePictures(contacts: typeof avatarGridItems): Promise<void> {
     await profilePictureLock.with(async () => {
-      for (const {key, lookup} of contacts) {
+      for (const {
+        key,
+        receiver: {lookup},
+      } of contacts) {
         if (profilePictureUnsubscribers.has(key)) {
           continue;
         }
@@ -219,18 +223,28 @@
         )}
         items={avatarGridItems}
       >
-        {#snippet itemDecorations({actions})}
+        {#snippet itemDecorations({actions, receiver})}
+          {@const contactTypeIconInfo = getReceiverContactTypeIconInfo(receiver)}
           <Avatar.Charm
+            class="bg-grey-400"
             position={{type: 'radial', degrees: 45, offsetPx: {x: -1, y: 1}}}
             action={actions.remove}
           >
-            <span
-              class="inline-block shrink-0 font-icon-material-outlined text-[1lh] leading-none not-italic antialiased dark:font-medium"
-              aria-hidden="true"
-            >
-              close
-            </span>
+            <Icon class="dark:font-medium" glyph="close" />
           </Avatar.Charm>
+          {#if contactTypeIconInfo !== undefined}
+            <Avatar.Charm
+              class="items-start justify-end bg-transparent"
+              position={{type: 'radial', degrees: 225, offsetPx: {x: -1, y: 1}}}
+            >
+              <Icon
+                data-branding={contactTypeIconInfo.type}
+                font={{family: 'threema', style: 'filled'}}
+                class="text-sm text-primary-800 dark:font-medium dark:text-primary-500"
+                glyph={contactTypeIconInfo.icon}
+              />
+            </Avatar.Charm>
+          {/if}
         {/snippet}
       </AvatarGrid>
     </div>
