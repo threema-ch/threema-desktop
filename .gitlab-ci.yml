@@ -1645,9 +1645,14 @@ package:conferencing:publish:
     # Note: Only the outcome of the suite matters here, not the report and traces it uploads.
     - job: test:conferencing:playwright:work-sandbox
       artifacts: false
+  allow_failure: true # Job is optional.
   rules:
+    # TODO(desktop-client#112): Remove manual trigger, and deploy on develop and ci_commit_tag
     - if: $CI_COMMIT_BRANCH == 'develop'
+      when: never
     - if: $CI_COMMIT_TAG =~ /^v[0-9a-z\.-]*$/
+      when: never
+    - when: manual
   # Serialize the Harbor writes of a flavor, so that concurrent pipelines cannot race for its tags.
   # The flavors do not share a repository, so they are free to run in parallel.
   #
