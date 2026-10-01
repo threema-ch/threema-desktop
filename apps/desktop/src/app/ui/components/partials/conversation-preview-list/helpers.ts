@@ -32,12 +32,20 @@ export function getReceiverCardBottomLeftItemOptions(
 
     // Prefer draft.
     if (draft !== undefined) {
+        const draftText = sanitizeAndParseTextToHtml(draft.text, i18n.t, {
+            mentions: draft.mentions,
+            shouldLinkMentions: false,
+            shouldParseMentionsAsRawText: true,
+            shouldParseLinks: false,
+            shouldParseMarkup: true,
+        });
+
         lastMessageItem = [
             {
                 type: 'text',
                 text: {
                     // eslint-disable-next-line threema/ban-sanitized-html-cast
-                    html: `<span class="draft">${i18n.t('messaging.label--prefix-draft', 'Draft:')}</span> ${escapeHtmlUnsafeChars(draft.text)}` as SanitizedHtml,
+                    html: `<span data-testid="draft-preview"><span class="draft">${i18n.t('messaging.label--prefix-draft', 'Draft:')}</span> ${draftText}</span>` as SanitizedHtml,
                 },
             },
         ];

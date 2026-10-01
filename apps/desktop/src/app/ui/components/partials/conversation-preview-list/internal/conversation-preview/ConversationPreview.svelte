@@ -131,6 +131,7 @@
 <li
   bind:this={element}
   class="container"
+  data-testid="conversation-preview"
   data-receiver={`${receiver.lookup.type}.${receiver.lookup.uid}`}
   use:contextmenu={handleAlternativeClick}
   class:active

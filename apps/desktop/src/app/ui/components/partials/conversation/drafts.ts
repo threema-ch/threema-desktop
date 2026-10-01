@@ -1,9 +1,11 @@
 import type {EditedMessage, QuotedMessage} from '~/app/ui/components/partials/conversation/types';
 import type {DbReceiverLookup} from '~/common/db';
 import {WritableStore} from '~/common/utils/store';
+import type {AnyMention} from '~/common/viewmodel/utils/mentions';
 
 export interface Draft {
     readonly text: string;
+    readonly mentions?: readonly AnyMention[];
     readonly extended?:
         | {
               readonly type: 'quote';

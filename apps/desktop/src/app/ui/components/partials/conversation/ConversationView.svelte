@@ -20,6 +20,7 @@
   } from '~/app/ui/components/partials/conversation/drafts';
   import {
     getFilteredMentionReceiverPreviewListItems,
+    getMentionsFromText,
     getParsedTextChunks,
     prepareFilesForMediaComposeModal,
   } from '~/app/ui/components/partials/conversation/helpers';
@@ -881,6 +882,7 @@
     // Save current message draft.
     draftStore.set({
       text: currentText,
+      mentions: getMentionsFromText($viewModelStore?.receiver, currentText, log),
       extended,
     });
 

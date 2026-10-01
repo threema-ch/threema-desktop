@@ -1,7 +1,6 @@
 import type {u53} from '@threema/ts-utils/integer/u53';
 import {tag} from '@threema/ts-utils/meta/newtype';
 
-import type {MentionProps} from '~/app/ui/components/partials/mention/props';
 import {isReceiverPreviewListItemRetained} from '~/app/ui/components/partials/receiver-preview-list/helpers';
 import type {
     ReceiverPreviewListItem,
@@ -16,6 +15,7 @@ import type {Logger} from '~/common/logging';
 import {ensureIdentityString} from '~/common/network/types';
 import {assert, unreachable} from '~/common/utils/assert';
 import {ReadableStore, type IQueryableStore} from '~/common/utils/store';
+import type {AnyMention, MentionContact, MentionEveryone} from '~/common/viewmodel/utils/mentions';
 import type {
     AnyReceiverData,
     ContactReceiverData,
@@ -138,10 +138,28 @@ export function getFilteredMentionReceiverPreviewListItems(
 
 type ParsedTextChunk =
     | {readonly type: 'text'; readonly text: string}
-    | {readonly type: 'mention'; readonly mention: MentionProps['mention']};
+    | {readonly type: 'mention'; readonly mention: MentionContact | MentionEveryone};
 
 /**
- * Parses and chunks the given {@link text}, replacing mentions with {@link MentionProps}. Note: If
+ * Extracts all mentions contained in the given {@link text}. Note: If the receiver is not a group
+ * or the group has no members, no mentions will be returned.
+ */
+export function getMentionsFromText(
+    receiver: AnyReceiverData | undefined,
+    text: string,
+    log: Logger,
+): readonly AnyMention[] {
+    const mentions = new Map<string, AnyMention>();
+    for (const chunk of getParsedTextChunks(receiver, text, log)) {
+        if (chunk.type === 'mention') {
+            mentions.set(chunk.mention.identity, chunk.mention);
+        }
+    }
+    return [...mentions.values()];
+}
+
+/**
+ * Parses and chunks the given {@link text}, replacing mentions with {@link AnyMention}s. Note: If
  * the receiver is not a group or the group has no members, no mentions will be replaced.
  */
 export function getParsedTextChunks(

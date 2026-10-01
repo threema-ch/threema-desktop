@@ -9,7 +9,7 @@
   const {onclick, receiver, services}: EveryoneMentionListItemProps = $props();
 </script>
 
-<button class="button" {onclick}>
+<button class="button" data-testid="mention-everyone" {onclick}>
   <ReceiverCard
     content={{
       topLeft: [
