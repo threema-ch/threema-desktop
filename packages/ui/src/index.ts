@@ -54,6 +54,12 @@ export {
     type TooltipAnchorProps,
     type TooltipProviderProps,
 } from './hocs/tooltip-provider/TooltipProvider.svelte';
+export {
+    default as VirtualList,
+    type VirtualListItem,
+    type VirtualListVisibleRangeUpdate,
+    type VirtualListHandle,
+} from './hocs/virtual-list/VirtualList.svelte';
 
 // Partials
 

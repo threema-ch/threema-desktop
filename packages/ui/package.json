@@ -16,6 +16,7 @@
     "test:vitest": "vitest run --coverage"
   },
   "dependencies": {
+    "@humanspeak/svelte-virtual-list": "catalog:",
     "@threema/branding": "workspace:*",
     "@threema/dom": "workspace:*",
     "@threema/ts-utils": "workspace:*",

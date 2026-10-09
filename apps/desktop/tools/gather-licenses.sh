@@ -13,6 +13,7 @@ REPO_ROOT="$(cd "$DESKTOP_DIR/../.." && pwd)"
 
 # License file paths below are resolved relative to the monorepo root.
 LICENSE_FILES=(
+    '@humanspeak/svelte-virtual-list' 'packages/ui/node_modules/@humanspeak/svelte-virtual-list/LICENSE'
     'argon2' 'apps/desktop/node_modules/argon2/LICENSE'
     'autolinker' 'apps/desktop/node_modules/autolinker/LICENSE'
     'better-sqlite' 'apps/desktop/node_modules/better-sqlcipher/LICENSE'

@@ -12,6 +12,9 @@ catalogs:
     '@eslint/js':
       specifier: ~9.39.5
       version: 9.39.5
+    '@humanspeak/svelte-virtual-list':
+      specifier: ~0.5.14
+      version: 0.5.15
     '@playwright/test':
       specifier: 1.65.1
       version: 1.65.1
@@ -934,6 +937,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@humanspeak/svelte-virtual-list':
+        specifier: 'catalog:'
+        version: 0.5.15(svelte@5.57.3(@typescript-eslint/types@8.72.2))
       '@threema/branding':
         specifier: workspace:*
         version: link:../branding
@@ -1531,6 +1537,11 @@ packages:
   '@humanfs/types@0.15.0':
     resolution: {integrity: sha512-ZZ1w0aoQkwuUuC7Yf+7sdeaNfqQiiLcSRbfI08oAxqLtpXQr9AIVX7Ay7HLDuiLYAaFPu8oBYNq/QIi9URHJ3Q==}
     engines: {node: '>=18.18.0'}
+
+  '@humanspeak/svelte-virtual-list@0.5.15':
+    resolution: {integrity: sha512-GzXFgcDCPOi9YFTWU1ae5T5IG6uo15XgDnQmGKop60ba/inmhv+0hLEyGC8MJyLYHJmH61OWLG+Guj5jCwZMsw==}
+    peerDependencies:
+      svelte: ^5.0.0
 
   '@humanwhocodes/module-importer@1.0.1':
     resolution: {integrity: sha512-bxveV4V8v5Yb4ncFTT3rPSgZBOpCkjfK0y4oVVVJwIuDVBRMDXrPyXRL988i5ap9m9bnyEEjWfm5WkBmtffLfA==}
@@ -6773,6 +6784,11 @@ snapshots:
       '@humanwhocodes/retry': 0.4.3
 
   '@humanfs/types@0.15.0': {}
+
+  '@humanspeak/svelte-virtual-list@0.5.15(svelte@5.57.3(@typescript-eslint/types@8.72.2))':
+    dependencies:
+      esm-env: 1.2.2
+      svelte: 5.57.3(@typescript-eslint/types@8.72.2)
 
   '@humanwhocodes/module-importer@1.0.1': {}
 
