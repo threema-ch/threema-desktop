@@ -6,6 +6,7 @@
   import {
     VirtualList,
     type VirtualListHandle,
+    type VirtualListVisibleRangeUpdate,
   } from '@threema/ui';
 
   import {ROUTE_DEFINITIONS} from '~/app/routing/routes';
@@ -17,9 +18,13 @@
     ConversationPreviewListProps,
   } from '~/app/ui/components/partials/conversation-preview-list/props';
   import {transformContextMenuItemsToContextMenuOptions} from '~/app/ui/components/partials/conversation-preview-list/transformers';
+  import {i18n} from '~/app/ui/i18n';
+  import MdIcon from '~/app/ui/svelte-components/blocks/Icon/MdIcon.svelte';
+  import {scale} from '~/app/ui/transitions/scale';
   import {reactive, type SvelteNullableBinding} from '~/app/ui/utils/svelte';
   import type {DbReceiverLookup} from '~/common/db';
   import {ReceiverType} from '~/common/enum';
+  import type {u53} from '~/common/types';
   import type {IQueryableStore} from '~/common/utils/store';
 
   const {
@@ -51,6 +56,17 @@
         itemStore,
       };
     }),
+  );
+
+  let firstVisibleIndex = $state<u53>(0);
+  /**
+   * Note: This does not subscribe to the item stores, so it relies on `items` being replaced
+   * whenever the unread message count of any item changes.
+   */
+  const unreadMessagesAboveViewport: u53 = $derived(
+    virtualListItems
+      .slice(0, firstVisibleIndex)
+      .reduce((sum, {itemStore}) => sum + (itemStore.get().unreadMessageCount ?? 0), 0),
   );
 
   /**
@@ -99,16 +115,40 @@
     });
   }
 
+  function handleRangeChange({current}: VirtualListVisibleRangeUpdate): void {
+    firstVisibleIndex = current.startIndex;
+  }
+
+  function handleNewMessagesButtonClick(): void {
+    virtualListHandle?.scrollToIndex(0).catch(assertUnreachable);
+  }
+
   $effect(() => {
     reactive(handleChangeRouterState, [$router]);
   });
 </script>
 
 <div bind:this={containerElement} class="container">
+  {#if unreadMessagesAboveViewport > 0}
+    <button class="new-message-info" onclick={handleNewMessagesButtonClick} transition:scale>
+      <MdIcon theme="Outlined">arrow_upward</MdIcon>
+      <span
+        >{$i18n.t(
+          'conversations.label--unread-messages',
+          '{n, plural, =1 {1 unread message} other {# unread messages}}',
+          {n: unreadMessagesAboveViewport},
+        )}</span
+      >
+    </button>
+  {/if}
   {#if items.length === 0}
     <!--Empty `ConversationPreviewList` list-->
   {:else}
-    <VirtualList bind:this={virtualListHandle} items={virtualListItems}>
+    <VirtualList
+      bind:this={virtualListHandle}
+      items={virtualListItems}
+      onrangechange={handleRangeChange}
+    >
       {#snippet snippet({itemStore})}
         {@const item = itemStore.get()}
         {@const active =

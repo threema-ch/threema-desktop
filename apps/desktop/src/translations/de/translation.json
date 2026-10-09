@@ -53,7 +53,8 @@
     "prose--add-contact-instructions-work-directory": "Suchen Sie alternativ einen Kontakt im Unternehmensverzeichnis, um ihn zu Ihrer Kontaktliste hinzuzufügen:"
   },
   "conversations": {
-    "label--title-conversations": "Chats"
+    "label--title-conversations": "Chats",
+    "label--unread-messages": "{n, plural, =1 {1 ungelesene Nachricht} other {# ungelesene Nachrichten}}"
   },
   "dialog--auto-app-update-download": {
     "prose--downloading": "{shortAppName} {version} für Desktop wird heruntergeladen…",

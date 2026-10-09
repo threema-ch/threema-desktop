@@ -36,6 +36,10 @@ export function conversationListItemSetStoreToConversationPreviewListPropsStore(
                             'lastUpdate',
                             'visibility',
                             'totalMessageCount',
+                            // Not needed for filtering or sorting, but `ConversationPreviewList`
+                            // relies on `items` being replaced whenever the unread message count of
+                            // any item changes (to update its unread messages button).
+                            'unreadMessageCount',
                         ]).lastUpdate !== undefined &&
                         // This is a sanity check. When a contact is deleted, last updated is set to
                         // undefined anyway.
