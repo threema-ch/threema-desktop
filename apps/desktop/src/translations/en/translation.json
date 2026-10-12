@@ -63,7 +63,8 @@
     "action--confirm": "Retry now",
     "action--dismiss": "Retry later",
     "prose--description-manual-download": "If the automatic update fails, please download and install the update manually:",
-    "prose--info": "Download failed!"
+    "prose--info": "Download failed!",
+    "prose--info-install": "The update could not be installed."
   },
   "dialog--auto-app-update-prompt": {
     "action--confirm": "Update now",

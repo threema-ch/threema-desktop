@@ -70,6 +70,7 @@
     />
   {:else if systemDialog.dialog.type === 'auto-app-update-failed'}
     <AutoAppUpdateFailedDialog
+      {...systemDialog.dialog.context}
       onclose={() => handleClose(systemDialog)}
       onselectaction={(action) => handleSelectAction(action, systemDialog)}
     />

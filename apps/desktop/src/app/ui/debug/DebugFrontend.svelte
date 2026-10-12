@@ -63,6 +63,7 @@
           handler: () => {
             systemDialog.open({
               type,
+              context: {stage: 'download'},
             });
           },
           label: 'Automatic App Update Failed',

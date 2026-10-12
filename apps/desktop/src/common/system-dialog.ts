@@ -55,6 +55,17 @@ export interface AutoAppUpdateDownloadDialogContext {
  */
 export interface AutoAppUpdateFailedDialog extends SystemDialogCommon {
     readonly type: 'auto-app-update-failed';
+    readonly context: AutoAppUpdateFailedDialogContext;
+}
+
+export interface AutoAppUpdateFailedDialogContext {
+    /**
+     * The stage of the update process that failed:
+     *
+     * - `download`: Downloading the update failed.
+     * - `install`: Installing the update failed (reported by the launcher on restart).
+     */
+    readonly stage: 'download' | 'install';
 }
 
 /**

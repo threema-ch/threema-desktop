@@ -63,7 +63,8 @@
     "action--confirm": "Nochmals probieren",
     "action--dismiss": "Später probieren",
     "prose--description-manual-download": "Wenn das automatische Update fehlschlägt, laden Sie das Update bitte manuell herunter und installieren Sie es:",
-    "prose--info": "Download fehlgeschlagen!"
+    "prose--info": "Download fehlgeschlagen!",
+    "prose--info-install": "Das Update konnte nicht installiert werden."
   },
   "dialog--auto-app-update-prompt": {
     "action--confirm": "Jetzt aktualisieren",

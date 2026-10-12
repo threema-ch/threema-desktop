@@ -9,8 +9,25 @@
   import {i18n} from '~/app/ui/i18n';
   import Button from '~/app/ui/svelte-components/blocks/Button/Button.svelte';
   import type {SvelteNullableBinding} from '~/app/ui/utils/svelte';
+  import {unreachable} from '~/common/utils/assert';
 
-  const {onclose, onselectaction}: AutoAppUpdateFailedDialogProps = $props();
+  const {onclose, onselectaction, stage}: AutoAppUpdateFailedDialogProps = $props();
+
+  const infoText = $derived.by(() => {
+    switch (stage) {
+      case 'download':
+        return $i18n.t('dialog--auto-app-update-failed.prose--info', 'Download failed!');
+
+      case 'install':
+        return $i18n.t(
+          'dialog--auto-app-update-failed.prose--info-install',
+          'The update could not be installed.',
+        );
+
+      default:
+        return unreachable(stage);
+    }
+  });
 
   let modalComponent = $state<SvelteNullableBinding<Modal>>(null);
 
@@ -48,7 +65,7 @@
       {/if}
       <div class="text">
         <p>
-          {$i18n.t('dialog--auto-app-update-failed.prose--info', 'Download failed!')}
+          {infoText}
         </p>
       </div>
     </div>
