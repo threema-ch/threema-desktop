@@ -63,6 +63,7 @@ export class ElectronIpcService implements ElectronIpc {
             beforeRestart: this.beforeRestart.bind(this),
             remoteSecretSystemSuspensionRestartParameter:
                 this.getRemoteSecretSystemSuspensionRestartParameter.bind(this),
+            updateFailedLaunchParameter: this.getUpdateFailedLaunchParameter.bind(this),
             checkOppFile: this.checkOppFile.bind(this),
             getOppFile: this.getOppFile.bind(this),
             checkFallbackOppFile: this.checkFallbackOppFile.bind(this),
@@ -203,6 +204,11 @@ export class ElectronIpcService implements ElectronIpc {
     /** @inheritdoc */
     public getRemoteSecretSystemSuspensionRestartParameter(): boolean {
         return this._api.getRemoteSecretSystemSuspensionRestartParameter();
+    }
+
+    /** @inheritdoc */
+    public getUpdateFailedLaunchParameter(): boolean {
+        return this._api.getUpdateFailedLaunchParameter();
     }
 
     /** @inheritdoc */

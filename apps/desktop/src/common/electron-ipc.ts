@@ -248,6 +248,11 @@ export interface ElectronIpc {
     readonly getRemoteSecretSystemSuspensionRestartParameter: () => boolean;
 
     /**
+     * Return true if the app was restarted after installing an app update failed.
+     */
+    readonly getUpdateFailedLaunchParameter: () => boolean;
+
+    /**
      * Display a reminder on the desktop indicating that the user’s screen is being shared.
      */
     readonly showScreenSharingReminder: (text: string, label: string) => void;

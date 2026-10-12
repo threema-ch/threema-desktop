@@ -92,6 +92,9 @@ contextBridge.exposeInMainWorld('consumeElectronApi', (): ElectronIpc | undefine
             ipcRenderer.sendSync(
                 ElectronIpcCommand.GET_REMOTE_SECRET_SYSTEM_SUSPENSION_LAUNCH_PARAMETER,
             ),
+        getUpdateFailedLaunchParameter: () =>
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+            ipcRenderer.sendSync(ElectronIpcCommand.GET_UPDATE_FAILED_LAUNCH_PARAMETER),
         showScreenSharingReminder: (text: string, label: string) =>
             ipcRenderer.send(ElectronIpcCommand.SCREEN_SHARING_SHOW_REMINDER, text, label),
         closeScreenSharingReminder: () =>

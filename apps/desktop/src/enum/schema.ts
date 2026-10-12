@@ -980,6 +980,7 @@ export enum ElectronIpcCommand {
     GET_SPELLCHECK = 'getSpellcheck',
     GET_SYSTEM_INFO = 'getSystemInfo',
     GET_TEST_DATA = 'getTestData',
+    GET_UPDATE_FAILED_LAUNCH_PARAMETER = 'getUpdateFailedLaunchParameter',
     INVALID_CERTIFICATE_PINS = 'invalidCertificatePins',
     IS_FILE_LOGGING_ENABLED = 'isFileLoggingEnabled',
     LOAD_USER_PASSWORD = 'loadUserPassword',

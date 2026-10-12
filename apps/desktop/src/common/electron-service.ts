@@ -52,6 +52,11 @@ export interface IFrontendElectronService extends ProxyMarked {
     readonly remoteSecretSystemSuspensionRestartParameter: () => boolean;
 
     /**
+     * Whether or not the app was started after installing an app update failed.
+     */
+    readonly updateFailedLaunchParameter: () => boolean;
+
+    /**
      * Check if the OPPF is available in an isolated session.
      */
     readonly checkOppFile: (

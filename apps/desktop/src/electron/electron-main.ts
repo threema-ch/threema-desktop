@@ -132,6 +132,7 @@ const RUN_PARAMETERS_SCHEMA = v.object({
     'remote-secret-suspend-restart': RUN_PARAMETER_BOOL_SCHEMA.optional(),
     'single-instance-lock': RUN_PARAMETER_BOOL_SCHEMA.optional(),
     'test-data': v.string().optional(),
+    'update-failed': RUN_PARAMETER_BOOL_SCHEMA.optional(),
 });
 type RunParameters = Readonly<v.Infer<typeof RUN_PARAMETERS_SCHEMA>>;
 
@@ -146,6 +147,8 @@ const RUN_PARAMETERS_DOCS: {readonly [K in keyof RunParameters]: string} = {
     'single-instance-lock':
         '<true|false> – Prevent running multiple instances of Threema Desktop at the same time (default: "true"). Development option, disable at your own risk!',
     'test-data': '<path> – Path to test data including a profile. Used for e2e testing.',
+    'update-failed':
+        '<true|false> – Display that installing an app update failed. Internal option, not useful to change manually.',
 };
 
 const ABOUT_PANEL_OPTIONS: electron.AboutPanelOptionsOptions = {
@@ -865,6 +868,10 @@ function main(
                     event.returnValue = parameters['remote-secret-suspend-restart'] ?? false;
                 },
             )
+            .on(ElectronIpcCommand.GET_UPDATE_FAILED_LAUNCH_PARAMETER, (event) => {
+                validateSenderFrame(event.senderFrame);
+                event.returnValue = parameters['update-failed'] ?? false;
+            })
             .on(
                 ElectronIpcCommand.SCREEN_SHARING_SHOW_REMINDER,
                 (event: electron.IpcMainEvent, text: string, label: string) => {

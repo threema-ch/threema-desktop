@@ -3090,6 +3090,8 @@ export namespace ElectronIpcCommand {
     export type GET_SYSTEM_INFO = typeof GET_SYSTEM_INFO;
     export const GET_TEST_DATA = 'getTestData';
     export type GET_TEST_DATA = typeof GET_TEST_DATA;
+    export const GET_UPDATE_FAILED_LAUNCH_PARAMETER = 'getUpdateFailedLaunchParameter';
+    export type GET_UPDATE_FAILED_LAUNCH_PARAMETER = typeof GET_UPDATE_FAILED_LAUNCH_PARAMETER;
     export const INVALID_CERTIFICATE_PINS = 'invalidCertificatePins';
     export type INVALID_CERTIFICATE_PINS = typeof INVALID_CERTIFICATE_PINS;
     export const IS_FILE_LOGGING_ENABLED = 'isFileLoggingEnabled';
