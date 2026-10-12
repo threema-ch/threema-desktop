@@ -36,7 +36,10 @@ use tokio::{
     time::{sleep, Duration},
 };
 
-use crate::{print_log, update::common::find_files_by_extension_in, util::fs::validate_file_hash};
+use crate::{
+    print_error, print_log, update::common::find_files_by_extension_in,
+    util::fs::validate_file_hash,
+};
 
 const HELPER_BINARY_NAME: &str = formatcp!("{}-helper", determine_app_rdn());
 
@@ -51,6 +54,8 @@ const IPC_SOCKET_PATH: &str = formatcp!("/var/run/{}-helper.sock", determine_app
 /// - Verify `.dmg` against checksum to guard against corruption.
 /// - Mount `.dmg` to a temporary mount point.
 /// - Install `.app` package contained in the mounted `.dmg` using a privileged helper tool.
+///
+/// Returns `Err` only if the app was not replaced, i.e. the update was not installed.
 pub async fn validate_and_install_latest_predownloaded_update(
     profile_directory: PathBuf,
 ) -> Result<(), Error> {
@@ -96,13 +101,19 @@ pub async fn validate_and_install_latest_predownloaded_update(
     print_log!("Installing update using elevated privileges");
     install_app_privileged(&source_app, &destination_app).await?;
 
+    // Note: The update has already been installed at this point, so failing to unmount must not be
+    // treated as a failed update.
     print_log!("Unmounting update image");
-    umount_image(&temp_mount_directory)?;
+    if let Err(error) = umount_image(&temp_mount_directory) {
+        print_error!("Failed to unmount update image: {:#}", error);
+    }
 
     Ok(())
 }
 
 /// Install the `.app` package at the given `source_path` to the given `destination_path`.
+///
+/// Returns `Err` only if the app was not replaced.
 async fn install_app_privileged(
     source_path: &PathBuf,
     destination_path: &PathBuf,
@@ -195,18 +206,21 @@ async fn install_app_privileged(
         }
     };
 
-    // Send command message to relaunch the app, then exit this process. There's no need to wait for
-    // a response, because the helper will wait for this process to exit before continuing to
+    // Send command message to relaunch the app upon exit of this process. There's no need to wait
+    // for a response, because the helper will wait for this process to exit before continuing to
     // process the command.
     let message = IPCCommandMessage::WaitForExitAndLaunch {
         pid: process::id(),
         app_path: destination_path.to_owned(),
     };
     print_log!("WaitForExitAndLaunch: Sending command message to helper");
-    tokio::time::timeout(Duration::from_secs(10), async {
+    // Note: The app has already been successfully replaced at this point, so we ignore errors here.
+    // In such a case, the helper will likely not restart the launcher, and the user will have to
+    // relaunch the app manually.
+    let _ = tokio::time::timeout(Duration::from_secs(10), async {
         ipc_write_message(&mut stream, &message).await
     })
-    .await??;
+    .await;
 
     Ok(())
 }

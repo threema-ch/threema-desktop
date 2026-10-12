@@ -130,6 +130,9 @@ async fn main() {
     let mut remote_secret_error: Option<ExitCodeRestartRemoteSecretError> = None;
     let mut remote_secret_restart_request: Option<bool> = None;
 
+    // Whether installing an update failed in the most recent iteration
+    let mut update_failed = false;
+
     loop {
         let now = time::OffsetDateTime::now_utc();
         print_log!("Current timestamp (UTC): {}", now);
@@ -171,6 +174,11 @@ async fn main() {
             cmd.arg(format!("--threema-remote-secret-suspend-restart={}", err));
         }
 
+        // Add update launch argument, if installing an update failed in the last iteration
+        if update_failed {
+            cmd.arg("--threema-update-failed=true");
+        }
+
         // Spawn child process
         let mut child = match cmd.spawn() {
             Ok(child) => child,
@@ -180,8 +188,10 @@ async fn main() {
             }
         };
 
-        // Reset `remote_secret_error` back to the initial state
+        // Reset one-time launch arguments back to the initial state
         remote_secret_error = None;
+        remote_secret_restart_request = None;
+        update_failed = false;
 
         // Wait for completion
         let exit_code = match child.wait() {
@@ -250,11 +260,9 @@ async fn main() {
                     let result = update::windows::validate_and_install_latest_predownloaded_update(
                         profile_directory.clone(),
                     );
-                    if result.is_err() {
-                        print_error!(
-                            "Failed to install update (Windows): {:#}",
-                            result.err().unwrap()
-                        );
+                    if let Err(err) = result {
+                        print_error!("Failed to install update (Windows): {:#}", err);
+                        update_failed = true;
                         continue;
                     }
                     break;
@@ -265,11 +273,9 @@ async fn main() {
                         profile_directory.clone(),
                     )
                     .await;
-                    if result.is_err() {
-                        print_error!(
-                            "Failed to install update (macOS): {:#}",
-                            result.err().unwrap()
-                        );
+                    if let Err(err) = result {
+                        print_error!("Failed to install update (macOS): {:#}", err);
+                        update_failed = true;
                         continue;
                     }
                     break;
