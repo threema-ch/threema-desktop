@@ -2171,8 +2171,12 @@ export class Backend {
 
         // Schedule auto updater check every 24h
         if (!import.meta.env.DEBUG && import.meta.env.BUILD_MODE !== 'testing' && checkForUpdates) {
+            let isFirstAutoUpdateCheck = true;
             this._backgroundJobScheduler.scheduleRecurringJob(
-                (log) => autoUpdateCheckJob(this._services, log),
+                (log) => {
+                    autoUpdateCheckJob(this._services, log, isFirstAutoUpdateCheck);
+                    isFirstAutoUpdateCheck = false;
+                },
                 {
                     tag: 'auto-updater',
                     intervalS: 24 * 3600,

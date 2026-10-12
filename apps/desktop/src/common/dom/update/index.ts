@@ -6,6 +6,7 @@ import {STATIC_CONFIG} from '~/common/config';
 import {adapter, ReadableStream, TransformStream, type WritableStream} from '~/common/dom/streams';
 import type {Logger} from '~/common/logging';
 import {isNodeError} from '~/common/node/utils';
+import type {AutoAppUpdateFailedDialogContext} from '~/common/system-dialog';
 import {unreachable} from '~/common/utils/assert';
 
 import {
@@ -52,13 +53,31 @@ export class Updater {
      */
     public async checkAndPerformUpdate({
         forceManualUpdate,
+        previousInstallFailed,
     }: {
         /**
          * Whether to always force the manual update dialog if an update is available and never
          * offer to auto-update, even if it would be supported on the respective OS.
          */
         forceManualUpdate: boolean;
+        /**
+         * Whether installing an update failed before the app was (re)started. If `true`, the user
+         * is informed about the failure and asked whether to retry, instead of being prompted about
+         * the available update.
+         */
+        previousInstallFailed: boolean;
     }): Promise<void> {
+        if (previousInstallFailed) {
+            this._log.warn('Installing an app update failed before the app was restarted');
+
+            // Show the dialog before checking for updates, so that the user is informed about the
+            // failure even if the update check fails.
+            const retry = await this._promptRetryAfterFailure('install');
+            if (!retry) {
+                return;
+            }
+        }
+
         const updateInfo = await this._check();
         if (updateInfo === undefined) {
             // Nothing to update.
@@ -97,25 +116,35 @@ export class Updater {
             return;
         }
 
-        const promptDialogHandle = await this._services.systemDialog.open({
-            type: 'auto-app-update-prompt',
-            context,
-        });
-        const promptAction = await promptDialogHandle.closed;
-        switch (promptAction.type) {
-            case 'confirmed':
-                // Update was accepted. Continue update process.
-                break;
+        // Prompt the user to update, unless they already chose to retry a failed installation.
+        if (!previousInstallFailed) {
+            const promptDialogHandle = await this._services.systemDialog.open({
+                type: 'auto-app-update-prompt',
+                context,
+            });
+            const promptAction = await promptDialogHandle.closed;
+            switch (promptAction.type) {
+                case 'confirmed':
+                    // Update was accepted. Continue update process.
+                    break;
 
-            case 'dismissed':
-                // Update was declined. Nothing more to do.
-                return;
+                case 'dismissed':
+                    // Update was declined. Nothing more to do.
+                    return;
 
-            default:
-                unreachable(promptAction);
+                default:
+                    unreachable(promptAction);
+            }
         }
 
-        // Try download once until it's successful or the user chooses to stop.
+        await this._downloadAndInstall(updateInfo);
+    }
+
+    /**
+     * Downloads the update and restarts the app to install it. Retries the download until it's
+     * successful or the user chooses to stop.
+     */
+    private async _downloadAndInstall(updateInfo: UpdateInfo): Promise<void> {
         let retry = false;
         do {
             try {
@@ -143,30 +172,40 @@ export class Updater {
                 await downloadDialogHandle.setProgress(1);
                 await downloadDialogHandle.closed;
                 await this._services.electron.restartAppAndInstallUpdate();
+                retry = false;
             } catch (error) {
                 this._log.error(`Auto-update failed: ${error}`);
                 await this._services.systemDialog.closeAll();
 
-                const errorDialogHandle = await this._services.systemDialog.open({
-                    type: 'auto-app-update-failed',
-                });
-                const errorAction = await errorDialogHandle.closed;
-                switch (errorAction.type) {
-                    case 'confirmed':
-                        // Retry was accepted. Continue retry loop.
-                        retry = true;
-                        continue;
-
-                    case 'dismissed':
-                        // Retry was declined. Nothing more to do.
-                        break;
-
-                    default:
-                        unreachable(errorAction);
-                }
+                retry = await this._promptRetryAfterFailure('download');
             }
-            retry = false;
         } while (retry);
+    }
+
+    /**
+     * Informs the user that the update failed at the given `stage`, and returns whether the user
+     * chose to retry.
+     */
+    private async _promptRetryAfterFailure(
+        stage: AutoAppUpdateFailedDialogContext['stage'],
+    ): Promise<boolean> {
+        const errorDialogHandle = await this._services.systemDialog.open({
+            type: 'auto-app-update-failed',
+            context: {stage},
+        });
+        const errorAction = await errorDialogHandle.closed;
+        switch (errorAction.type) {
+            case 'confirmed':
+                // Retry was accepted.
+                return true;
+
+            case 'dismissed':
+                // Retry was declined. Nothing more to do.
+                return false;
+
+            default:
+                return unreachable(errorAction);
+        }
     }
 
     /**

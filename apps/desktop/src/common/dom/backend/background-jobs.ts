@@ -129,14 +129,20 @@ export function autoUpdateCheckJob(
         'electron' | 'logging' | 'systemDialog' | 'systemInfo' | 'tempFile'
     >,
     log: Logger,
+    isFirstRun: boolean,
 ): void {
     const updater = new Updater(services);
-    updater
-        .checkAndPerformUpdate({
-            forceManualUpdate:
-                // Force manual update for sandbox builds.
-                import.meta.env.BUILD_ENVIRONMENT === 'sandbox',
-        })
+    // Only report a failed update installation once per app start.
+    (isFirstRun ? services.electron.updateFailedLaunchParameter() : Promise.resolve(false))
+        .then(
+            async (previousInstallFailed) =>
+                await updater.checkAndPerformUpdate({
+                    forceManualUpdate:
+                        // Force manual update for sandbox builds.
+                        import.meta.env.BUILD_ENVIRONMENT === 'sandbox',
+                    previousInstallFailed,
+                }),
+        )
         .catch((error: unknown) => {
             log.error(`Update check or download failed: ${error}`);
         });
