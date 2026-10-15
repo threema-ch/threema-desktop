@@ -170,6 +170,8 @@
           {...$conversationPreviewListProps}
           highlights={searchParams.term}
           {services}
+          // TODO(DESK-2276): Consolidate ConversationPreviewList in SearchResultList.
+          virtualized={false}
           actions={{
             ensureContactAcquaintanceLevelDirect: async (receiverLookup) => {
               try {

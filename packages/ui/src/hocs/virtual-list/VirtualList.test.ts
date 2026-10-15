@@ -34,6 +34,7 @@ interface FixtureProps {
     readonly loadMoreThreshold?: u53;
     readonly onLoadMore?: () => Promise<void>;
     readonly bufferSize?: u53;
+    readonly virtualized?: boolean;
 }
 
 interface ScrollOptions {
@@ -758,6 +759,86 @@ describe('VirtualList.svelte', () => {
             });
             await settle();
             expect(items).toHaveLength(9);
+        });
+    });
+    describe('virtualized: false', () => {
+        /**
+         * Render the fixture with virtualization disabled. Does not wait for `onrangechange`, as it
+         * is never dispatched in this mode.
+         */
+        async function renderNonVirtualizedList(props: FixtureProps): Promise<{
+            readonly component: FixtureHandle;
+            readonly container: HTMLElement;
+            readonly rerender: Rerender;
+            readonly onrangechange: RangeChangeMock;
+        }> {
+            const onrangechange: RangeChangeMock = vi.fn();
+            const {
+                component,
+                container,
+                rerender,
+            }: {
+                readonly component: FixtureHandle;
+                readonly container: HTMLElement;
+                readonly rerender: Rerender;
+            } = await render(VirtualListFixture, {onrangechange, ...props, virtualized: false});
+            await settle();
+
+            return {component, container, rerender, onrangechange};
+        }
+
+        it('renders all items, including those beyond the viewport', async () => {
+            // Act
+            const {container} = await renderNonVirtualizedList({
+                items: createItems(ITEMS_PER_VIEWPORT * 2),
+            });
+
+            // Assert
+            expect(getRenderedIndices(container)).toEqual(
+                Array.from({length: ITEMS_PER_VIEWPORT * 2}, (_, index) => index),
+            );
+            expect(container.querySelector('[data-svl-viewport]')).toBeNull();
+        });
+
+        it('renders updated items', async () => {
+            // Arrange
+            const {container, rerender} = await renderNonVirtualizedList({items: createItems(3)});
+
+            // Act
+            await rerender({items: createItems(8)});
+
+            // Assert
+            expect(getRenderedIndices(container)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+
+            // Act
+            await rerender({items: [{id: 'other', label: 'Other item'}]});
+
+            // Assert
+            expect(container.textContent).toContain('Other item');
+            expect(getRenderedIndices(container)).toEqual([0]);
+        });
+
+        it('does not dispatch `onrangechange`', async () => {
+            // Act
+            const {onrangechange} = await renderNonVirtualizedList({items: createItems(100)});
+
+            // Assert
+            expect(onrangechange).not.toHaveBeenCalled();
+        });
+
+        it('ignores calls to `scrollToIndex` and `scrollToId`', async () => {
+            // Arrange
+            const {component, onrangechange} = await renderNonVirtualizedList({
+                items: createItems(100),
+            });
+
+            // Act
+            await component.scrollToIndex(50);
+            await component.scrollToId('id-50');
+            await settle();
+
+            // Assert
+            expect(onrangechange).not.toHaveBeenCalled();
         });
     });
     describe('virtualized: false', () => {

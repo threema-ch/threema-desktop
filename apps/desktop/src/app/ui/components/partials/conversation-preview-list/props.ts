@@ -38,6 +38,12 @@ export interface ConversationPreviewListProps<THandlerProps = undefined> {
     readonly items: IQueryableStore<ConversationPreviewListItem<THandlerProps>>[];
 
     readonly services: AppServicesForSvelte;
+    /**
+     * Whether the list is virtualized. If `false`, all items are rendered and the list sizes itself
+     * to its content, e.g. for short lists inside a parent which scrolls itself. See
+     * `VirtualList.virtualized`. Defaults to `true`.
+     */
+    readonly virtualized?: boolean;
 }
 
 export interface ConversationPreviewListItem<THandlerProps>

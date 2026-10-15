@@ -33,6 +33,7 @@
     highlights,
     items = [],
     services,
+    virtualized = true,
   }: ConversationPreviewListProps<THandlerProps> = $props();
 
   const {router} = services;
@@ -148,6 +149,7 @@
       bind:this={virtualListHandle}
       items={virtualListItems}
       onrangechange={handleRangeChange}
+      {virtualized}
     >
       {#snippet snippet({itemStore})}
         {@const item = itemStore.get()}

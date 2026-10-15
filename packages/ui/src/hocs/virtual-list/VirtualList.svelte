@@ -1,6 +1,7 @@
 <!--
 Configurable component that manages which elements of a given items array are actually rendered in
-the viewport.
+the viewport. Virtualization can be disabled via `virtualized`, e.g. for short lists inside a parent
+without a definite height.
 -->
 <script lang="ts" module>
   import SvelteVirtualList, {
@@ -152,6 +153,15 @@ the viewport.
      * The amount of items prepared and rendered offscreen for smoother scrolling. Defaults to `0`.
      */
     readonly bufferSize?: u53;
+    /**
+     * Whether only the items in (and around) the viewport are rendered. Defaults to `true`.
+     *
+     * If `false`, all items are rendered in normal document flow and the list sizes itself to its
+     * content, so it can be used inside a parent without a definite height (e.g. one that scrolls
+     * itself). Only use this for short lists. In this mode, `onrangechange` and `onLoadMore` are
+     * never called, and calls to `scrollToIndex`/`scrollToId` are ignored.
+     */
+    readonly virtualized?: boolean;
   }
 </script>
 
@@ -164,9 +174,10 @@ the viewport.
     loadMoreThreshold = 1,
     onLoadMore,
     bufferSize = 0,
+    virtualized = true,
   }: VirtualListProps<IdType, ItemType> = $props();
 
-  let listRef: SvelteVirtualList<ItemType> | undefined;
+  let listRef: SvelteVirtualList<ItemType> | undefined = $state();
   /**
    * The range last dispatched via `onrangechange`.
    */
@@ -254,17 +265,24 @@ the viewport.
   }
 </script>
 
-<SvelteVirtualList
-  bind:this={listRef}
-  {items}
-  {onRangeChange}
-  {onLoadMore}
-  {bufferSize}
-  {loadMoreThreshold}
-  hasMore={isMoreDataAvailable}
-  itemKey={(item) => String(item.id)}
->
-  {#snippet renderItem(item, index)}
+{#if virtualized}
+  <!-- TODO(desktop-client#110): Support dynamic DOM element `id`s. -->
+  <SvelteVirtualList
+    bind:this={listRef}
+    {items}
+    {onRangeChange}
+    {onLoadMore}
+    {bufferSize}
+    {loadMoreThreshold}
+    hasMore={isMoreDataAvailable}
+    itemKey={(item) => String(item.id)}
+  >
+    {#snippet renderItem(item, index)}
+      {@render snippet(item, index)}
+    {/snippet}
+  </SvelteVirtualList>
+{:else}
+  {#each items as item, index (item.id)}
     {@render snippet(item, index)}
-  {/snippet}
-</SvelteVirtualList>
+  {/each}
+{/if}
