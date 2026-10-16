@@ -39,6 +39,7 @@ import type {LogFileInfo, LogInfo} from '~/common/node/file-storage/log-info';
 import {directoryModeInternalObjectIfPosix} from '~/common/node/fs';
 import {FileLogger} from '~/common/node/logging';
 import {removeOldProfiles, getLatestProfilePath} from '~/common/node/old-profiles';
+import {checkAndUpdateProfileVersion} from '~/common/node/profile-version';
 import {getSafeStoragePasswordPath} from '~/common/node/safe-storage/helpers';
 import {
     hasSecretPortalEncryptionFeature,
@@ -770,6 +771,16 @@ function main(
             .on(ElectronIpcCommand.GET_LATEST_PROFILE_PATH, (event) => {
                 validateSenderFrame(event.senderFrame);
                 event.returnValue = getLatestProfilePath(appPath, parameters.profile, log);
+            })
+            .on(ElectronIpcCommand.CHECK_PROFILE_VERSION_COMPATIBILITY, (event) => {
+                validateSenderFrame(event.senderFrame);
+                event.returnValue = checkAndUpdateProfileVersion({
+                    appPath,
+                    oldProfilePath: getLatestProfilePath(appPath, parameters.profile, log),
+                    currentVersionCode: import.meta.env.BUILD_VERSION_CODE,
+                    minCompatibleVersionCode: import.meta.env.BUILD_MIN_COMPATIBLE_VERSION_CODE,
+                    log,
+                });
             })
             .on(ElectronIpcCommand.REMOVE_OLD_PROFILES, (event) => {
                 validateSenderFrame(event.senderFrame);

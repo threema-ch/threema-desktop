@@ -16,6 +16,7 @@ import type {AppServices} from '~/app/types';
 import App from '~/app/ui/App.svelte';
 import PasswordInput from '~/app/ui/PasswordInput.svelte';
 import LoadingScreen from '~/app/ui/components/partials/loading-screen/LoadingScreen.svelte';
+import IncompatibleProfileVersionModal from '~/app/ui/components/partials/modals/incompatible-profile-version-modal/IncompatibleProfileVersionModal.svelte';
 import KeyStorageMigrationFailedModal from '~/app/ui/components/partials/modals/key-storage-migration-failed-modal/KeyStorageMigrationFailedModal.svelte';
 import MissingCachedOnPremConfigModal from '~/app/ui/components/partials/modals/missing-cached-onprem-config-modal/MissingCachedOnPremConfigModal.svelte';
 import MissingWorkCredentialsModal from '~/app/ui/components/partials/modals/missing-work-credentials-modal/MissingWorkCredentialsModal.svelte';
@@ -158,6 +159,22 @@ function attachMissingWorkCredentialsModal(
 ): ReturnType<typeof MissingWorkCredentialsModal> {
     elements.container.innerHTML = '';
     return mount(MissingWorkCredentialsModal, {
+        target: elements.container,
+        props: {
+            services: {electron},
+        },
+    });
+}
+
+/**
+ * Show dialog to inform that the profile has been used with a newer, incompatible app version.
+ */
+function attachIncompatibleProfileVersionModal(
+    elements: Elements,
+    electron: ElectronIpcService,
+): ReturnType<typeof IncompatibleProfileVersionModal> {
+    elements.container.innerHTML = '';
+    return mount(IncompatibleProfileVersionModal, {
         target: elements.container,
         props: {
             services: {electron},
@@ -391,6 +408,17 @@ async function main(): Promise<() => Promise<void>> {
     // Apply theme branding from build flavor
     applyThemeBranding(import.meta.env.BUILD_FLAVOR, elements.container);
     applyThemeBranding(import.meta.env.BUILD_FLAVOR, elements.systemDialogs);
+
+    // Ensure that the profile has not been used with a newer, incompatible app version before
+    // anything else (e.g. the backend worker or the key storage) touches the profile.
+    const profileVersionCompatibility = electron.checkProfileVersionCompatibility();
+    if (!profileVersionCompatibility.compatible) {
+        await domContentLoaded;
+        log.warn('Showing page to inform of incompatible profile version');
+        elements.splash.classList.add('hidden'); // Hide splash screen
+        const dialog = attachIncompatibleProfileVersionModal(elements, electron);
+        await dialog.foreverPromise;
+    }
 
     // Initialise WASM packages
     log.debug('Initializing WASM packages');

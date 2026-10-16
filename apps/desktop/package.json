@@ -5,6 +5,7 @@
   "author": "Threema AG",
   "version": "2.0-beta68",
   "versionCode": 71,
+  "minCompatibleVersionCode": 55,
   "license": "AGPL-3.0+",
   "homepage": "https://threema.ch/",
   "keywords": [

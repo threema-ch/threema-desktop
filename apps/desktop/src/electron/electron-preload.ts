@@ -68,6 +68,9 @@ contextBridge.exposeInMainWorld('consumeElectronApi', (): ElectronIpc | undefine
         getLatestProfilePath: () =>
             // eslint-disable-next-line @typescript-eslint/no-unsafe-return
             ipcRenderer.sendSync(ElectronIpcCommand.GET_LATEST_PROFILE_PATH),
+        checkProfileVersionCompatibility: () =>
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+            ipcRenderer.sendSync(ElectronIpcCommand.CHECK_PROFILE_VERSION_COMPATIBILITY),
         updateAppBadge: (totalUnreadMessageCount: u53) =>
             ipcRenderer.send(ElectronIpcCommand.UPDATE_APP_BADGE, totalUnreadMessageCount),
         updatePublicKeyPins: (publicKeyPins: DomainCertificatePin[]) =>

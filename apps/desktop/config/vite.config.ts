@@ -42,6 +42,7 @@ const PACKAGE_JSON_SCHEMA = v
     .object({
         version: v.string(),
         versionCode: v.number(),
+        minCompatibleVersionCode: v.number(),
         electron: v
             .object({
                 external: v.array(v.string()),
@@ -320,6 +321,7 @@ function makeConfig(pkg: PackageJson, env: ConfigEnv): Omit<ImportMeta['env'], '
         BUILD_TARGET: env.target,
         BUILD_VERSION: pkg.version,
         BUILD_VERSION_CODE: pkg.versionCode,
+        BUILD_MIN_COMPATIBLE_VERSION_CODE: pkg.minCompatibleVersionCode,
         BUILD_VARIANT: env.variant,
         BUILD_ENVIRONMENT: env.environment,
         BUILD_FLAVOR: buildFlavor,
@@ -351,6 +353,7 @@ function makeConfig(pkg: PackageJson, env: ConfigEnv): Omit<ImportMeta['env'], '
         FILE_STORAGE_PATH: ['data', 'files'],
         DATABASE_PATH: ['data', 'threema.sqlite'],
         ELECTRON_SETTINGS_PATH: ['data', 'electron-settings.json'],
+        PROFILE_VERSION_PATH: ['data', 'profile-version.json'],
         ARGON2_MIN_MEMORY_BYTES: env.entry === 'mocha-tests' ? 100 * KiB : 128 * MiB,
         SAFE_STORAGE_PASSWORD_PATH: ['data', 'keystorage.password.bin'],
 
@@ -500,6 +503,11 @@ export default function defineConfig(viteEnv: ViteConfigEnv): UserConfig {
     const pkg = PACKAGE_JSON_SCHEMA.parse(
         JSON.parse(fs.readFileSync('./package.json', {encoding: 'utf8'})),
     );
+    if (pkg.minCompatibleVersionCode > pkg.versionCode) {
+        throw new Error(
+            `package.json: minCompatibleVersionCode (${pkg.minCompatibleVersionCode}) must not be greater than versionCode (${pkg.versionCode})`,
+        );
+    }
 
     // Determine config
     const config = makeConfig(pkg, env);

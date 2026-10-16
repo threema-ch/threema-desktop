@@ -964,6 +964,7 @@ export enum ElectronIpcCommand {
     BEFORE_RESTART = 'beforeRestart',
     CHECK_FALLBACK_OPP_FILE = 'checkFallbackOppFile',
     CHECK_OPP_FILE = 'checkOppFile',
+    CHECK_PROFILE_VERSION_COMPATIBILITY = 'checkProfileVersionCompatibility',
     CLEAR_LOG_FILES = 'clearLogFiles',
     CLOSE_APP = 'closeApp',
     DELETE_PROFILE_AND_RESTART = 'deleteProfileAndRestart',

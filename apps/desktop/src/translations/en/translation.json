@@ -269,6 +269,10 @@
     "prose--threema-id-description-p1": "When starting the app for the first time, each {shortAppName} user gets a randomly generated 8-digit {shortAppName} ID. This ID is your unique address in {shortAppName} and makes it possible to use {shortAppName} completely anonymously, i.e., without having to disclose any personal information.",
     "prose--threema-id-description-p2": "Your {shortAppName} ID is just one of two components that make up your identity in {shortAppName}. The other one is the so-called key pair (consisting of a public key and a private key) which is essential for the encryption. Your {shortAppName} ID is permanently tied to your public key. While the public key is sent to {shortAppName}’s servers to be distributed to your chat partners, the private key remains on your device, where it is securely stored. All messages directed to you will be individually encrypted with your public key on the sender’s device and can only be decrypted with your personal private key."
   },
+  "dialog--incompatible-profile-version": {
+    "label--title": "Update Required",
+    "prose--description": "Your profile has already been used with a newer version of {fullAppName} and cannot be opened with this version anymore. Please install the latest version of {fullAppName} to continue."
+  },
   "dialog--invalid-credentials-dialog": {
     "error--incorrect-password": "The entered password is incorrect. Please try again.",
     "hint--expand-full-error-message": "Show Full Error",

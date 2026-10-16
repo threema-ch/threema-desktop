@@ -5,6 +5,7 @@ import type {
     DeleteProfileOptions,
     ElectronIpc,
     ErrorDetails,
+    ProfileVersionCompatibility,
     ScreenSharingSource,
     SystemInfo,
 } from '~/common/electron-ipc';
@@ -104,6 +105,11 @@ export class ElectronIpcService implements ElectronIpc {
     /** @inheritdoc */
     public getLatestProfilePath(): string | undefined {
         return this._api.getLatestProfilePath();
+    }
+
+    /** @inheritdoc */
+    public checkProfileVersionCompatibility(): ProfileVersionCompatibility {
+        return this._api.checkProfileVersionCompatibility();
     }
 
     /** @inheritdoc */

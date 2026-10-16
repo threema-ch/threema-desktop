@@ -269,6 +269,10 @@
     "prose--threema-id-description-p1": "Bei der ersten Nutzung vom {shortAppName} wird jedem Nutzer eine zufällig erzeugte, achtstellige {shortAppName}-ID zugeteilt. Diese {shortAppName}-ID ist Ihre eindeutige Adresse bei {shortAppName}. Dadurch ist es möglich, {shortAppName} komplett anonym zu nutzen, ohne private Daten preisgeben zu müssen.",
     "prose--threema-id-description-p2": "Ihre {shortAppName}-ID ist nur eine Komponente Ihrer Identität bei {shortAppName}. Die zweite Komponente ist das sogenannte Schlüsselpaar (bestehend aus einem privaten und einem öffentlichen Schlüssel), welches für die sichere Verschlüsselung benötigt wird. Ihre {shortAppName}-ID ist untrennbar mit Ihrem Schlüsselpaar verbunden. Der private Schlüssel verbleibt auf Ihrem Handy, während der öffentliche Schlüssel auf die {shortAppName}-Server hochgeladen wird, welche diesen an Ihre Gesprächspartner verteilen. Auf dem Handy Ihres Gesprächspartners werden Nachrichten an Sie mit Ihrem öffentlichen Schlüssel verschlüsselt. Diese Nachrichten können ausschliesslich mit Ihrem privaten Schlüssel wieder entschlüsselt werden."
   },
+  "dialog--incompatible-profile-version": {
+    "label--title": "Update erforderlich",
+    "prose--description": "Ihr Profil wurde bereits mit einer neueren Version von {fullAppName} verwendet und kann mit dieser Version nicht mehr geöffnet werden. Bitte installieren Sie die neueste Version von {fullAppName}, um fortzufahren."
+  },
   "dialog--invalid-credentials-dialog": {
     "error--incorrect-password": "Das eingegebene Passwort ist falsch. Bitte versuchen Sie es erneut.",
     "hint--expand-full-error-message": "Vollständigen Fehler anzeigen",

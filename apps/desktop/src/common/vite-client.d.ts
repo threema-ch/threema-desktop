@@ -292,6 +292,11 @@ interface ImportMetaEnv extends ViteDefaultImportMetaEnv, BuildConfig {
     readonly BUILD_VERSION: string;
 
     readonly BUILD_VERSION_CODE: number;
+    /**
+     * Minimum version code that a profile can be downgraded to after having been used with this
+     * build.
+     */
+    readonly BUILD_MIN_COMPATIBLE_VERSION_CODE: number;
     readonly BUILD_VARIANT: import('../../config/base').BuildVariant;
     readonly BUILD_ENVIRONMENT: import('../../config/base').BuildEnvironment;
     readonly BUILD_FLAVOR: import('../../config/base').BuildFlavor;
@@ -350,6 +355,7 @@ interface ImportMetaEnv extends ViteDefaultImportMetaEnv, BuildConfig {
     readonly FILE_STORAGE_PATH: readonly string[];
     readonly DATABASE_PATH: readonly string[] | ':memory:';
     readonly ELECTRON_SETTINGS_PATH: readonly string[];
+    readonly PROFILE_VERSION_PATH: readonly string[];
     readonly SAFE_STORAGE_PASSWORD_PATH: readonly string[];
     readonly ARGON2_MIN_MEMORY_BYTES: import('./types').u53;
 

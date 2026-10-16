@@ -3055,6 +3055,8 @@ export namespace ElectronIpcCommand {
     export type CHECK_FALLBACK_OPP_FILE = typeof CHECK_FALLBACK_OPP_FILE;
     export const CHECK_OPP_FILE = 'checkOppFile';
     export type CHECK_OPP_FILE = typeof CHECK_OPP_FILE;
+    export const CHECK_PROFILE_VERSION_COMPATIBILITY = 'checkProfileVersionCompatibility';
+    export type CHECK_PROFILE_VERSION_COMPATIBILITY = typeof CHECK_PROFILE_VERSION_COMPATIBILITY;
     export const CLEAR_LOG_FILES = 'clearLogFiles';
     export type CLEAR_LOG_FILES = typeof CLEAR_LOG_FILES;
     export const CLOSE_APP = 'closeApp';
