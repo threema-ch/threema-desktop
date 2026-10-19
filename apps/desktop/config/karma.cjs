@@ -8,6 +8,14 @@ module.exports = (config) => {
         // Test execution frameworks
         frameworks: ['mocha'],
 
+        // Client (browser) configuration
+        client: {
+            mocha: {
+                // Timeout of a single test case (in ms)
+                timeout: 5000,
+            },
+        },
+
         // Test spec files
         files: ['../build/electron/karma-tests/run-specs.js'],
 
