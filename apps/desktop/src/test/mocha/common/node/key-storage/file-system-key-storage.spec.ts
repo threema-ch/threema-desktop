@@ -5,6 +5,7 @@ import {byteJoin} from '@threema/ts-utils/byte/byte-join';
 import {u16ToBytesLe} from '@threema/ts-utils/conversion/u16-to-bytes-le';
 import {u64ToUnsignedLong} from '@threema/ts-utils/conversion/u64-to-unsigned-long';
 import * as chai from 'chai';
+import * as sinon from 'sinon';
 
 import {NACL_CONSTANTS} from '~/common/crypto';
 import {DATABASE_KEY_LENGTH, wrapRawDatabaseKey} from '~/common/db';
@@ -49,6 +50,12 @@ import {
     makeTestFileSystemKeyStorage,
     makeTestServicesWithoutIdentity,
 } from '~/test/mocha/common/backend-mocks';
+import {
+    FakeRemoteSecretServer,
+    initLibthreemaForTests,
+    installSelfGlobal,
+    SUPPORTS_REMOTE_SECRET,
+} from '~/test/mocha/common/libthreema-test-helpers';
 
 const {expect} = chai.use(chaiByteEqual);
 
@@ -775,6 +782,84 @@ export function run(): void {
                 await expectKeyStorageError(
                     async () => await keyStorage.setPassword(WRONG_PASSWORD, 'whatever'),
                     'undecryptable',
+                );
+            });
+        });
+
+        describe('setRemoteSecret()', function () {
+            let restoreSelfGlobal: (() => void) | undefined;
+            let server: FakeRemoteSecretServer;
+
+            this.beforeAll(async function () {
+                // Remote Secret is only supported in Work builds.
+                if (!SUPPORTS_REMOTE_SECRET) {
+                    this.skip();
+                }
+
+                restoreSelfGlobal = installSelfGlobal();
+                await initLibthreemaForTests();
+            });
+
+            this.afterAll(function () {
+                restoreSelfGlobal?.();
+            });
+
+            this.beforeEach(async function () {
+                server = new FakeRemoteSecretServer(services);
+                server.stubTasks();
+                await initWithBaseline();
+            });
+
+            this.afterEach(function () {
+                sinon.restore();
+            });
+
+            it('protects the inner key storage with the remote secret', async function () {
+                const writeData = server.create();
+                await keyStorage.setRemoteSecret(PASSWORD, writeData);
+
+                expect(keyStorage.isRemoteSecretEncrypted).to.be.true;
+                expect(keyStorage.remoteSecretDataStore.get()?.token).to.equal(writeData.token);
+                // The inner key storage was not protected before, so no fetch was necessary.
+                expect(server.fetchCount).to.equal(0);
+
+                // Reading the contents requires fetching the remote secret.
+                const {inner} = await keyStorage.readContents(PASSWORD);
+                expect(server.fetchCount).to.equal(1);
+                expect(inner.identityData.ck.unwrap()).to.byteEqual(
+                    baselineInner.identityData.ck.unwrap(),
+                );
+            });
+
+            it('fails to read the contents if the remote secret was deleted', async function () {
+                await keyStorage.setRemoteSecret(PASSWORD, server.create());
+                server.delete();
+
+                let thrown: unknown;
+                try {
+                    await keyStorage.readContents(PASSWORD);
+                } catch (error) {
+                    thrown = error;
+                }
+                expect(thrown).to.be.instanceOf(Error);
+            });
+
+            it('removes the remote secret protection', async function () {
+                await keyStorage.setRemoteSecret(PASSWORD, server.create());
+
+                // Removing the remote secret protection requires fetching the remote secret one
+                // last time, because the inner key storage needs to be decrypted first.
+                await keyStorage.setRemoteSecret(PASSWORD, undefined);
+                expect(server.fetchCount).to.equal(1);
+                expect(keyStorage.isRemoteSecretEncrypted).to.be.false;
+                expect(keyStorage.remoteSecretDataStore.get()).to.be.undefined;
+
+                // Afterwards, the remote secret is not needed anymore.
+                server.delete();
+                const {inner} = await keyStorage.readContents(PASSWORD);
+                expect(server.fetchCount).to.equal(1);
+                expect(inner.identityData.ck.unwrap()).to.byteEqual(
+                    baselineInner.identityData.ck.unwrap(),
                 );
             });
         });
