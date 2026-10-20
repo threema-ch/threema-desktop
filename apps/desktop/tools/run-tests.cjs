@@ -71,9 +71,20 @@ if (!isBuildFlavor(TEST_FLAVOR)) {
 console.info(
     `Building target=${target} variant=${variant} entry=${entry} environment=${environment}`,
 );
+// Note: The test bundle (with coverage instrumentation and inline source maps) needs ~2 GiB of heap
+// to build, which is close to (or above) the default Node heap limit on some CI runners (e.g.
+// Windows). Since `NODE_OPTIONS` is not passed through, the limit is raised explicitly here.
 childProcess.execFileSync(
     'node',
-    ['node_modules/vite/bin/vite.js', 'build', '-m', 'development', '-c', 'config/vite.config.ts'],
+    [
+        '--max-old-space-size=4096',
+        'node_modules/vite/bin/vite.js',
+        'build',
+        '-m',
+        'development',
+        '-c',
+        'config/vite.config.ts',
+    ],
     {
         cwd: rootDir,
         env: {

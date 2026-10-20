@@ -790,14 +790,14 @@ export function run(): void {
             let restoreSelfGlobal: (() => void) | undefined;
             let server: FakeRemoteSecretServer;
 
-            this.beforeAll(async function () {
+            this.beforeAll(function () {
                 // Remote Secret is only supported in Work builds.
                 if (!SUPPORTS_REMOTE_SECRET) {
                     this.skip();
                 }
 
                 restoreSelfGlobal = installSelfGlobal();
-                await initLibthreemaForTests();
+                initLibthreemaForTests();
             });
 
             this.afterAll(function () {

@@ -103,14 +103,14 @@ export function run(): void {
         let openedDialogs: SystemDialog[];
         let enteredPasswords: string[];
 
-        this.beforeAll(async function () {
+        this.beforeAll(function () {
             // Remote Secret is only supported in Work builds.
             if (!SUPPORTS_REMOTE_SECRET) {
                 this.skip();
             }
 
             restoreSelfGlobal = installSelfGlobal();
-            await initLibthreemaForTests();
+            initLibthreemaForTests();
         });
 
         this.afterAll(function () {

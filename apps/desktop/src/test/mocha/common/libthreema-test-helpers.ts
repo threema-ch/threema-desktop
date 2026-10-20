@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-import initLibthreema, * as libthreema from '@threema/libthreema-wasm';
+import * as libthreema from '@threema/libthreema-wasm';
 import * as sinon from 'sinon';
 
 import type {ServicesForBackend} from '~/common/backend';
@@ -32,32 +32,36 @@ export const SUPPORTS_REMOTE_SECRET =
     // eslint-disable-next-line turbo/no-undeclared-env-vars
     import.meta.env.BUILD_VARIANT === 'work' || import.meta.env.BUILD_VARIANT === 'custom';
 
-let libthreemaInitialized: Promise<void> | undefined;
+let libthreemaInitialized = false;
 
 /**
  * Initialize the libthreema WASM module (once per test run), so that libthreema-backed tasks can
  * be constructed in tests.
+ *
+ * Note: This intentionally uses `initSync` instead of the default export (async init). Importing
+ * the default export increases the memory usage of the mocha test bundle build significantly,
+ * which exceeds the Node heap limit on Windows CI.
  */
-export async function initLibthreemaForTests(): Promise<void> {
-    libthreemaInitialized ??= (async () => {
-        // eslint-disable-next-line @typescript-eslint/naming-convention
-        await initLibthreema({module_or_path: fs.readFileSync(LIBTHREEMA_WASM_PATH)});
-        libthreema.init(
-            {
-                handle: (info: string) => {
-                    throw new Error(`libthreema panic: ${info}`);
-                },
+export function initLibthreemaForTests(): void {
+    if (libthreemaInitialized) {
+        return;
+    }
+    libthreema.initSync({module: fs.readFileSync(LIBTHREEMA_WASM_PATH)});
+    libthreema.init(
+        {
+            handle: (info: string) => {
+                throw new Error(`libthreema panic: ${info}`);
             },
-            {
-                debug: () => {},
-                info: () => {},
-                warn: () => {},
-                error: () => {},
-            },
-            'error',
-        );
-    })();
-    await libthreemaInitialized;
+        },
+        {
+            debug: () => {},
+            info: () => {},
+            warn: () => {},
+            error: () => {},
+        },
+        'error',
+    );
+    libthreemaInitialized = true;
 }
 
 /**
