@@ -1,6 +1,6 @@
 //! HTTPS request/response structures and endpoints.
-use data_encoding::BASE64;
 use educe::Educe;
+use libthreema_dependencies::data_encoding::BASE64;
 
 use crate::{
     common::ClientInfo,
@@ -23,8 +23,7 @@ pub mod work_directory;
         content = "details",
         rename_all = "kebab-case",
         rename_all_fields = "camelCase"
-    ),
-    tsify(from_wasm_abi)
+    )
 )]
 pub enum HttpsError {
     /// The request was invalid, e.g. an invalid header name has been used. This usually indicates an error in
@@ -55,8 +54,7 @@ pub enum HttpsError {
 #[cfg_attr(
     feature = "wasm",
     derive(tsify::Tsify, serde::Serialize),
-    serde(rename_all = "kebab-case"),
-    tsify(into_wasm_abi)
+    serde(rename_all = "kebab-case")
 )]
 pub enum HttpsMethod {
     /// Make a DELETE request.
@@ -112,8 +110,7 @@ impl HttpsHeadersBuilder {
 #[cfg_attr(
     feature = "wasm",
     derive(tsify::Tsify, serde::Serialize),
-    serde(rename_all = "camelCase"),
-    tsify(into_wasm_abi)
+    serde(rename_all = "camelCase")
 )]
 pub struct HttpsHeader {
     /// HTTPS header name.
@@ -192,10 +189,10 @@ pub mod cli {
     impl From<HttpsMethod> for reqwest::Method {
         fn from(method: HttpsMethod) -> Self {
             match method {
-                HttpsMethod::Delete => reqwest::Method::DELETE,
-                HttpsMethod::Get => reqwest::Method::GET,
-                HttpsMethod::Post => reqwest::Method::POST,
-                HttpsMethod::Put => reqwest::Method::PUT,
+                HttpsMethod::Delete => Self::DELETE,
+                HttpsMethod::Get => Self::GET,
+                HttpsMethod::Post => Self::POST,
+                HttpsMethod::Put => Self::PUT,
             }
         }
     }
@@ -213,7 +210,7 @@ pub mod cli {
                     .map_err(|_| HttpsError::InvalidRequest("Invalid header value".into()))?;
                 let _ = map.insert(name, value);
             }
-            Ok(HttpsHeaderMap(map))
+            Ok(Self(map))
         }
     }
 

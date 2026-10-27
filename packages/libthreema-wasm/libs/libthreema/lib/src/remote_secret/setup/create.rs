@@ -83,7 +83,7 @@ impl State {
     ) -> Result<(Self, RemoteSecretCreateLoop), RemoteSecretSetupError> {
         // Ensure the caller provided the response.
         let Some(response) = state.response else {
-            return Err(RemoteSecretSetupError::InvalidState(formatcp!(
+            return Err(RemoteSecretSetupError::ContractViolation(formatcp!(
                 "{} result was not provided for '{}' state",
                 RemoteSecretSetupResponse::NAME,
                 State::CHALLENGE,
@@ -116,7 +116,7 @@ impl State {
     fn poll_create(state: CreateState) -> Result<(Self, RemoteSecretCreateLoop), RemoteSecretSetupError> {
         // Ensure the caller provided the response.
         let Some(response) = state.response else {
-            return Err(RemoteSecretSetupError::InvalidState(formatcp!(
+            return Err(RemoteSecretSetupError::ContractViolation(formatcp!(
                 "{} result was not provided for '{}' state",
                 RemoteSecretSetupResponse::NAME,
                 State::CREATE,
@@ -166,7 +166,7 @@ impl RemoteSecretCreateTask {
     pub fn poll(&mut self) -> Result<RemoteSecretCreateLoop, RemoteSecretSetupError> {
         let result = match mem::replace(
             &mut self.state,
-            State::Error(RemoteSecretSetupError::InvalidState(formatcp!(
+            State::Error(RemoteSecretSetupError::ContractViolation(formatcp!(
                 "{} in a transitional state",
                 RemoteSecretCreateTask::NAME
             ))),
@@ -175,7 +175,7 @@ impl RemoteSecretCreateTask {
             State::Init(state) => Ok(State::poll_init(&self.context, state)),
             State::Challenge(state) => State::poll_challenge(&self.context, state),
             State::Create(state) => State::poll_create(state),
-            State::Done => Err(RemoteSecretSetupError::InvalidState(formatcp!(
+            State::Done => Err(RemoteSecretSetupError::ContractViolation(formatcp!(
                 "{} already done",
                 RemoteSecretCreateTask::NAME
             ))),
@@ -210,7 +210,7 @@ impl RemoteSecretCreateTask {
                 let _ = state.response.insert(response);
                 Ok(())
             },
-            _ => Err(RemoteSecretSetupError::InvalidState(formatcp!(
+            _ => Err(RemoteSecretSetupError::ContractViolation(formatcp!(
                 "Must be in '{}' or '{}' state",
                 State::CHALLENGE,
                 State::CREATE,
@@ -250,7 +250,7 @@ mod tests {
         };
 
         let result = State::poll_challenge(&context, state);
-        assert_matches!(result, Err(RemoteSecretSetupError::InvalidState(_)));
+        assert_matches!(result, Err(RemoteSecretSetupError::ContractViolation(_)));
     }
 
     #[test]
@@ -275,6 +275,29 @@ mod tests {
     }
 
     #[test]
+    fn challenge_invalid_public_key() -> anyhow::Result<()> {
+        let context = setup_context();
+        let state = ChallengeState {
+            remote_secret: RemoteSecret([1_u8; 32]),
+            response: Some(RemoteSecretSetupResponse {
+                result: Ok(HttpsResponse {
+                    status: 200,
+                    body: serde_json::to_vec(&json!({
+                        // All-zero public key.
+                        "challengePublicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+                        "challenge": "bWVvdw==",
+                    }))?,
+                }),
+            }),
+        };
+
+        let result = State::poll_challenge(&context, state);
+        assert_matches!(result, Err(RemoteSecretSetupError::ServerError(_)));
+
+        Ok(())
+    }
+
+    #[test]
     fn challenge_valid() -> anyhow::Result<()> {
         let context = setup_context();
         let state = ChallengeState {
@@ -283,7 +306,7 @@ mod tests {
                 result: Ok(HttpsResponse {
                     status: 200,
                     body: serde_json::to_vec(&json!({
-                        "challengePublicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+                        "challengePublicKey": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
                         "challenge": "bWVvdw==",
                     }))?,
                 }),
@@ -307,7 +330,7 @@ mod tests {
         };
 
         let result = State::poll_create(state);
-        assert_matches!(result, Err(RemoteSecretSetupError::InvalidState(_)));
+        assert_matches!(result, Err(RemoteSecretSetupError::ContractViolation(_)));
     }
 
     #[test]
@@ -359,7 +382,7 @@ mod tests {
         let result = task.response(RemoteSecretSetupResponse {
             result: Err(crate::https::HttpsError::Timeout("isso".to_owned())),
         });
-        assert_matches!(result, Err(RemoteSecretSetupError::InvalidState(_)));
+        assert_matches!(result, Err(RemoteSecretSetupError::ContractViolation(_)));
     }
 
     #[test]
@@ -381,7 +404,7 @@ mod tests {
             state: State::Done,
         };
         let result = task.poll();
-        assert_matches!(result, Err(RemoteSecretSetupError::InvalidState(_)));
+        assert_matches!(result, Err(RemoteSecretSetupError::ContractViolation(_)));
     }
 
     #[test]
@@ -400,7 +423,7 @@ mod tests {
             result: Ok(HttpsResponse {
                 status: 200,
                 body: serde_json::to_vec(&json!({
-                    "challengePublicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+                    "challengePublicKey": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
                     "challenge": "bWVvdw==",
                 }))?,
             }),

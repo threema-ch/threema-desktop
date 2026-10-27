@@ -8,6 +8,7 @@ use crate::utils::debug::debug_slice_length;
 
 /// An error occurred while reading bytes.
 #[derive(Clone, Debug, thiserror::Error)]
+#[cfg_attr(test, derive(PartialEq))]
 pub enum ByteReaderError {
     /// Provided relative offset would move the reader offset out of bounds.
     #[error(
@@ -79,10 +80,9 @@ pub(crate) trait ByteReader {
     /// # Error
     ///
     /// Returns any [`ByteReaderError`] returned by the operation.
-    fn run<T, F: FnOnce(&mut Self::RunReader<'_>) -> Result<T, ByteReaderError>>(
-        &mut self,
-        op: F,
-    ) -> Result<T, ByteReaderError>;
+    fn run<T, F>(&mut self, op: F) -> Result<T, ByteReaderError>
+    where
+        F: FnOnce(&mut Self::RunReader<'_>) -> Result<T, ByteReaderError>;
 
     /// Run an arbitrary operation on the reader and take it.
     ///
@@ -93,10 +93,9 @@ pub(crate) trait ByteReader {
     /// # Error
     ///
     /// Returns any [`ByteReaderError`] returned by the operation.
-    fn run_owned<T, F: FnOnce(Self::RunReader<'_>) -> Result<T, ByteReaderError>>(
-        self,
-        op: F,
-    ) -> Result<T, ByteReaderError>;
+    fn run_owned<T, F>(self, op: F) -> Result<T, ByteReaderError>
+    where
+        F: FnOnce(Self::RunReader<'_>) -> Result<T, ByteReaderError>;
 
     /// Run an arbitrary operation on the reader at a relative offset to the current offset in a
     /// child reader instance. The parent reader will maintain the current offset.
@@ -107,11 +106,9 @@ pub(crate) trait ByteReader {
     /// underlying data boundary.
     ///
     /// Returns any [`ByteReaderError`] returned by the operation.
-    fn run_at<T, F: FnOnce(Self::RunAtReader<'_>) -> Result<T, ByteReaderError>>(
-        &mut self,
-        relative_offset: isize,
-        op: F,
-    ) -> Result<T, ByteReaderError>;
+    fn run_at<T, F>(&mut self, relative_offset: isize, op: F) -> Result<T, ByteReaderError>
+    where
+        F: FnOnce(Self::RunAtReader<'_>) -> Result<T, ByteReaderError>;
 
     /// Expect the reader to have consumed all data (i.e. [`Self::remaining`] is `0`), returning the
     /// underlying buffer.
@@ -324,27 +321,26 @@ impl<'buffer> ByteReader for ByteReaderContainer<&'buffer [u8]> {
     }
 
     #[inline]
-    fn run<T, F: FnOnce(&mut Self::RunReader<'_>) -> Result<T, ByteReaderError>>(
-        &mut self,
-        op: F,
-    ) -> Result<T, ByteReaderError> {
+    fn run<T, F>(&mut self, op: F) -> Result<T, ByteReaderError>
+    where
+        F: FnOnce(&mut Self::RunReader<'_>) -> Result<T, ByteReaderError>,
+    {
         op(self)
     }
 
     #[inline]
-    fn run_owned<T, F: FnOnce(Self) -> Result<T, ByteReaderError>>(
-        self,
-        op: F,
-    ) -> Result<T, ByteReaderError> {
+    fn run_owned<T, F>(self, op: F) -> Result<T, ByteReaderError>
+    where
+        F: FnOnce(Self) -> Result<T, ByteReaderError>,
+    {
         op(self)
     }
 
     #[inline]
-    fn run_at<T, F: FnOnce(Self::RunAtReader<'_>) -> Result<T, ByteReaderError>>(
-        &mut self,
-        relative_offset: isize,
-        op: F,
-    ) -> Result<T, ByteReaderError> {
+    fn run_at<T, F>(&mut self, relative_offset: isize, op: F) -> Result<T, ByteReaderError>
+    where
+        F: FnOnce(Self::RunAtReader<'_>) -> Result<T, ByteReaderError>,
+    {
         let invalid_offset = || ByteReaderError::InvalidRelativeOffset {
             relative_offset,
             offset: self.offset,
@@ -473,7 +469,7 @@ impl ByteReaderContainer<Vec<u8>> {
 impl<'buffer> ByteReader for ByteReaderContainer<buffer_type> {
     type Buffer = buffer_type;
     type RunAtReader<'run_at> = ByteReaderContainer<run_at_writer_type>;
-    type RunReader<'run> = ByteReaderContainer<run_writer_type>;
+    type RunReader<'run> = Self;
 
     #[inline]
     fn offset(&self) -> usize {
@@ -482,7 +478,7 @@ impl<'buffer> ByteReader for ByteReaderContainer<buffer_type> {
 
     #[inline]
     fn remaining(&self) -> usize {
-        #[expect(clippy::panic, reason = "Impossible")]
+        #[allow(clippy::panic, reason = "Impossible")]
         let Some(remaining) = self.buffer.len().checked_sub(self.offset) else {
             panic!("length must be >= offset and therefore usize")
         };
@@ -510,27 +506,26 @@ impl<'buffer> ByteReader for ByteReaderContainer<buffer_type> {
     }
 
     #[inline]
-    fn run<T, F: FnOnce(&mut Self::RunReader<'_>) -> Result<T, ByteReaderError>>(
-        &mut self,
-        op: F,
-    ) -> Result<T, ByteReaderError> {
+    fn run<T, F>(&mut self, op: F) -> Result<T, ByteReaderError>
+    where
+        F: FnOnce(&mut Self::RunReader<'_>) -> Result<T, ByteReaderError>,
+    {
         op(self)
     }
 
     #[inline]
-    fn run_owned<T, F: FnOnce(Self) -> Result<T, ByteReaderError>>(
-        self,
-        op: F,
-    ) -> Result<T, ByteReaderError> {
+    fn run_owned<T, F>(self, op: F) -> Result<T, ByteReaderError>
+    where
+        F: FnOnce(Self) -> Result<T, ByteReaderError>,
+    {
         op(self)
     }
 
     #[inline]
-    fn run_at<T, F: FnOnce(Self::RunAtReader<'_>) -> Result<T, ByteReaderError>>(
-        &mut self,
-        relative_offset: isize,
-        op: F,
-    ) -> Result<T, ByteReaderError> {
+    fn run_at<T, F>(&mut self, relative_offset: isize, op: F) -> Result<T, ByteReaderError>
+    where
+        F: FnOnce(Self::RunAtReader<'_>) -> Result<T, ByteReaderError>,
+    {
         let invalid_offset = || ByteReaderError::InvalidRelativeOffset {
             relative_offset,
             offset: self.offset,

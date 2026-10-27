@@ -16,7 +16,7 @@ include:
 
 variables:
   # Keep in sync with `libthreema`.
-  BINARYEN_VERSION: '123'
+  BINARYEN_VERSION: '126'
   FF_DISABLE_UMASK_FOR_DOCKER_EXECUTOR: 'true'
   # Clone the repository from scratch for every job.
   GIT_STRATEGY: clone
@@ -25,11 +25,11 @@ variables:
   NODE_VERSION: '24.22.1'
   NVM_VERSION: '0.40.3'
   # Major.minor channel form of RUST_VERSION (e.g. 1.94). Used for rustup and Dockerfiles.
-  RUST_CHANNEL: '1.94'
+  RUST_CHANNEL: '1.97'
   # Keep in sync with `apps/desktop/src/rust/{common, helper, launcher}/rust-toolchain.toml` and
   # `libthreema`. Must be the full semver (e.g. 1.94.0). Used for distribution archive downloads.
-  RUST_VERSION: '1.94.0'
-  WASM_BINDGEN_VERSION: '0.2.114'
+  RUST_VERSION: '1.97.0'
+  WASM_BINDGEN_VERSION: '0.2.127'
   # Repositories used by the protocol drift checks. They are cloned via `CI_JOB_TOKEN`, which
   # requires this project to be on each repository's job token allowlist.
   STRUCTBUF_TYPESCRIPT_REPO: '${CI_SERVER_HOST}/technology-org/libraries/protocols/structbuf-typescript.git'
@@ -278,7 +278,7 @@ image:libthreema:
     # The double equal sign is intended, buildah will parse that correctly.
     BUILD_ARGS: >-
       --build-arg DEBIAN_VERSION=13
-      --build-arg BINARYEN_VERSION=124
+      --build-arg BINARYEN_VERSION=${BINARYEN_VERSION}
       --build-arg RUST_VERSION=${RUST_CHANNEL}
       --build-arg WASM_BINDGEN_VERSION==${WASM_BINDGEN_VERSION}
 

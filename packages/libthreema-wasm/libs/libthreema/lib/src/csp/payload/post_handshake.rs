@@ -12,7 +12,9 @@ use crate::{
     utils::{
         bytes::{ByteReader, ByteWriter, OwnedVecByteReader, OwnedVecByteWriter},
         debug::{Name as _, debug_slice_length},
-        frame::{FrameDelimiter as _, U16LittleEndianDelimiter, VariableLengthFrameDecoder},
+        frame::{
+            FrameDelimiter as _, LittleEndianDelimiterU16, VariableLengthFrameDecoderU16LittleEndianDelimited,
+        },
     },
 };
 
@@ -53,7 +55,7 @@ pub struct MessageWithMetadataBox {
     pub sender_identity: ThreemaId,
 
     /// The ID of the message.
-    pub id: MessageId,
+    pub message_id: MessageId,
 
     /// Message flags of the message.
     pub flags: MessageFlags,
@@ -68,14 +70,14 @@ impl MessageWithMetadataBox {
         reader.truncate();
 
         // Decode the sender's identity, message ID and flags
-        let (sender_identity, id, flags) = reader
+        let (sender_identity, message_id, flags) = reader
             .run(|reader| {
                 let sender_identity = reader.read_fixed::<{ ThreemaId::LENGTH }>()?;
                 reader.skip(ThreemaId::LENGTH)?;
-                let id = MessageId(reader.read_u64_le()?);
+                let message_id = MessageId(reader.read_u64_le()?);
                 reader.skip(4)?;
                 let message_flags = MessageFlags(reader.read_u8()?);
-                Ok((sender_identity, id, message_flags))
+                Ok((sender_identity, message_id, message_flags))
             })
             .map_err(|error| CspProtocolError::DecodingFailed {
                 name: Self::NAME,
@@ -90,7 +92,7 @@ impl MessageWithMetadataBox {
                     cause: error.to_string(),
                 }
             })?,
-            id,
+            message_id,
             flags,
             bytes,
         })
@@ -119,7 +121,7 @@ impl TryFrom<Vec<u8>> for MessageWithMetadataBox {
     type Error = CspProtocolError;
 
     fn try_from(bytes: Vec<u8>) -> Result<Self, Self::Error> {
-        MessageWithMetadataBox::decode(OwnedVecByteReader::new(bytes))
+        Self::decode(OwnedVecByteReader::new(bytes))
     }
 }
 
@@ -131,18 +133,18 @@ pub struct MessageAck {
     pub sender_identity: ThreemaId,
 
     /// Refers to the message id of the acknowledged message.
-    pub id: MessageId,
+    pub message_id: MessageId,
 }
 impl MessageAck {
     const LENGTH: usize = ThreemaId::LENGTH + MessageId::LENGTH;
 
     fn decode(reader: impl ByteReader) -> Result<Self, CspProtocolError> {
-        let (identity, id) = reader
+        let (identity, message_id) = reader
             .run_owned(|mut reader| {
                 let sender_identity = reader.read_fixed::<{ ThreemaId::LENGTH }>()?;
-                let id = reader.read_u64_le()?;
+                let message_id = reader.read_u64_le()?;
                 let _ = reader.expect_consumed()?;
-                Ok((sender_identity, id))
+                Ok((sender_identity, message_id))
             })
             .map_err(|error| CspProtocolError::DecodingFailed {
                 name: Self::NAME,
@@ -156,7 +158,7 @@ impl MessageAck {
                     cause: error.to_string(),
                 }
             })?,
-            id: MessageId(id),
+            message_id: MessageId(message_id),
         })
     }
 
@@ -164,7 +166,7 @@ impl MessageAck {
         writer
             .run(|writer| {
                 writer.write(&self.sender_identity.to_bytes())?;
-                writer.write_u64_le(self.id.0)
+                writer.write_u64_le(self.message_id.0)
             })
             .map_err(|error| CspProtocolInternalErrorCause::EncodingFailed {
                 name: Self::NAME,
@@ -247,8 +249,8 @@ impl PushNotificationToken {
 
     fn length(&self) -> usize {
         PushNotificationTokenType::LENGTH.saturating_add(match self {
-            PushNotificationToken::Clear => 0,
-            PushNotificationToken::Apns {
+            Self::Clear => 0,
+            Self::Apns {
                 bundle_id,
                 encryption_key,
                 token,
@@ -259,8 +261,8 @@ impl PushNotificationToken {
                 .saturating_add(bundle_id.len())
                 .saturating_add(Self::AWKWARD_DELIMITER.len())
                 .saturating_add(encryption_key.len()),
-            PushNotificationToken::Fcm(token) => token.len(),
-            PushNotificationToken::Hms { app_id, token } => app_id
+            Self::Fcm(token) => token.len(),
+            Self::Hms { app_id, token } => app_id
                 .len()
                 .saturating_add(Self::AWKWARD_DELIMITER.len())
                 .saturating_add(token.len()),
@@ -270,8 +272,8 @@ impl PushNotificationToken {
     fn encode_into(&self, writer: &mut impl ByteWriter) -> Result<(), CspProtocolError> {
         writer
             .run(|writer| match self {
-                PushNotificationToken::Clear => writer.write_u8(PushNotificationTokenType::None as u8),
-                PushNotificationToken::Apns {
+                Self::Clear => writer.write_u8(PushNotificationTokenType::None as u8),
+                Self::Apns {
                     r#type,
                     bundle_id,
                     encryption_key,
@@ -290,12 +292,12 @@ impl PushNotificationToken {
                     writer.write(Self::AWKWARD_DELIMITER)?;
                     writer.write(encryption_key)
                 },
-                PushNotificationToken::Fcm(token) => {
+                Self::Fcm(token) => {
                     writer.write_u8(PushNotificationTokenType::Fcm as u8)?;
 
                     writer.write(token.as_bytes())
                 },
-                PushNotificationToken::Hms { app_id, token } => {
+                Self::Hms { app_id, token } => {
                     writer.write_u8(PushNotificationTokenType::Hms as u8)?;
 
                     writer.write(app_id.as_bytes())?;
@@ -320,26 +322,25 @@ pub enum DeletePushNotificationToken {
 
     /// Remove push notification tokens of the provided device IDs.
     ///
-    /// WARNING: This list may not be empty or it will produce an
-    /// [`CspProtocolError::InvalidMessage`] when encoding!
+    /// # Contract
+    ///
+    /// This list must not be empty.
     Devices(Vec<CspDeviceId>),
 }
 impl DeletePushNotificationToken {
     fn length(&self) -> usize {
         match self {
-            DeletePushNotificationToken::All => 0,
-            DeletePushNotificationToken::Devices(csp_device_ids) => {
-                csp_device_ids.len().saturating_mul(CspDeviceId::LENGTH)
-            },
+            Self::All => 0,
+            Self::Devices(csp_device_ids) => csp_device_ids.len().saturating_mul(CspDeviceId::LENGTH),
         }
     }
 
     fn encode_into(&self, writer: &mut impl ByteWriter) -> Result<(), CspProtocolError> {
         match self {
-            DeletePushNotificationToken::All => Ok(()),
-            DeletePushNotificationToken::Devices(csp_device_ids) => {
+            Self::All => Ok(()),
+            Self::Devices(csp_device_ids) => {
                 if csp_device_ids.is_empty() {
-                    return Err(CspProtocolError::InvalidParameter(const_format::formatcp!(
+                    return Err(CspProtocolError::ContractViolation(const_format::formatcp!(
                         "Device list may not be empty for {}",
                         DeletePushNotificationToken::NAME
                     )));
@@ -548,42 +549,6 @@ impl TryFrom<Vec<u8>> for IncomingPayload {
     }
 }
 
-#[cfg(test)]
-mod incoming_payload_tests {
-    use data_encoding::HEXLOWER_PERMISSIVE;
-
-    use super::IncomingPayload;
-    use crate::common::{MessageFlags, MessageId, ThreemaId};
-
-    #[test]
-    fn valid_message() -> anyhow::Result<()> {
-        let payload = HEXLOWER_PERMISSIVE.decode(
-            b"\
-                02000000304441354d453736304850543945574489aa9a7eaff77d96cb7327680100340000000000\
-                00000000000000000000000000000000000000000000000000000000439039d79074fa4a0d0961d6\
-                51af57b94b7245c4c686733aab55b7f2b049fa3a8a5fec982eaa27d37557beaadd802cfc2703d849\
-                b2d718b0db179e3e3bcdbf3c2be997490a0349f2e4fbaa43712e263aab0c2c4a920182f01f810df0\
-                63363191b26c2c6404c0e84e73a3e005e327589702878e259642e1cf3b29e36db1c6a258f55ea73c\
-                842fddafffd76a3057c0c13b6881bccc6522a0edee793f586fcb9ec5b398eb3be0af1a8c6111fe46\
-                3ed25d916e66bea54955ca3398e27cbae25bfb6c16e26f326ecf8a4ba81aef9312b59f612b9e3355\
-                de6c14c0434dc195e0a03462fc95d836a7bca74bda61d59be8489a9fdd9e626e7cb7324ac0724b0a\
-                42168a5bea525eaef17d3bf13bbd8551ab8c85f5892fa6ba9c32e01343c3bc8ed2ad59f54411de08\
-                9b193dca452b9699dafe34d124dfe521a956cce4adf58902a4c7b8bcf3d4548848dd2f1bee",
-        )?;
-        let payload = IncomingPayload::try_from(payload)?;
-        let IncomingPayload::MessageWithMetadataBox(message) = payload else {
-            panic!("Expected IncomingPayload::MessageWithMetadataBox");
-        };
-
-        assert_eq!(message.sender_identity, ThreemaId::try_from("0DA5ME76")?);
-        assert_eq!(message.id, MessageId::from_hex("89aa9a7eaff77d96")?);
-        assert_eq!(message.flags, MessageFlags(MessageFlags::SEND_PUSH_NOTIFICATION));
-        assert_eq!(message.bytes.len(), 393);
-
-        Ok(())
-    }
-}
-
 enum OutgoingPayloadType {
     EchoRequest = 0x00,
     EchoResponse = 0x80,
@@ -636,24 +601,24 @@ impl OutgoingPayload {
     pub(crate) fn encode(&self) -> Result<Vec<u8>, CspProtocolError> {
         // Determine the payload type and length
         let (r#type, length) = match self {
-            OutgoingPayload::EchoRequest(payload) => (OutgoingPayloadType::EchoRequest, payload.length()),
-            OutgoingPayload::EchoResponse(payload) => (OutgoingPayloadType::EchoResponse, payload.length()),
-            OutgoingPayload::MessageWithMetadataBox(payload) => {
+            Self::EchoRequest(payload) => (OutgoingPayloadType::EchoRequest, payload.length()),
+            Self::EchoResponse(payload) => (OutgoingPayloadType::EchoResponse, payload.length()),
+            Self::MessageWithMetadataBox(payload) => {
                 (OutgoingPayloadType::MessageWithMetadataBox, payload.length())
             },
-            OutgoingPayload::MessageAck(_) => (OutgoingPayloadType::MessageAck, MessageAck::LENGTH),
-            OutgoingPayload::UnblockIncomingMessages => (OutgoingPayloadType::UnblockIncomingMessages, 0),
-            OutgoingPayload::SetPushNotificationToken(payload) => {
+            Self::MessageAck(_) => (OutgoingPayloadType::MessageAck, MessageAck::LENGTH),
+            Self::UnblockIncomingMessages => (OutgoingPayloadType::UnblockIncomingMessages, 0),
+            Self::SetPushNotificationToken(payload) => {
                 (OutgoingPayloadType::SetPushNotificationToken, payload.length())
             },
-            OutgoingPayload::DeletePushNotificationToken(payload) => {
+            Self::DeletePushNotificationToken(payload) => {
                 (OutgoingPayloadType::DeletePushNotificationToken, payload.length())
             },
-            OutgoingPayload::SetConnectionIdleTimeout(_) => (
+            Self::SetConnectionIdleTimeout(_) => (
                 OutgoingPayloadType::SetConnectionIdleTimeout,
                 ConnectionIdleTimeout::LENGTH,
             ),
-            OutgoingPayload::ClearDeviceCookieChangeIndiciation => {
+            Self::ClearDeviceCookieChangeIndiciation => {
                 (OutgoingPayloadType::ClearDeviceCookieChangeIndiciation, 0)
             },
         };
@@ -675,16 +640,13 @@ impl OutgoingPayload {
 
         // Encode the payload
         match self {
-            OutgoingPayload::EchoRequest(payload) | OutgoingPayload::EchoResponse(payload) => {
-                payload.encode_into(&mut writer)
-            },
-            OutgoingPayload::MessageWithMetadataBox(payload) => payload.encode_into(&mut writer),
-            OutgoingPayload::MessageAck(payload) => payload.encode_into(&mut writer),
-            OutgoingPayload::SetPushNotificationToken(payload) => payload.encode_into(&mut writer),
-            OutgoingPayload::DeletePushNotificationToken(payload) => payload.encode_into(&mut writer),
-            OutgoingPayload::SetConnectionIdleTimeout(payload) => payload.encode_into(&mut writer),
-            OutgoingPayload::UnblockIncomingMessages
-            | OutgoingPayload::ClearDeviceCookieChangeIndiciation => Ok(()),
+            Self::EchoRequest(payload) | Self::EchoResponse(payload) => payload.encode_into(&mut writer),
+            Self::MessageWithMetadataBox(payload) => payload.encode_into(&mut writer),
+            Self::MessageAck(payload) => payload.encode_into(&mut writer),
+            Self::SetPushNotificationToken(payload) => payload.encode_into(&mut writer),
+            Self::DeletePushNotificationToken(payload) => payload.encode_into(&mut writer),
+            Self::SetConnectionIdleTimeout(payload) => payload.encode_into(&mut writer),
+            Self::UnblockIncomingMessages | Self::ClearDeviceCookieChangeIndiciation => Ok(()),
         }?;
 
         // Done
@@ -693,8 +655,7 @@ impl OutgoingPayload {
 }
 
 /// Encrypted [`IncomingPayload`] frame decoder.
-pub(crate) type PayloadDecoder =
-    VariableLengthFrameDecoder<{ U16LittleEndianDelimiter::LENGTH }, U16LittleEndianDelimiter>;
+pub(crate) type PayloadDecoder = VariableLengthFrameDecoderU16LittleEndianDelimited;
 
 /// Contains an [`OutgoingPayload`] to encode it.
 #[derive(Name)]
@@ -702,7 +663,7 @@ pub(crate) struct EncryptedOutgoingPayload(pub(crate) Vec<u8>);
 impl FrameEncoder for EncryptedOutgoingPayload {
     fn encode_frame(&self) -> Result<OutgoingFrame, CspProtocolError> {
         let mut writer = OwnedVecByteWriter::new_with_capacity(
-            U16LittleEndianDelimiter::LENGTH.saturating_add(self.0.len()),
+            LittleEndianDelimiterU16::LENGTH.saturating_add(self.0.len()),
         );
 
         // Prepare length
@@ -728,5 +689,41 @@ impl FrameEncoder for EncryptedOutgoingPayload {
 
         // Done
         Ok(OutgoingFrame(writer.into_inner()))
+    }
+}
+
+#[cfg(test)]
+mod incoming_payload_tests {
+    use libthreema_dependencies::data_encoding::HEXLOWER_PERMISSIVE;
+
+    use super::IncomingPayload;
+    use crate::common::{MessageFlags, MessageId, ThreemaId};
+
+    #[test]
+    fn valid_message() -> anyhow::Result<()> {
+        let payload = HEXLOWER_PERMISSIVE.decode(
+            b"\
+                02000000304441354d453736304850543945574489aa9a7eaff77d96cb7327680100340000000000\
+                00000000000000000000000000000000000000000000000000000000439039d79074fa4a0d0961d6\
+                51af57b94b7245c4c686733aab55b7f2b049fa3a8a5fec982eaa27d37557beaadd802cfc2703d849\
+                b2d718b0db179e3e3bcdbf3c2be997490a0349f2e4fbaa43712e263aab0c2c4a920182f01f810df0\
+                63363191b26c2c6404c0e84e73a3e005e327589702878e259642e1cf3b29e36db1c6a258f55ea73c\
+                842fddafffd76a3057c0c13b6881bccc6522a0edee793f586fcb9ec5b398eb3be0af1a8c6111fe46\
+                3ed25d916e66bea54955ca3398e27cbae25bfb6c16e26f326ecf8a4ba81aef9312b59f612b9e3355\
+                de6c14c0434dc195e0a03462fc95d836a7bca74bda61d59be8489a9fdd9e626e7cb7324ac0724b0a\
+                42168a5bea525eaef17d3bf13bbd8551ab8c85f5892fa6ba9c32e01343c3bc8ed2ad59f54411de08\
+                9b193dca452b9699dafe34d124dfe521a956cce4adf58902a4c7b8bcf3d4548848dd2f1bee",
+        )?;
+        let payload = IncomingPayload::try_from(payload)?;
+        let IncomingPayload::MessageWithMetadataBox(message) = payload else {
+            panic!("Expected IncomingPayload::MessageWithMetadataBox");
+        };
+
+        assert_eq!(message.sender_identity, ThreemaId::try_from("0DA5ME76")?);
+        assert_eq!(message.message_id, MessageId::from_hex("89aa9a7eaff77d96")?);
+        assert_eq!(message.flags, MessageFlags(MessageFlags::SEND_PUSH_NOTIFICATION));
+        assert_eq!(message.bytes.len(), 393);
+
+        Ok(())
     }
 }

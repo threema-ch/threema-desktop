@@ -3,6 +3,7 @@ use duplicate::duplicate_item;
 
 /// Exhausted the available sequence numbers.
 #[derive(Clone, Debug, thiserror::Error)]
+#[cfg_attr(test, derive(PartialEq))]
 #[error("Sequence number would overflow")]
 pub struct SequenceNumberOverflow;
 
@@ -17,6 +18,7 @@ pub(crate) struct SequenceNumberValue<T>(pub(crate) T);
     [ SequenceNumberU64 ] [ u64 ];
 )]
 #[derive(Debug)]
+#[cfg_attr(test, derive(PartialEq))]
 pub(crate) struct struct_name {
     value: value_type,
 }

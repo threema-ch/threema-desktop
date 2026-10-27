@@ -1,5 +1,4 @@
 //! Test that the [`libthreema_macros::ConstantTimeEq`] works as expected.
-#![expect(unused_crate_dependencies, reason = "False positive")]
 #![expect(
     clippy::single_char_lifetime_names,
     single_use_lifetimes,
@@ -74,9 +73,9 @@ struct NamedFieldsWithInnerUnnamedArrayField {
 }
 
 #[cfg(test)]
-mod test {
+mod tests {
+    use libthreema_dependencies::crypto::subtle::ConstantTimeEq as _;
     use rstest::rstest;
-    use subtle::ConstantTimeEq as _;
 
     use crate::*;
 

@@ -11,7 +11,6 @@ use crate::common::{config, keys::PublicKey};
 /// Binding version of [`config::BlobServerConfig`].
 #[derive(Tsify, Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[tsify(from_wasm_abi)]
 #[expect(clippy::struct_field_names, reason = "All fields intentionally end with URL")]
 pub struct BlobServerConfig {
     #[expect(missing_docs, reason = "Binding version")]
@@ -43,7 +42,6 @@ impl TryFrom<BlobServerConfig> for config::BlobServerConfig {
 /// Binding version of [`config::BlobMirrorServerConfig`].
 #[derive(Tsify, Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[tsify(from_wasm_abi)]
 #[expect(clippy::struct_field_names, reason = "All fields intentionally end with URL")]
 pub struct BlobMirrorServerConfig {
     #[expect(missing_docs, reason = "Binding version")]
@@ -76,7 +74,6 @@ impl TryFrom<BlobMirrorServerConfig> for config::BlobMirrorServerConfig {
 /// Binding version of [`config::MultiDeviceConfig`].
 #[derive(Tsify, Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[tsify(from_wasm_abi)]
 pub struct MultiDeviceConfig {
     #[expect(missing_docs, reason = "Binding version")]
     pub rendezvous_server_url: String,
@@ -106,7 +103,6 @@ impl TryFrom<MultiDeviceConfig> for config::MultiDeviceConfig {
 /// Binding version of [`config::OnPremConfig`].
 #[derive(Tsify, Deserialize)]
 #[serde(rename_all = "camelCase")]
-#[tsify(from_wasm_abi)]
 pub struct OnPremConfig {
     #[expect(missing_docs, reason = "Binding version")]
     pub version: config::OnPremConfigVersion,
@@ -149,9 +145,9 @@ impl TryFrom<OnPremConfig> for config::OnPremConfig {
                 PublicKey::try_from(public_key.as_slice())
                     .map_err(|_| Error::new("Public key in 'chat_server_public_keys' must be 32 bytes"))
             })
-            .collect::<Result<Vec<PublicKey>, Error>>()?;
+            .collect::<Result<_, _>>()?;
 
-        Ok(config::OnPremConfig {
+        Ok(Self {
             version: config.version,
 
             refresh_interval: Duration::from_secs(config.refresh_interval_s),
@@ -189,7 +185,6 @@ impl TryFrom<OnPremConfig> for config::OnPremConfig {
     rename_all = "kebab-case",
     rename_all_fields = "camelCase"
 )]
-#[tsify(from_wasm_abi)]
 pub enum ConfigEnvironment {
     #[expect(missing_docs, reason = "Binding version")]
     Sandbox,
@@ -205,11 +200,11 @@ impl TryFrom<ConfigEnvironment> for config::ConfigEnvironment {
 
     fn try_from(environment: ConfigEnvironment) -> Result<Self, Self::Error> {
         match environment {
-            ConfigEnvironment::Sandbox => Ok(config::ConfigEnvironment::Sandbox),
-            ConfigEnvironment::Production => Ok(config::ConfigEnvironment::Production),
-            ConfigEnvironment::OnPrem(config) => Ok(config::ConfigEnvironment::OnPrem(Box::new(
-                config::OnPremConfig::try_from(*config)?,
-            ))),
+            ConfigEnvironment::Sandbox => Ok(Self::Sandbox),
+            ConfigEnvironment::Production => Ok(Self::Production),
+            ConfigEnvironment::OnPrem(config) => {
+                Ok(Self::OnPrem(Box::new(config::OnPremConfig::try_from(*config)?)))
+            },
         }
     }
 }
