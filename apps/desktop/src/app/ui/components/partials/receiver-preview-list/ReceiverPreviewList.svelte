@@ -224,7 +224,7 @@
         items={avatarGridItems}
       >
         {#snippet itemDecorations({actions, receiver})}
-          {@const contactTypeIconInfo = getReceiverContactTypeIconInfo(receiver)}
+          {@const contactTypeIconInfo = getReceiverContactTypeIconInfo(receiver, $i18n)}
           <Avatar.Charm
             class="bg-grey-400"
             position={{type: 'radial', degrees: 45, offsetPx: {x: -1, y: 1}}}
@@ -242,6 +242,8 @@
                 font={{family: 'threema', style: 'filled'}}
                 class="text-sm text-primary-800 dark:font-medium dark:text-primary-500"
                 glyph={contactTypeIconInfo.icon}
+                label={contactTypeIconInfo.description}
+                title={contactTypeIconInfo.description}
               />
             </Avatar.Charm>
           {/if}
