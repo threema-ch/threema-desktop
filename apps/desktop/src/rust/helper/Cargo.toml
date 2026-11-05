@@ -1,6 +1,6 @@
 [package]
 name = "threema-desktop-helper"
-version = "1.0.0"
+version = "1.0.1"
 authors = ["Gian-Reto Tarnutzer <gian.reto.tarnutzer@threema.ch>"]
 edition = "2021"
 homepage = "https://threema.ch/"

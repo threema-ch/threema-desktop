@@ -1,6 +1,9 @@
 use common::util::constants::determine_app_rdn;
 use const_format::formatcp;
 
+/// Version of the helper binary from `Cargo.toml`.
+pub const CF_BUNDLE_VERSION: &str = env!("CARGO_PKG_VERSION");
+
 // Apple Team ID which this app is signed by. Important: Must be provided using the `APPLE_TEAM_ID`
 // environment variable at compile time, else defaults to a senseless string.
 pub const APPLE_TEAM_ID: &str = match option_env!("APPLE_TEAM_ID") {
@@ -39,15 +42,14 @@ pub const INFO_PLIST: &[u8] = formatcp!(
                 <key>CFBundleName</key>
                 <string>Threema Update Helper</string>
                 <key>CFBundleVersion</key>
-                <string>1.0.0</string>
+                <string>{CF_BUNDLE_VERSION}</string>
                 <key>SMAuthorizedClients</key>
                 <array>
-                    <string>{1}</string>
+                    <string>{SM_AUTHORIZED_CLIENTS}</string>
                 </array>
             </dict>
         </plist>"#,
         determine_app_rdn(),
-        SM_AUTHORIZED_CLIENTS
     ).as_bytes();
 
 /// macOS `launchd.plist` to embed into the binary.
