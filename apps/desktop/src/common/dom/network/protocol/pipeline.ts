@@ -6,12 +6,6 @@ import type {TimerCanceller} from '@threema/ts-utils/timer/timer-canceller';
 
 import type {ServicesForBackend} from '~/common/backend';
 import type {MediatorPipe} from '~/common/dom/network';
-import {
-    type BidirectionalStream,
-    ReadableStream,
-    TransformStream,
-    WritableStream,
-} from '~/common/dom/streams';
 import type {
     InboundDropDeviceLayerMessage,
     InboundL1Message,
@@ -399,7 +393,7 @@ class Layer3Through1EncoderTransformStreamAdapter
 
 export function applyD2mOnlyMediatorStreamPipeline(
     services: ServicesForBackend,
-    stream: BidirectionalStream<ArrayBuffer, AllowSharedBufferSource>,
+    stream: ReadableWritablePair<ArrayBuffer, AllowSharedBufferSource>,
     controllers: {
         layer2: Layer2Controller;
         layer3: Layer3Controller;
@@ -446,7 +440,7 @@ export function applyD2mOnlyMediatorStreamPipeline(
 
 export function applyMediatorStreamPipeline(
     services: ServicesForBackend,
-    stream: BidirectionalStream<ArrayBuffer, AllowSharedBufferSource>,
+    stream: ReadableWritablePair<ArrayBuffer, AllowSharedBufferSource>,
     controllers: {
         layer2: Layer2Controller;
         layer3: Layer3Controller;

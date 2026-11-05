@@ -2,21 +2,10 @@ import type {u53} from '@threema/ts-utils/integer/u53';
 import {ResolvablePromise} from '@threema/ts-utils/promise/resolvable-promise';
 import {TIMER} from '@threema/ts-utils/timer/global-timer';
 
-import {
-    adapter,
-    type QueuingStrategy,
-    ReadableStream,
-    type ReadableStreamDefaultController,
-    type UnderlyingSink,
-    type UnderlyingSource,
-    WritableStream,
-    type WritableStreamDefaultController,
-} from '~/common/dom/streams';
 import {RendezvousCloseCode} from '~/common/enum';
 import {CloseCode} from '~/common/network';
 import {closeCauseToCloseInfo, isRendezvousCloseCause} from '~/common/network/protocol/rendezvous';
 import type {u16, u32} from '~/common/types';
-import {ProxyHandlerWrapper} from '~/common/utils/proxy';
 // Add `WebSocketStream` to global since it's not in lib.dom.ts yet.
 declare global {
     interface WebSocketConnection {
@@ -69,7 +58,7 @@ export interface WebSocketEventWrapperStreamOptions extends WebSocketStreamOptio
     readonly pollIntervalMs: u32;
 }
 
-class WebSocketEventWrapperSource implements UnderlyingSource<ArrayBuffer | string> {
+class WebSocketEventWrapperSource implements UnderlyingDefaultSource<ArrayBuffer | string> {
     private readonly _ws: WebSocket;
     private readonly _closed: Promise<WebSocketCloseInfo>;
 
@@ -281,64 +270,11 @@ export function createWebSocketStream(
     url: URL,
     options: WebSocketEventWrapperStreamOptions,
 ): WebSocketStream {
-    let ws: WebSocketStream | undefined;
-    let connection: Promise<WebSocketConnection> | undefined;
-
     // TODO(DESK-767): Use the WebSocketStream API, if accessible
     // if (self.WebSocketStream) {
-    //     ws = new WebSocketStream(url, options);
+    //     return new WebSocketStream(url, options);
     // }
 
     // Fall back to the event-based WebSocket API
-    if (ws === undefined) {
-        ws = new WebSocketEventWrapperStream(url, options);
-        connection = ws.connection;
-    }
-
-    // Polyfill the connection, if needed
-    if (connection === undefined) {
-        connection = (async (): Promise<WebSocketConnection> => {
-            const inner = await ws.connection;
-            const toPolyfillReadable = adapter.createReadableStreamWrapper(
-                // TODO(DESK-814): Remove the cast
-                ReadableStream as adapter.ReadableStreamLikeConstructor,
-            );
-            const toPolyfillWritable = adapter.createWritableStreamWrapper(WritableStream);
-            const readable = toPolyfillReadable(
-                inner.readable as never,
-            ) as unknown as ReadableStream<ArrayBuffer | string>;
-            const writable = toPolyfillWritable(inner.writable) as WritableStream<
-                AllowSharedBufferSource | string
-            >;
-            return new Proxy(
-                inner,
-                new ProxyHandlerWrapper({
-                    get(instance, property: keyof WebSocketConnection): unknown {
-                        switch (property) {
-                            case 'readable':
-                                return readable;
-                            case 'writable':
-                                return writable;
-                            default:
-                                return instance[property];
-                        }
-                    },
-                }),
-            );
-        })();
-
-        // Return polyfilled
-        return new Proxy(
-            ws,
-            new ProxyHandlerWrapper({
-                get(instance, property: keyof WebSocketStream): unknown {
-                    if (property === 'connection') {
-                        return connection;
-                    }
-                    return instance[property];
-                },
-            }),
-        );
-    }
-    return ws;
+    return new WebSocketEventWrapperStream(url, options);
 }

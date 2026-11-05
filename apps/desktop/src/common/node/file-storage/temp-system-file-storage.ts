@@ -1,12 +1,11 @@
 import * as fs from 'node:fs';
 import * as fsPromises from 'node:fs/promises';
 import path from 'node:path';
-import {Writable} from 'node:stream';
 
-import {adapter, WritableStream} from '~/common/dom/streams';
 import {FileStorageError, type TempFileStorage} from '~/common/file-storage';
 import type {Logger} from '~/common/logging';
 import {directoryModeInternalObjectIfPosix, fileModeInternalIfPosix} from '~/common/node/fs';
+import {assert} from '~/common/utils/assert';
 
 /**
  * A temporary file storage, which is backed by the file system and is unencrypted (and therefore
@@ -37,7 +36,7 @@ export class TempFileSystemFileStorage implements TempFileStorage {
     /** @inheritdoc */
     public async createWritableStream(
         relativePath: string | string[],
-    ): Promise<adapter.WritableStreamLike<Uint8Array>> {
+    ): Promise<WritableStream<Uint8Array>> {
         let filePath;
         try {
             filePath = await this._getFullFilePath(relativePath, {create: true});
@@ -47,23 +46,27 @@ export class TempFileSystemFileStorage implements TempFileStorage {
             });
         }
 
-        try {
-            const writeStream = fs.createWriteStream(filePath, {
-                autoClose: true,
-                flags: 'wx',
-                mode: fileModeInternalIfPosix(),
-            });
-
-            return adapter.createWritableStreamWrapper(
-                WritableStream as adapter.WritableStreamLikeConstructor,
-            )(Writable.toWeb(writeStream));
-        } catch (error) {
-            throw new FileStorageError(
-                'write-error',
-                `Could not create write stream for file at path ${relativePath}`,
-                {from: error},
-            );
-        }
+        // Note: This must be a native (i.e. Chromium) `WritableStream`, so that native streams
+        // (e.g. a `fetch` response body) can be piped to it. Node's `Writable.toWeb` cannot be used,
+        // because Node brings its own, incompatible implementation of web streams.
+        let file: fsPromises.FileHandle | undefined;
+        return new WritableStream<Uint8Array>({
+            start: async () => {
+                // Note: If the file already exists, this rejects with `EEXIST`, which errors the
+                // stream.
+                file = await fsPromises.open(filePath, 'wx', fileModeInternalIfPosix());
+            },
+            write: async (chunk) => {
+                assert(file !== undefined, 'File must have been opened in start()');
+                let offset = 0;
+                while (offset < chunk.byteLength) {
+                    const {bytesWritten} = await file.write(chunk, offset);
+                    offset += bytesWritten;
+                }
+            },
+            close: async () => await file?.close(),
+            abort: async () => await file?.close(),
+        });
     }
 
     /** @inheritdoc */

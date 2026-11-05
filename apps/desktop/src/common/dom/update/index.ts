@@ -3,7 +3,6 @@ import type {f64} from '@threema/ts-utils/float/f64';
 
 import type {EarlyBackendServicesThatDontRequireConfig} from '~/common/backend';
 import {STATIC_CONFIG} from '~/common/config';
-import {adapter, ReadableStream, TransformStream, type WritableStream} from '~/common/dom/streams';
 import type {Logger} from '~/common/logging';
 import {isNodeError} from '~/common/node/utils';
 import type {AutoAppUpdateFailedDialogContext} from '~/common/system-dialog';
@@ -369,21 +368,11 @@ export class Updater {
         });
 
         // Create `WritableStream` that writes to the temp file storage.
-        const writeToTempFileStream = (await this._services.tempFile.createWritableStream(
-            relativePath,
-        )) as WritableStream<Uint8Array>;
+        const writeToTempFileStream =
+            await this._services.tempFile.createWritableStream(relativePath);
 
         // Pipe the downloaded content to the file and measure progress.
-        //
-        // Note: `response.body` is a *native* `ReadableStream`, while the writable stream returned
-        // by the temp file storage is a polyfilled one. Because both ends of a pipe must stem from
-        // the same implementation, the response body is wrapped into a polyfilled
-        // `ReadableStream` first.
-        const wrappedResponseBody = adapter.createReadableStreamWrapper(
-            // TODO(DESK-814): Remove the cast
-            ReadableStream as adapter.ReadableStreamLikeConstructor,
-        )(response.body) as unknown as ReadableStream<Uint8Array>;
-        await wrappedResponseBody
+        await response.body
             .pipeThrough(progressMeasurementTransformStream)
             .pipeTo(writeToTempFileStream)
             .catch(async (error: unknown) => {

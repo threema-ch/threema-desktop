@@ -66,7 +66,6 @@
   "dependencies": {
     "@badrap/valita": "catalog:",
     "@bufbuild/protobuf": "^2.0.0",
-    "@mattiasbuelens/web-streams-adapter": "0.1.0",
     "@rtcstats/rtcstats-js": "2.4.0",
     "@sentry/browser": "9.39.0",
     "@threema/branding": "workspace:*",
@@ -101,8 +100,7 @@
     "tailwind-variants": "catalog:",
     "ts-events": "3.4.1",
     "ts-sql-query": "1.67.0",
-    "tweetnacl": "catalog:",
-    "web-streams-polyfill": "~4.3.0"
+    "tweetnacl": "catalog:"
   },
   "electron": {
     "external": [

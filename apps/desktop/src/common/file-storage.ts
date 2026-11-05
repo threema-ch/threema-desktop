@@ -11,7 +11,6 @@ import type {WeakOpaque} from '@threema/ts-utils/meta/newtype';
 
 import type {ServicesForBackend} from '~/common/backend';
 import type {CryptoBackend} from '~/common/crypto';
-import type {adapter} from '~/common/dom/streams';
 import {TransferTag} from '~/common/enum';
 import {BaseError, type BaseErrorOptions, extractErrorMessage} from '~/common/error';
 import {TRANSFER_HANDLER} from '~/common/index';
@@ -66,7 +65,7 @@ export interface TempFileStorage {
      */
     readonly createWritableStream: (
         relativePath: string | string[],
-    ) => Promise<adapter.WritableStreamLike<Uint8Array>>;
+    ) => Promise<WritableStream<Uint8Array>>;
     /**
      * Clear all items currently stored in the temp directory or inside subdirectory.
      *

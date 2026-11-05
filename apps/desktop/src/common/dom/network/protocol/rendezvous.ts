@@ -8,13 +8,6 @@ import {
     createWebSocketStream,
     type WebSocketEventWrapperStreamOptions,
 } from '~/common/dom/network/transport/websocket';
-import {
-    type BidirectionalStream,
-    ReadableStream,
-    TransformStream,
-    WritableStream,
-    type WritableStreamDefaultWriter,
-} from '~/common/dom/streams';
 import {RendezvousCloseCode, TransferTag} from '~/common/enum';
 import {BaseError, RendezvousCloseError} from '~/common/error';
 import {TRANSFER_HANDLER} from '~/common/index';
@@ -36,7 +29,7 @@ import {AbortRaiser} from '~/common/utils/signal';
 export type PathId = u32;
 
 /** A Rendezvous Path is a bidirectional byte stream. */
-interface SinglePath extends BidirectionalStream<Uint8Array, ReadonlyUint8Array> {
+interface SinglePath extends ReadableWritablePair<Uint8Array, ReadonlyUint8Array> {
     /**
      * Rendezvous Path ID.
      */
@@ -141,7 +134,7 @@ class WebSocketPath implements SinglePath {
  */
 class MultiplexedPath
     implements
-        BidirectionalStream<
+        ReadableWritablePair<
             readonly [pid: PathId, frame: Uint8Array],
             readonly [pid: PathId, frame: ReadonlyUint8Array]
         >
@@ -335,7 +328,7 @@ export class RendezvousProtocolError extends BaseError {
     public [TRANSFER_HANDLER] = RENDEZVOUS_PROTOCOL_ERROR_TRANSFER_HANDLER;
 }
 
-export class RendezvousConnection implements BidirectionalStream<Uint8Array, ReadonlyUint8Array> {
+export class RendezvousConnection implements ReadableWritablePair<Uint8Array, ReadonlyUint8Array> {
     public readonly readable: ReadableStream<Uint8Array>;
     public readonly writable: WritableStream<ReadonlyUint8Array>;
 

@@ -37,7 +37,6 @@ LICENSE_FILES=(
     'tweetnacl' 'apps/desktop/node_modules/tweetnacl/LICENSE'
     'twemoji' '.licenses/twemoji'
     'valita' 'apps/desktop/node_modules/@badrap/valita/LICENSE'
-    'web-streams-adapter' 'apps/desktop/node_modules/@mattiasbuelens/web-streams-adapter/LICENSE.md'
 )
 FILE="$REPO_ROOT/LICENSE-3RD-PARTY.txt"
 

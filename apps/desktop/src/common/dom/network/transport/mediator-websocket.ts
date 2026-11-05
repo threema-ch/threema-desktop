@@ -5,7 +5,6 @@ import {bytesToHex} from '@threema/ts-utils/conversion/bytes-to-hex';
 import {ResolvablePromise} from '@threema/ts-utils/promise/resolvable-promise';
 
 import type {MediatorPipe, MediatorTransport} from '~/common/dom/network';
-import {type BidirectionalStream, TransformStream} from '~/common/dom/streams';
 import {ProtocolError} from '~/common/error';
 import {CloseCode, type CloseInfo} from '~/common/network';
 import * as protobuf from '~/common/network/protobuf';
@@ -54,7 +53,7 @@ export class MediatorWebSocketTransport implements MediatorTransport {
         info: MediatorWebSocketTransportContext,
         options: WebSocketEventWrapperStreamOptions,
         applyMediatorStreamPipeline: (
-            stream: BidirectionalStream<ArrayBuffer, AllowSharedBufferSource>,
+            stream: ReadableWritablePair<ArrayBuffer, AllowSharedBufferSource>,
         ) => MediatorPipe,
     ) {
         // Encode `ClientUrlInfo` to hex
@@ -89,7 +88,7 @@ export class MediatorWebSocketTransport implements MediatorTransport {
 
     private async _createConnection(
         applyMediatorStreamPipeline: (
-            stream: BidirectionalStream<ArrayBuffer, AllowSharedBufferSource>,
+            stream: ReadableWritablePair<ArrayBuffer, AllowSharedBufferSource>,
         ) => MediatorPipe,
     ): Promise<MediatorPipe> {
         // Wait until the underlying WebSocket is connected
