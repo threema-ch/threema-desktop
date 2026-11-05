@@ -1,8 +1,4 @@
-use std::{
-    cmp::min,
-    io::{Error, ErrorKind},
-    time::Duration,
-};
+use std::{cmp::min, io::Error, time::Duration};
 
 use sysinfo::{Pid, System};
 use tokio::time::sleep;
@@ -25,13 +21,10 @@ pub async fn wait_with_retry_backoff_for_pid_exit(
             Some(_) => {
                 attempts += 1;
                 if attempts >= max_retries {
-                    return Err(Error::new(
-                        ErrorKind::Other,
-                        format!(
-                            "Failed waiting for process exit after {} attempts",
-                            attempts
-                        ),
-                    ));
+                    return Err(Error::other(format!(
+                        "Failed waiting for process exit after {} attempts",
+                        attempts
+                    )));
                 }
             }
             None => {

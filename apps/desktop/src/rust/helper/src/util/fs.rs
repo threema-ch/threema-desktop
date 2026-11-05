@@ -17,7 +17,7 @@ use objc2_security::{
     SecStaticCodeCreateWithPath,
 };
 use std::{
-    io::{Error, ErrorKind},
+    io::Error,
     mem::MaybeUninit,
     path::{Path, PathBuf},
     ptr::{self, NonNull},
@@ -58,8 +58,7 @@ pub fn replace_app_atomic(
 /// Validates whether the given application bundle at `app_path` fulfills the specified code
 /// signature requirement string.
 fn validate_app_code_signature(app_path: &Path, requirement: &str) -> Result<(), Error> {
-    let app_path = CFString::from_str(app_path.to_str().ok_or(Error::new(
-        ErrorKind::Other,
+    let app_path = CFString::from_str(app_path.to_str().ok_or(Error::other(
         "Failed to create \"CFString\" from the given app_path",
     ))?);
     // Safety: Follows the "Create rule", and thus returns a `CFRetained<_>` owned by the caller,
@@ -72,10 +71,7 @@ fn validate_app_code_signature(app_path: &Path, requirement: &str) -> Result<(),
             false,
         )
     }
-    .ok_or(Error::new(
-        ErrorKind::Other,
-        "Failed to create CFURL from path",
-    ))?;
+    .ok_or(Error::other("Failed to create CFURL from path"))?;
 
     // Create a SecStaticCode reference from the app path.
     let mut static_code = MaybeUninit::<*mut SecStaticCode>::uninit();
@@ -95,7 +91,7 @@ fn validate_app_code_signature(app_path: &Path, requirement: &str) -> Result<(),
             "SecStaticCodeCreateWithPath failed with code: {}",
             status_static_code
         );
-        return Err(Error::new(ErrorKind::Other, error));
+        return Err(Error::other(error));
     }
     // Safety: `static_code` is expected to be initialized at this point and can be retained without
     // additional checks. `CFRetained<_>` implements the `Drop` trait to release the object.
@@ -154,16 +150,14 @@ fn replace_directory_atomic(
     let file_manager = unsafe { NSFileManager::defaultManager() };
 
     // Get `NSURL`s for the given directory paths.
-    let source_path_str = source_path.to_str().ok_or(Error::new(
-        ErrorKind::Other,
+    let source_path_str = source_path.to_str().ok_or(Error::other(
         "Could not convert \"source_path\" to a \"&str\"",
     ))?;
     // Safety: Marked `unsafe` due to FFI. Returns `Retained`, which implements the `Drop`
     // trait to release the object.
     let source_url =
         unsafe { NSURL::fileURLWithPath_isDirectory(&NSString::from_str(source_path_str), true) };
-    let destination_path_str = destination_path.to_str().ok_or(Error::new(
-        ErrorKind::Other,
+    let destination_path_str = destination_path.to_str().ok_or(Error::other(
         "Could not convert \"destination_path\" to a \"&str\"",
     ))?;
     // Safety: Marked `unsafe` due to FFI. Returns `Retained`, which implements the `Drop`
@@ -195,7 +189,7 @@ fn replace_directory_atomic(
             true,
         )
     }
-    .map_err(|error| Error::new(ErrorKind::Other, error.to_string()))?;
+    .map_err(|error| Error::other(error.to_string()))?;
     // Create URL for item inside of the created temp directory.
     //
     // Safety: Marked `unsafe` due to FFI. Returns `Retained`, which implements the `Drop`
@@ -204,29 +198,19 @@ fn replace_directory_atomic(
         temp_url.URLByAppendingPathComponent(&NSString::from_str(
             destination_path
                 .file_name()
-                .ok_or(Error::new(
-                    ErrorKind::Other,
+                .ok_or(Error::other(
                     "Could not get file name from the given \"destination_path\"",
                 ))?
                 .to_str()
-                .ok_or(Error::new(
-                    ErrorKind::Other,
-                    "Could not convert file name to a \"&str\"",
-                ))?,
+                .ok_or(Error::other("Could not convert file name to a \"&str\""))?,
         ))
     }
-    .ok_or(Error::new(
-        ErrorKind::Other,
-        "Could not create \"temp_item_url\"",
-    ))?;
+    .ok_or(Error::other("Could not create \"temp_item_url\""))?;
     // Safety: Marked `unsafe` due to FFI. Returns `Retained`, which implements the `Drop`
     // trait to release the object.
     let temp_item_path = unsafe { temp_item_url.path() }
         .map(|value| PathBuf::from(&value.to_string()))
-        .ok_or(Error::new(
-            ErrorKind::Other,
-            "Failed to convert from \"NSURL\" to \"Path\"",
-        ))?;
+        .ok_or(Error::other("Failed to convert from \"NSURL\" to \"Path\""))?;
     println!(
         "Created temporary directory for item at path: {}",
         temp_item_path.display()
@@ -237,7 +221,7 @@ fn replace_directory_atomic(
     // Safety: Marked `unsafe` due to FFI. Returns `Retained`, which implements the `Drop` trait to
     // release the object. Input arguments use `Retained` as well.
     unsafe { file_manager.copyItemAtURL_toURL_error(&source_url, &temp_item_url) }
-        .map_err(|error| Error::new(ErrorKind::Other, error.to_string()))?;
+        .map_err(|error| Error::other(error.to_string()))?;
 
     // Override the temporary item's `CFFileSecurity` properties using the ones obtained earlier
     // from the original item.
@@ -250,10 +234,7 @@ fn replace_directory_atomic(
     if is_quarantined {
         println!("Removing quarantine attribute of item in temporary directory");
         remove_quarantine_attribute(&temp_item_path, true).map_err(|error| {
-            Error::new(
-                ErrorKind::Other,
-                format!("Failed to remove quarantine attribute: {}", error),
-            )
+            Error::other(format!("Failed to remove quarantine attribute: {}", error))
         })?;
         println!("Successfully removed quarantine attribute");
     }
@@ -273,7 +254,7 @@ fn replace_directory_atomic(
             None,
         )
     }
-    .map_err(|error| Error::new(ErrorKind::Other, error.to_string()))
+    .map_err(|error| Error::other(error.to_string()))
 }
 
 /// Retrieves details about the file security properties in the given `cf_file_security` object.
@@ -299,10 +280,7 @@ fn extract_file_security_details(
         });
     }
 
-    Err(Error::new(
-        ErrorKind::Other,
-        "Failed to extract file security details",
-    ))
+    Err(Error::other("Failed to extract file security details"))
 }
 
 /// Retrieves a copy of the file system object's security information at the given `url` as a
@@ -310,11 +288,9 @@ fn extract_file_security_details(
 fn copy_cf_file_security(url: &CFRetained<CFURL>) -> Result<CFRetained<CFFileSecurity>, Error> {
     // Safety: Marked `unsafe` due to FFI. Output is `CFRetained<_>`, which implements the `Drop`
     // trait to release the object.
-    let mut file_security =
-        unsafe { CFFileSecurityCreate(kCFAllocatorDefault) }.ok_or(Error::new(
-            ErrorKind::Other,
-            "CFFileSecurityCreate failed with error: unknown",
-        ))?;
+    let mut file_security = unsafe { CFFileSecurityCreate(kCFAllocatorDefault) }.ok_or(
+        Error::other("CFFileSecurityCreate failed with error: unknown"),
+    )?;
     let mut error: *mut CFError = ptr::null_mut();
     // Safety: The input `url` is `CFRetained<_>`. The resource we want to copy is of type
     // `CFFileSecurity`, as indicated by `kCFURLFileSecurityKey`. The function follows the "Create
@@ -372,8 +348,7 @@ fn override_directory_owner_and_group_recursive(
             None,
         )
     }
-    .ok_or(Error::new(
-        ErrorKind::Other,
+    .ok_or(Error::other(
         "CFURLEnumeratorCreateForDirectoryURL failed with error: unknown",
     ))?;
 
@@ -412,10 +387,7 @@ fn override_directory_owner_and_group_recursive(
                 if let Some(value) = unsafe { CFURLGetString(&url) } {
                     println!("Overriding owner and group of file at URL: {}", value);
                 } else {
-                    return Err(Error::new(
-                        ErrorKind::Other,
-                        "CFURLGetString failed with error: unknown",
-                    ));
+                    return Err(Error::other("CFURLGetString failed with error: unknown"));
                 }
 
                 override_owner_and_group(&url, cf_file_security)?
@@ -434,10 +406,10 @@ fn override_directory_owner_and_group_recursive(
             }
             _ => {
                 // Unknown result.
-                return Err(Error::new(
-                    ErrorKind::Other,
-                    format!("Unknown enumerator result: {:?}", result),
-                ));
+                return Err(Error::other(format!(
+                    "Unknown enumerator result: {:?}",
+                    result
+                )));
             }
         }
     }
@@ -461,7 +433,7 @@ fn override_owner_and_group(
     let success_set_group =
         unsafe { CFFileSecuritySetGroup(&current_file_security, new_file_security_details.group) };
     if !success_set_owner || !success_set_group {
-        return Err(Error::new(ErrorKind::Other, "Failed to set owner or group"));
+        return Err(Error::other("Failed to set owner or group"));
     }
 
     // Override the file's `CFFileSecurity` with the modified copy.

@@ -1,7 +1,4 @@
-use std::{
-    io::{Error, ErrorKind},
-    ptr,
-};
+use std::{io::Error, ptr};
 
 use objc2::{rc::Retained, Message};
 use objc2_core_foundation::{
@@ -33,7 +30,7 @@ pub unsafe fn error_from_cf_error(cf_error: Option<&CFError>, operation_name: &s
         })
         .unwrap_or(format!("{} failed with error: unknown", operation_name));
 
-    Error::new(ErrorKind::Other, error)
+    Error::other(error)
 }
 
 /// Marker trait indicating that a Foundation type can be toll-free bridged to a Core Foundation

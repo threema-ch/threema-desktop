@@ -120,10 +120,10 @@ async fn handle_client(mut client_connection_stream: UnixStream) -> Result<(), E
     if let Err(error) =
         client_matches_code_signature_requirement(&client_connection_stream, SM_AUTHORIZED_CLIENTS)
     {
-        return Err(Error::new(
-            ErrorKind::Other,
-            format!("Client code signing validation failed: {}", error),
-        ));
+        return Err(Error::other(format!(
+            "Client code signing validation failed: {}",
+            error
+        )));
     };
 
     loop {

@@ -2,7 +2,7 @@
 
 use std::{
     ffi::CString,
-    io::{Error, ErrorKind},
+    io::Error,
     mem::MaybeUninit,
     os::fd::{FromRawFd, OwnedFd},
     ptr,
@@ -77,7 +77,7 @@ pub fn client_matches_code_signature_requirement(
             status_sec_code
         );
 
-        return Err(Error::new(ErrorKind::Other, error));
+        return Err(Error::other(error));
     }
     // Safety: `sec_code` is expected to be initialized at this point and can be retained without
     // additional checks. `CFRetained<_>` implements the `Drop` trait to release the object.
@@ -135,19 +135,16 @@ pub fn unix_listener_for_socket_name(name: &CString) -> Result<UnixListener, Err
             None => "Unknown socket error".to_string(),
         };
 
-        return Err(Error::new(ErrorKind::Other, error));
+        return Err(Error::other(error));
     }
 
     match file_descriptor_count {
         0 => {
             // No file descriptor. Return an error.
-            Err(Error::new(
-                ErrorKind::Other,
-                format!(
-                    "Launchd socket \"{}\" not found",
-                    name.to_str().unwrap_or("unknown"),
-                ),
-            ))
+            Err(Error::other(format!(
+                "Launchd socket \"{}\" not found",
+                name.to_str().unwrap_or("unknown"),
+            )))
         }
         1 => {
             // Get first (and only) file descriptor, and create a listener.
@@ -176,14 +173,11 @@ pub fn unix_listener_for_socket_name(name: &CString) -> Result<UnixListener, Err
                 }
             }
 
-            Err(Error::new(
-                ErrorKind::Other,
-                format!(
-                    "Launchd socket \"{}\" must be unique, but found {} sockets",
-                    name.to_str().unwrap_or("unknown"),
-                    n
-                ),
-            ))
+            Err(Error::other(format!(
+                "Launchd socket \"{}\" must be unique, but found {} sockets",
+                name.to_str().unwrap_or("unknown"),
+                n
+            )))
         }
     }
 }

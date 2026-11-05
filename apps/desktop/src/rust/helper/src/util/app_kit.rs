@@ -1,7 +1,4 @@
-use std::{
-    io::{Error, ErrorKind},
-    path::Path,
-};
+use std::{io::Error, path::Path};
 
 use block2::RcBlock;
 use objc2_app_kit::{NSRunningApplication, NSWorkspace, NSWorkspaceOpenConfiguration};
@@ -9,10 +6,9 @@ use objc2_foundation::{NSError, NSString, NSURL};
 
 /// Launch the app package at the given `path`.
 pub fn launch_app(app_path: &Path) -> Result<(), Error> {
-    let app_path_str = app_path.to_str().ok_or(Error::new(
-        ErrorKind::Other,
-        "Could not convert \"app_path\" to a \"&str\"",
-    ))?;
+    let app_path_str = app_path
+        .to_str()
+        .ok_or(Error::other("Could not convert \"app_path\" to a \"&str\""))?;
 
     // Safety: Marked `unsafe` due to FFI. Returns `Retained`, which implements the `Drop` trait to
     // release the object.

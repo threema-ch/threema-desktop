@@ -12,7 +12,7 @@
 //! is sandboxed and rewrite the paths accordingly.
 
 use std::{
-    io::{Error, ErrorKind},
+    io::Error,
     os::windows::ffi::OsStrExt,
     path::{Path, PathBuf},
 };
@@ -51,11 +51,11 @@ pub fn validate_and_install_latest_predownloaded_update(
     let temp_update_directory = profile_directory.join("temp").join("update");
     let mut msix = find_files_by_extension_in(&temp_update_directory, "msix")
         .first()
-        .ok_or(Error::new(ErrorKind::Other, "No MSIX file found"))?
+        .ok_or(Error::other("No MSIX file found"))?
         .to_owned();
     let mut checksum = find_files_by_extension_in(&temp_update_directory, "sha256")
         .first()
-        .ok_or(Error::new(ErrorKind::Other, "No checksum file found"))?
+        .ok_or(Error::other("No checksum file found"))?
         .to_owned();
 
     // Check whether the MSIX package was downloaded to the sandboxed location, and adjust the path
@@ -87,14 +87,14 @@ pub fn validate_and_install_latest_predownloaded_update(
 
     // Validate MSIX installer against the checksum.
     if let Err(e) = validate_file_hash(msix.as_path(), checksum.as_path()) {
-        return Err(Error::new(ErrorKind::Other, e));
+        return Err(Error::other(e));
     }
     print_log!("MSIX checksum validation successful");
 
     print_log!("Requesting install of package");
     install_msix_package(msix.as_path())
         .map(|_result| ())
-        .map_err(|error| Error::new(ErrorKind::Other, error))
+        .map_err(|error| Error::other(error))
 }
 
 /// Returns whether a file or directory exists at the given path.
@@ -118,7 +118,7 @@ fn get_sandbox_aware_path_of(path: &Path) -> Result<PathBuf, Error> {
     // Get the subpath relative to `%APPDATA%`.
     let relative_path = path
         .strip_prefix(get_windows_appdata_dir())
-        .map_err(|error| Error::new(ErrorKind::Other, error.to_string()))?;
+        .map_err(|error| Error::other(error.to_string()))?;
 
     get_persistent_sandbox_app_data_base_dir().map(|value| value.join(relative_path))
 }
