@@ -110,6 +110,7 @@ export const BUILD_TARGETS = /** @type {const} */ (['cli', 'electron']);
  * Build variants:
  * - consumer: The regular Threema application for private end users
  * - work: Application for Threema Work customers
+ * - custom: Custom Build for Threema OnPrem customers
  */
 export const BUILD_VARIANTS = /** @type {const} */ (['consumer', 'work', 'custom']);
 
