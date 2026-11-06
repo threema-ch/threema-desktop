@@ -4,5 +4,10 @@
     "lib": ["esnext"],
     "types": ["@threema/ts-config/url", "chai", "mocha"]
   },
-  "include": ["../../../common/vite-client.d.ts", "../../common/chai.d.ts", "**/*.ts"]
+  "include": [
+    "../../../common/unsafe-dom-globals.d.ts",
+    "../../../common/vite-client.d.ts",
+    "../../common/chai.d.ts",
+    "**/*.ts"
+  ]
 }

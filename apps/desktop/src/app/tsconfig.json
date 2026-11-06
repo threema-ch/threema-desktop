@@ -1,7 +1,7 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    "lib": ["dom", "esnext"],
+    "lib": ["dom", "dom.asynciterable", "esnext"],
     "types": ["svelte"],
     // Needed for vite-tsconfig-paths to handle paths from non-TS files
     // (such as Svelte components)

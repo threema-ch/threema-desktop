@@ -8,6 +8,6 @@
     // overridden (even though they are not actually built in-place anyway).
     "outDir": "../../build/common"
   },
-  "include": ["vite-client.d.ts", "**/*.ts"],
+  "include": ["unsafe-dom-globals.d.ts", "vite-client.d.ts", "**/*.ts"],
   "exclude": ["dom/**", "node/**"]
 }

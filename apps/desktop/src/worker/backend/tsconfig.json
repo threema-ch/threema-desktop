@@ -4,6 +4,10 @@
     "lib": ["esnext", "webworker"],
     "types": []
   },
-  "include": ["../../common/dom/vite-client.d.ts", "**/*.ts"],
+  "include": [
+    "../../common/unsafe-dom-globals.d.ts",
+    "../../common/dom/vite-client.d.ts",
+    "**/*.ts"
+  ],
   "exclude": ["electron/**"]
 }

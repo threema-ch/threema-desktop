@@ -8,5 +8,9 @@
     // overridden (even though they are not actually built in-place anyway).
     "outDir": "../../../../build/worker/backend/electron"
   },
-  "include": ["../../../common/dom/vite-client.d.ts", "**/*.ts"]
+  "include": [
+    "../../../common/unsafe-dom-globals.d.ts",
+    "../../../common/dom/vite-client.d.ts",
+    "**/*.ts"
+  ]
 }

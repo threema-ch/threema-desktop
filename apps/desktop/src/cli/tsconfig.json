@@ -8,5 +8,5 @@
     // (even though they are not actually built in-place anyway).
     "outDir": "../../build/cli"
   },
-  "include": ["../common/vite-client.d.ts", "**/*.ts"]
+  "include": ["../common/unsafe-dom-globals.d.ts", "../common/vite-client.d.ts", "**/*.ts"]
 }
