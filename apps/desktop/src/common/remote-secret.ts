@@ -1,6 +1,12 @@
 import type {RemoteSecretMonitorError, RemoteSecretSetupError} from '@threema/libthreema-wasm';
 
 /**
+ * Whether the current build supports Remote Secret (i.e. is a Work build).
+ */
+export const SUPPORTS_REMOTE_SECRET =
+    import.meta.env.BUILD_VARIANT === 'work' || import.meta.env.BUILD_VARIANT === 'custom';
+
+/**
  * Error type emitted by the `libthreema` _Remote Secret Monitor / Activate / Deactivate Steps_.
  */
 export type RemoteSecretErrorType =

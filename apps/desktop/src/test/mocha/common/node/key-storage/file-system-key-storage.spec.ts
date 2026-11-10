@@ -43,6 +43,7 @@ import {
     encodeAndEncryptLatestIntermediateKeyStorage,
     encodeLatestOuterKeyStorage,
 } from '~/common/node/key-storage/helpers';
+import {SUPPORTS_REMOTE_SECRET} from '~/common/remote-secret';
 import {KiB} from '~/common/types';
 import {assertError} from '~/common/utils/assert';
 import chaiByteEqual from '~/test/common/plugins/byte-equal';
@@ -54,7 +55,6 @@ import {
     FakeRemoteSecretServer,
     initLibthreemaForTests,
     installSelfGlobal,
-    SUPPORTS_REMOTE_SECRET,
 } from '~/test/mocha/common/libthreema-test-helpers';
 
 const {expect} = chai.use(chaiByteEqual);

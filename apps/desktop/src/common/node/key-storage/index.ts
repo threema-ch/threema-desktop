@@ -30,6 +30,7 @@ import {
     migrateFromDeprecatedKeyStorageFileBytes,
     readOrMigrateFromKeyStorageFileBytes,
 } from '~/common/node/key-storage/migration';
+import {SUPPORTS_REMOTE_SECRET} from '~/common/remote-secret';
 import {PROXY_HANDLER} from '~/common/utils/endpoint';
 import {pick} from '~/common/utils/object';
 import {WritableStore, type IQueryableStore} from '~/common/utils/store';
@@ -48,8 +49,6 @@ import {
 } from './helpers';
 
 const SUPPORTS_ONPREM_CONFIG = import.meta.env.BUILD_ENVIRONMENT === 'onprem';
-const SUPPORTS_REMOTE_SECRET_DATA =
-    import.meta.env.BUILD_VARIANT === 'work' || import.meta.env.BUILD_VARIANT === 'custom';
 const SUPPORTS_WORK_CREDENTIALS =
     import.meta.env.BUILD_VARIANT === 'work' || import.meta.env.BUILD_VARIANT === 'custom';
 
@@ -103,7 +102,7 @@ export class FileSystemKeyStorage implements KeyStorage {
     public get isRemoteSecretEncrypted(): boolean {
         this._ensureInitialized();
 
-        if (!SUPPORTS_REMOTE_SECRET_DATA) {
+        if (!SUPPORTS_REMOTE_SECRET) {
             return false;
         }
 
@@ -124,7 +123,7 @@ export class FileSystemKeyStorage implements KeyStorage {
 
     /** @inheritdoc */
     public get remoteSecretDataStore(): IQueryableStore<KeyStorageRemoteSecretDataStoreData> {
-        if (!SUPPORTS_REMOTE_SECRET_DATA) {
+        if (!SUPPORTS_REMOTE_SECRET) {
             throw new KeyStorageError(
                 'internal-error',
                 `Read error (remoteSecretData): Remote secret not supported in ${import.meta.env.BUILD_FLAVOR}`,
@@ -578,7 +577,7 @@ export class FileSystemKeyStorage implements KeyStorage {
     }
 
     private _setRemoteSecretDataStoreData(value: KeyStorageRemoteSecretDataStoreData): void {
-        if (!SUPPORTS_REMOTE_SECRET_DATA && value !== undefined) {
+        if (!SUPPORTS_REMOTE_SECRET && value !== undefined) {
             throw new Error(
                 'Not allowed to set remote secret store to a value other than undefined in non-Work builds',
             );

@@ -10,6 +10,7 @@ import type {
     RemoteSecretAuthenticationToken,
 } from '~/common/network/types';
 import type {RawClientKey} from '~/common/network/types/keys';
+import {SUPPORTS_REMOTE_SECRET} from '~/common/remote-secret';
 import type {SystemDialogHandle} from '~/common/system-dialog';
 import {assert, unwrap} from '~/common/utils/assert';
 import type {Remote} from '~/common/utils/endpoint';
@@ -22,7 +23,7 @@ export async function handleRemoteSecretMdmParameterChange(
     thRemoteSecretSet: boolean | undefined,
 ): Promise<void> {
     const log = services.logging.logger('remote-secret-mdm-parameter-change');
-    if (import.meta.env.BUILD_VARIANT !== 'work' && import.meta.env.BUILD_VARIANT !== 'custom') {
+    if (!SUPPORTS_REMOTE_SECRET) {
         log.warn('Remote Secret MDM parameter was set in a non-Work or -OnPrem build');
         return;
     }

@@ -22,16 +22,6 @@ const LIBTHREEMA_WASM_PATH = path.join(
     'node_modules/@threema/libthreema-wasm/libs/libthreema/build/wasm/web/libthreema_bg.wasm',
 );
 
-/**
- * Whether the current build supports Remote Secret (i.e. is a Work build).
- *
- * Note: `BUILD_VARIANT` is statically replaced by Vite at build time and is not read from the
- * environment at runtime, so it does not need to be declared in the turbo config.
- */
-export const SUPPORTS_REMOTE_SECRET =
-    // eslint-disable-next-line turbo/no-undeclared-env-vars
-    import.meta.env.BUILD_VARIANT === 'work' || import.meta.env.BUILD_VARIANT === 'custom';
-
 let libthreemaInitialized = false;
 
 /**
