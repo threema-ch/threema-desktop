@@ -20,6 +20,9 @@ variables:
   FF_DISABLE_UMASK_FOR_DOCKER_EXECUTOR: 'true'
   # Clone the repository from scratch for every job.
   GIT_STRATEGY: clone
+  # Shallow clone. Nothing in the pipeline needs git history, only `HEAD` (e.g. for the short git
+  # revision embedded in sandbox builds).
+  GIT_DEPTH: '1'
   # Clone git repository recursively.
   GIT_SUBMODULE_STRATEGY: recursive
   NODE_VERSION: '24.22.1'
@@ -644,8 +647,10 @@ coverage:desktop:consumer-sandbox:
     set -euo pipefail
     export THREEMA_PROTOCOLS_DIR="${CI_PROJECT_DIR}/.protocols/threema-protocols"
     rm -rf "${THREEMA_PROTOCOLS_DIR}"
+    # Partial clone without blobs: The generate scripts check out a pinned commit, which fetches
+    # only the blobs of that commit.
     bash scripts/run-with-retry.sh --retries 3 --delay 15 -- \
-      git clone "https://gitlab-ci-token:${CI_JOB_TOKEN}@${THREEMA_PROTOCOLS_REPO}" "${THREEMA_PROTOCOLS_DIR}"
+      git clone --filter=blob:none --no-checkout "https://gitlab-ci-token:${CI_JOB_TOKEN}@${THREEMA_PROTOCOLS_REPO}" "${THREEMA_PROTOCOLS_DIR}"
 
 # Clone `structbuf-typescript`. Exports `STRUCTBUF_TYPESCRIPT_BIN` for the script section.
 .linux_structbuf_typescript_before_script: &linux_structbuf_typescript_before_script
@@ -654,8 +659,9 @@ coverage:desktop:consumer-sandbox:
     STRUCTBUF_TYPESCRIPT_DIR="${CI_PROJECT_DIR}/.protocols/structbuf-typescript"
     STRUCTBUF_TYPESCRIPT_REF="$(node -p "require('./packages/protocol/package.json').pins['structbuf-typescript']")"
     rm -rf "${STRUCTBUF_TYPESCRIPT_DIR}"
+    # Partial clone without blobs: Only the blobs of the pinned commit are fetched on checkout.
     bash scripts/run-with-retry.sh --retries 3 --delay 15 -- \
-      git clone "https://gitlab-ci-token:${CI_JOB_TOKEN}@${STRUCTBUF_TYPESCRIPT_REPO}" "${STRUCTBUF_TYPESCRIPT_DIR}"
+      git clone --filter=blob:none --no-checkout "https://gitlab-ci-token:${CI_JOB_TOKEN}@${STRUCTBUF_TYPESCRIPT_REPO}" "${STRUCTBUF_TYPESCRIPT_DIR}"
     git -C "${STRUCTBUF_TYPESCRIPT_DIR}" checkout "${STRUCTBUF_TYPESCRIPT_REF}"
     bash scripts/run-with-retry.sh --retries 3 --delay 15 -- \
       npm --prefix "${STRUCTBUF_TYPESCRIPT_DIR}" ci
