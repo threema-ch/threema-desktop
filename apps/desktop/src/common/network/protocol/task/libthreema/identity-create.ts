@@ -27,6 +27,13 @@ export class IdentityCreateTask implements LibthreemaTask<Promise<CreateIdentity
             flavor: this._getFlavor(),
         });
     }
+
+    /**
+     * Run the task until a new identity has been created.
+     *
+     * @throws If libthreema fails to (de)serialize a value passed across the WASM boundary, or if
+     *   the task ends in an error state.
+     */
     public async run(): Promise<CreateIdentityResult> {
         for (;;) {
             const pollResult = this._libthreemaTask.poll();
@@ -49,8 +56,10 @@ export class IdentityCreateTask implements LibthreemaTask<Promise<CreateIdentity
                     }
                 }
                 case 'error':
+                    // Note: Once in an error state, polling again would yield the same error
+                    // forever, so we must bail out here.
                     this._log.error(`Create identity task error: '${pollResult.value.type}'`);
-                    break;
+                    throw new Error(`Create identity task error: '${pollResult.value.type}'`);
                 default:
                     unreachable(pollResult);
             }
