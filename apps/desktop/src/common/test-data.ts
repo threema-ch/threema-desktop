@@ -2,7 +2,6 @@ import * as v from '@badrap/valita';
 import type {ClientInfo} from '@threema/libthreema-wasm';
 import {bytesToHex} from '@threema/ts-utils/conversion/bytes-to-hex';
 import {hexToBytes} from '@threema/ts-utils/conversion/hex-to-bytes';
-import {ensureU8} from '@threema/ts-utils/integer/u8';
 
 import type {LoggerFactory} from '~/common/logging';
 import {IdentityCreateTask} from '~/common/network/protocol/task/libthreema/identity-create';
@@ -51,10 +50,7 @@ export async function generateTestData(
 
     const task = new IdentityCreateTask(clientInfo, logging);
     const identity = await task.run();
-
-    const serverGroup = ensureServerGroup(
-        bytesToHex(Uint8Array.of(ensureU8(identity.serverGroup))),
-    );
+    const serverGroup = ensureServerGroup(identity.serverGroup);
 
     return {
         profile: {
