@@ -18,7 +18,9 @@ import {
     type IdentityString,
 } from '~/common/network/types';
 import type {RawClientKey} from '~/common/network/types/keys';
-import {assertUnreachable, unreachable} from '~/common/utils/assert';
+import type {RemoteSecretErrorType} from '~/common/remote-secret';
+import {unreachable} from '~/common/utils/assert';
+import {eternalPromise} from '~/common/utils/promise';
 
 export class RemoteSecretCreateTask
     implements LibthreemaTask<Promise<KeyStorageRemoteSecretWriteData>>
@@ -43,14 +45,23 @@ export class RemoteSecretCreateTask
     }
     public async run(): Promise<KeyStorageRemoteSecretWriteData> {
         for (;;) {
-            const pollResult = this._libthreemaTask.poll();
+            let pollResult: libthreema.RemoteSecretCreatePollResult;
+            try {
+                pollResult = this._libthreemaTask.poll();
+            } catch (error) {
+                return await this._handleException(error);
+            }
             switch (pollResult.type) {
                 case 'create-loop': {
                     const instruction = pollResult.value;
                     switch (instruction.type) {
                         case 'instruction': {
                             const result = await doRequest(instruction.value, this._log);
-                            this._libthreemaTask.response(result);
+                            try {
+                                this._libthreemaTask.response(result);
+                            } catch (error) {
+                                return await this._handleException(error);
+                            }
                             continue;
                         }
                         case 'done':
@@ -67,16 +78,24 @@ export class RemoteSecretCreateTask
                     }
                 }
                 case 'error':
-                    await this._handleError(pollResult.value).catch(assertUnreachable);
-                    continue;
+                    return await this._handleError(pollResult.value.type);
                 default:
                     unreachable(pollResult);
             }
         }
     }
 
-    private async _handleError(error: libthreema.RemoteSecretSetupError): Promise<void> {
-        this._log.error(`Remote Secret create error: '${error.type}'`);
-        await this._services.electron.remoteSecretErrorRestartApp(error.type);
+    private async _handleException(error: unknown): Promise<never> {
+        this._log.error('libthreema threw unexpectedly', error);
+        return await this._handleError('unknown');
+    }
+
+    private async _handleError(errorType: RemoteSecretErrorType): Promise<never> {
+        this._log.error(`Remote Secret create error: '${errorType}'`);
+        await this._services.electron.remoteSecretErrorRestartApp(errorType);
+
+        // Wait for the main process to exit the app. Returning here would race with
+        // `electron.app.exit()`.
+        return unreachable(await eternalPromise());
     }
 }

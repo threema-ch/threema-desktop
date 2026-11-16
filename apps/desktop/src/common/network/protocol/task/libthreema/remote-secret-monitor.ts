@@ -1,4 +1,8 @@
-import {RemoteSecretMonitorProtocol, type RemoteSecretMonitorError} from '@threema/libthreema-wasm';
+import {
+    RemoteSecretMonitorProtocol,
+    type RemoteSecretMonitorError,
+    type RemoteSecretMonitorResult,
+} from '@threema/libthreema-wasm';
 import {Delayed} from '@threema/ts-utils/delayed/delayed';
 import type {u53} from '@threema/ts-utils/integer/u53';
 import {TIMER} from '@threema/ts-utils/timer/global-timer';
@@ -16,6 +20,7 @@ import {
     type RawRemoteSecret,
     type RemoteSecretData,
 } from '~/common/network/types';
+import type {RemoteSecretErrorType} from '~/common/remote-secret';
 import {assertUnreachable, unreachable} from '~/common/utils/assert';
 import {eternalPromise} from '~/common/utils/promise';
 
@@ -185,17 +190,27 @@ export class RemoteSecretMonitorTask
 
     public async run(): Promise<RemoteSecretMonitorTaskResult> {
         for (;;) {
-            const pollResult = this._remoteSecretMonitorProtocol.poll();
+            let pollResult: RemoteSecretMonitorResult;
+            try {
+                pollResult = this._remoteSecretMonitorProtocol.poll();
+            } catch (error) {
+                return await this._handleException(error);
+            }
             switch (pollResult.type) {
                 case 'instruction': {
                     const instruction = pollResult.result;
                     switch (instruction.type) {
                         case 'request': {
                             const result = await doRequest(instruction.value, this._log);
-                            const remoteSecretMonitorError =
-                                this._remoteSecretMonitorProtocol.response(result);
+                            let remoteSecretMonitorError: RemoteSecretMonitorError | undefined;
+                            try {
+                                remoteSecretMonitorError =
+                                    this._remoteSecretMonitorProtocol.response(result);
+                            } catch (error) {
+                                return await this._handleException(error);
+                            }
                             if (remoteSecretMonitorError !== undefined) {
-                                return await this._handleError(remoteSecretMonitorError);
+                                return await this._handleError(remoteSecretMonitorError.type);
                             }
 
                             // Continue to next iteration to poll again.
@@ -211,7 +226,7 @@ export class RemoteSecretMonitorTask
                 }
 
                 case 'error':
-                    return await this._handleError(pollResult.result);
+                    return await this._handleError(pollResult.result.type);
 
                 default:
                     return unreachable(pollResult);
@@ -219,10 +234,15 @@ export class RemoteSecretMonitorTask
         }
     }
 
-    private async _handleError(error: RemoteSecretMonitorError): Promise<never> {
-        this._log.error(`Remote Secret monitoring error: '${error.type}'`);
+    private async _handleException(error: unknown): Promise<never> {
+        this._log.error('libthreema threw unexpectedly', error);
+        return await this._handleError('unknown');
+    }
+
+    private async _handleError(errorType: RemoteSecretErrorType): Promise<never> {
+        this._log.error(`Remote Secret monitoring error: '${errorType}'`);
         await this._services.electron.beforeRestart();
-        await this._services.electron.remoteSecretErrorRestartApp(error.type);
+        await this._services.electron.remoteSecretErrorRestartApp(errorType);
 
         // Wait for the main process to exit the app. Returning here would race with
         // `electron.app.exit()`.
@@ -259,17 +279,27 @@ export class RemoteSecretApplicationStartMonitorTask
 
     public async run(): Promise<RemoteSecretApplicationStartMonitorTaskResult> {
         for (;;) {
-            const pollResult = this._remoteSecretMonitorProtocol.poll();
+            let pollResult: RemoteSecretMonitorResult;
+            try {
+                pollResult = this._remoteSecretMonitorProtocol.poll();
+            } catch (error) {
+                return await this._handleException(error);
+            }
             switch (pollResult.type) {
                 case 'instruction': {
                     const instruction = pollResult.result;
                     switch (instruction.type) {
                         case 'request': {
                             const result = await doRequest(instruction.value, this._log);
-                            const remoteSecretMonitorError =
-                                this._remoteSecretMonitorProtocol.response(result);
+                            let remoteSecretMonitorError: RemoteSecretMonitorError | undefined;
+                            try {
+                                remoteSecretMonitorError =
+                                    this._remoteSecretMonitorProtocol.response(result);
+                            } catch (error) {
+                                return await this._handleException(error);
+                            }
                             if (remoteSecretMonitorError !== undefined) {
-                                return await this._handleError(remoteSecretMonitorError);
+                                return await this._handleError(remoteSecretMonitorError.type);
                             }
 
                             // Continue to next iteration to poll again.
@@ -298,7 +328,7 @@ export class RemoteSecretApplicationStartMonitorTask
                 }
 
                 case 'error':
-                    return await this._handleError(pollResult.result);
+                    return await this._handleError(pollResult.result.type);
 
                 default:
                     return unreachable(pollResult);
@@ -306,10 +336,15 @@ export class RemoteSecretApplicationStartMonitorTask
         }
     }
 
-    private async _handleError(error: RemoteSecretMonitorError): Promise<never> {
-        this._log.error(`Remote Secret monitoring error: '${error.type}'`);
+    private async _handleException(error: unknown): Promise<never> {
+        this._log.error('libthreema threw unexpectedly', error);
+        return await this._handleError('unknown');
+    }
+
+    private async _handleError(errorType: RemoteSecretErrorType): Promise<never> {
+        this._log.error(`Remote Secret monitoring error: '${errorType}'`);
         await this._services.electron.beforeRestart();
-        await this._services.electron.remoteSecretErrorRestartApp(error.type);
+        await this._services.electron.remoteSecretErrorRestartApp(errorType);
 
         // Wait for the main process to exit the app. Returning here would race with
         // `electron.app.exit()`.

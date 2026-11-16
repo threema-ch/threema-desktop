@@ -47,14 +47,28 @@ export class WorkPropertiesUpdateTask implements LibthreemaTask<Promise<boolean>
 
     public async run(): Promise<boolean> {
         for (;;) {
-            const pollResult = this._libthreemaTask.poll();
+            let pollResult: libthreema.WorkPropertiesUpdatePollResult;
+            try {
+                pollResult = this._libthreemaTask.poll();
+            } catch (error) {
+                this._log.error('Work properties update task threw unexpectedly', error);
+                return false;
+            }
             switch (pollResult.type) {
                 case 'update-loop': {
                     const instruction = pollResult.value;
                     switch (instruction.type) {
                         case 'instruction': {
                             const result = await doRequest(instruction.value, this._log);
-                            this._libthreemaTask.response(result);
+                            try {
+                                this._libthreemaTask.response(result);
+                            } catch (error) {
+                                this._log.error(
+                                    'Work properties update task threw unexpectedly',
+                                    error,
+                                );
+                                return false;
+                            }
                             continue;
                         }
                         case 'done':

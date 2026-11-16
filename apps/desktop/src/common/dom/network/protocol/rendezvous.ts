@@ -484,12 +484,21 @@ export class RendezvousConnection implements BidirectionalStream<Uint8Array, Rea
             default:
                 unreachable(setup.role);
         }
+        let initialOutgoingFrames;
+        try {
+            initialOutgoingFrames = protocol.initialOutgoingFrames();
+        } catch (error) {
+            throw new RendezvousProtocolError('Unable to get initial outgoing frames', {
+                from: error,
+            });
+        }
+
         const path = new MultiplexedPath(abort, log, paths);
         const reader = path.readable.getReader();
         const writer = path.writable.getWriter();
 
         // Send initial frames
-        for (const {pid, frame: outgoingFrame} of protocol.initialOutgoingFrames() ?? []) {
+        for (const {pid, frame: outgoingFrame} of initialOutgoingFrames ?? []) {
             await writer.write([pid, outgoingFrame]);
         }
 
