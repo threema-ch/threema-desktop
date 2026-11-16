@@ -23,7 +23,7 @@ import {WorkPropertiesUpdateTask} from '~/common/network/protocol/task/libthreem
 import {ensureIdentityString, type IdentityString} from '~/common/network/types';
 import type {ClientKey} from '~/common/network/types/keys';
 import {assert, unreachable} from '~/common/utils/assert';
-import {mapToString} from '~/common/utils/availability-status';
+import {toLibthreemaWorkAvailabilityStatus} from '~/common/utils/availability-status';
 import {PROXY_HANDLER} from '~/common/utils/endpoint';
 
 /**
@@ -219,14 +219,8 @@ export class ProfileSettingsModelController implements ProfileSettingsController
                         );
                         const workServerBaseUrl = this._services.config.WORK_SERVER_URL;
                         const workProperties: WorkProperties = {
-                            availabilityStatus: {
-                                category: mapToString(workAvailabilityStatus.category),
-                                description:
-                                    workAvailabilityStatus.category !==
-                                    WorkAvailabilityStatusCategory.NONE
-                                        ? workAvailabilityStatus.description
-                                        : undefined,
-                            },
+                            availabilityStatus:
+                                toLibthreemaWorkAvailabilityStatus(workAvailabilityStatus),
                         };
 
                         // 2. Push to the Work server.

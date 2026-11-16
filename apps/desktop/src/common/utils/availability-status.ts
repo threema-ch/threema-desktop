@@ -1,3 +1,5 @@
+import type * as libthreema from '@threema/libthreema-wasm';
+
 import {WorkAvailabilityStatusCategory} from '~/common/enum';
 import type {WorkAvailabilityStatus} from '~/common/model/types/work-availability-status';
 import {unreachable} from '~/common/utils/assert';
@@ -52,5 +54,26 @@ export function mapToString(
 
         default:
             return unreachable(category);
+    }
+}
+
+/**
+ * Map a {@link WorkAvailabilityStatus} to its `libthreema` representation.
+ */
+export function toLibthreemaWorkAvailabilityStatus(
+    status: WorkAvailabilityStatus,
+): libthreema.WorkAvailabilityStatus {
+    switch (status.category) {
+        case WorkAvailabilityStatusCategory.NONE:
+            return 'none';
+
+        case WorkAvailabilityStatusCategory.BUSY:
+            return {busy: status.description};
+
+        case WorkAvailabilityStatusCategory.UNAVAILABLE:
+            return {unavailable: status.description};
+
+        default:
+            return unreachable(status.category);
     }
 }
