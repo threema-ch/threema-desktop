@@ -150,6 +150,13 @@
   }
 
   async function sendMessages(): Promise<void> {
+    // Guard against sending the same messages multiple times (e.g., if the user presses the enter
+    // key repeatedly while files are still being prepared or sent). Note: This needs to be checked
+    // and set synchronously, before any `await`.
+    if (submitButtonLoading) {
+      return;
+    }
+
     saveCurrentCaption();
 
     const isValid = validateMediaFiles(mediaFiles).every(([_, result]) => result.status === 'ok');
@@ -158,6 +165,19 @@
       return;
     }
 
+    submitButtonLoading = true;
+    await prepareAndSendMessages().finally(() => {
+      submitButtonLoading = false;
+    });
+
+    visible = false;
+    onclose?.();
+  }
+
+  /**
+   * Prepare the media files (e.g., resize images) and send them.
+   */
+  async function prepareAndSendMessages(): Promise<void> {
     // Prepare files to be sent.
     const mapped = await Promise.all(
       mediaFiles.map(async (mediaFile) => {
@@ -227,8 +247,6 @@
       (file) => file !== undefined,
     );
 
-    submitButtonLoading = true;
-
     const promises = onclicksend?.({
       type: 'files',
       files,
@@ -245,11 +263,6 @@
         );
       });
     }
-
-    submitButtonLoading = false;
-
-    visible = false;
-    onclose?.();
   }
 
   function attachMoreFiles(fileResult: FileLoadResult): void {
