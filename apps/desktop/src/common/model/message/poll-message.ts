@@ -44,6 +44,7 @@ import type {
     OutboundPollMessageView,
 } from '~/common/model/types/message/poll';
 import {ModelStore} from '~/common/model/utils/model-store';
+import {showDisconnectedDialogIfDisconnected} from '~/common/network/protocol/disconnected';
 import type {ActiveTaskCodecHandle, PassiveTaskCodecHandle} from '~/common/network/protocol/task';
 import {OutgoingPollUpdateTask} from '~/common/network/protocol/task/csp/outgoing-poll-update';
 import type {IdentityString} from '~/common/network/types';
@@ -191,6 +192,9 @@ export class InboundPollMessageModelController
             pollVoteFragments: DbPollVoteFragment,
             senderIdentity: IdentityString,
         ) => {
+            if (showDisconnectedDialogIfDisconnected(this._services)) {
+                return;
+            }
             const {id, announceType} = this.lifetimeGuard.run((handle) => handle.view());
 
             const task = new OutgoingPollUpdateTask(
@@ -333,6 +337,9 @@ export class OutboundPollMessageModelController
             pollVoteFragments: DbPollVoteFragment,
             senderIdentity: IdentityString,
         ) => {
+            if (showDisconnectedDialogIfDisconnected(this._services)) {
+                return;
+            }
             const {id, announceType} = this.lifetimeGuard.run((handle) => handle.view());
 
             const task = new OutgoingPollUpdateTask(

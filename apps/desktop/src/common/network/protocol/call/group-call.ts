@@ -58,7 +58,16 @@ export {
 
 export type ServicesForGroupCall = Pick<
     ServicesForModel,
-    'db' | 'crypto' | 'device' | 'directory' | 'endpoint' | 'logging' | 'model' | 'sfu' | 'webrtc'
+    | 'db'
+    | 'crypto'
+    | 'device'
+    | 'directory'
+    | 'endpoint'
+    | 'logging'
+    | 'model'
+    | 'sfu'
+    | 'volatileProtocolState'
+    | 'webrtc'
 >;
 
 /**
@@ -203,6 +212,7 @@ export function deserializeRunningGroupCall(
 export type ChosenGroupCall = RunningGroupCall<'peeked' | 'ongoing'>;
 
 type GroupCallRunningContextAbort =
+    | 'device-dropped'
     | 'no-call-running'
     | 'group-left-kicked-or-removed'
     | 'unexpected-error';
@@ -781,6 +791,19 @@ class GroupCallRunningContext {
         // group no longer has any running calls in which case we can exit out early.
         if (this._running.get().size === 0) {
             this._log.debug('No group calls considered running, discarding refresh');
+            return undefined;
+        }
+
+        // When this device was dropped from the multi-device group, end the ongoing call (if any)
+        // and no longer consider any group call running.
+        //
+        // Note: This intentionally skips the refresh steps, so that no _ended_ status messages are
+        // created for calls which may still be running.
+        if (this._services.volatileProtocolState.disconnectedState !== undefined) {
+            this._ongoing.get()?.abort.raise({origin: 'backend-worker', cause: 'device-dropped'});
+            this._running.update(() => new Map());
+            this._group.chosen.update(() => undefined);
+            this._abort.raise('device-dropped');
             return undefined;
         }
 

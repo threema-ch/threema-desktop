@@ -15,6 +15,7 @@ import type {CommonAudioMessageView} from '~/common/model/types/message/audio';
 import type {CommonImageMessageView} from '~/common/model/types/message/image';
 import type {CommonVideoMessageView} from '~/common/model/types/message/video';
 import {ModelStore} from '~/common/model/utils/model-store';
+import {showDisconnectedDialogIfDisconnected} from '~/common/network/protocol/disconnected';
 import {validContactsLookupSteps} from '~/common/network/protocol/task/common/contact-helper';
 import {randomMessageId} from '~/common/network/protocol/utils';
 import type {IdentityString, MessageId} from '~/common/network/types';
@@ -179,6 +180,9 @@ export class ReceiverListViewModelController implements IReceiverListViewModelCo
         messageToForward: {readonly messageId: MessageId; readonly lookup: DbReceiverLookup},
         receivers: readonly DbReceiverLookup[],
     ): Promise<void> {
+        if (showDisconnectedDialogIfDisconnected(this._services)) {
+            return;
+        }
         const conversation = this._services.model.conversations.getForReceiver(
             messageToForward.lookup,
         );
@@ -217,6 +221,9 @@ export class ReceiverListViewModelController implements IReceiverListViewModelCo
 
     /** @inheritdoc */
     public async shareText(text: string, receivers: readonly DbReceiverLookup[]): Promise<void> {
+        if (showDisconnectedDialogIfDisconnected(this._services)) {
+            return;
+        }
         await Promise.all(
             // eslint-disable-next-line @typescript-eslint/promise-function-async
             receivers.map((lookup) => {

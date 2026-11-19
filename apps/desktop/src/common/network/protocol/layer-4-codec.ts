@@ -183,6 +183,7 @@ export class Layer4Decoder implements SyncTransformerCodec<InboundL3Message, Inb
                     return;
                 }
                 if (payload.payload.canReconnect === 0) {
+                    this._services.volatileProtocolState.handleCloseError(text);
                     this._controller.connection.manager.disconnectAndDisableAutoConnect({
                         code: CloseCode.PROTOCOL_ERROR,
                         reason: `Closing connection due to CSP close-error message`,

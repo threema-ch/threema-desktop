@@ -2,9 +2,16 @@ import {u8aToBase64} from '@threema/ts-utils/conversion/u8a-to-base64';
 import {AsyncLock} from '@threema/ts-utils/lock/async-lock';
 import {tag, type WeakOpaque} from '@threema/ts-utils/meta/newtype';
 
+import {CloseCode, CloseCodeUtils} from '~/common/enum';
+import type {Logger} from '~/common/logging';
 import type {ContactInitFragment} from '~/common/model/types/contact';
 import type {BlobId} from '~/common/network/protocol/blob';
 import type {GroupId, IdentityString} from '~/common/network/types';
+import type {
+    ConnectionErrorDialog,
+    ServerAlertDialog,
+    UnrecoverableStateDialog,
+} from '~/common/system-dialog';
 import {WeakValueMap} from '~/common/utils/map';
 
 // Lifetime constants as defined by the protocol.
@@ -20,6 +27,17 @@ type ValidContactLookupCacheKey = WeakOpaque<
     string,
     {readonly ValidContactLookupCacheKey: unique symbol}
 >;
+
+/**
+ * If this device was permanently disconnected during this session (i.e. it was dropped from the
+ * multi-device group or the server disallowed reconnecting), the dialog to show whenever the user
+ * tries to send something.
+ */
+export type DisconnectedState =
+    | ConnectionErrorDialog
+    | ServerAlertDialog
+    | UnrecoverableStateDialog
+    | undefined;
 
 interface ValidContactLookupCacheValue {
     readonly createdAt: Date;
@@ -85,6 +103,26 @@ export interface VolatileProtocolState {
      * If the lock does not exist, one will be created and associated with the `blobId`
      */
     readonly getOrCreateBlobLock: (blobId: BlobId) => AsyncLock;
+
+    /** Whether (and why) this device was permanently disconnected during this session. */
+    readonly disconnectedState: DisconnectedState;
+
+    /**
+     * Update the {@link disconnectedState} after the connection was closed because this device
+     * was dropped from the multi-device group.
+     */
+    readonly handleDeviceDrop: (
+        closeCode: CloseCode.DEVICE_DROPPED | CloseCode.EXPECTED_DEVICE_SLOT_STATE_MISMATCH,
+        unrecoverableStateDetected: boolean,
+        hasConnectedBefore: boolean,
+        log: Logger,
+    ) => void;
+
+    /**
+     * Update the {@link disconnectedState} after the server sent a close-error which disallows
+     * reconnecting.
+     */
+    readonly handleCloseError: (text: string) => void;
 }
 
 type StringifiedBlobId = WeakOpaque<string, {readonly StringifiedBlobId: unique symbol}>;
@@ -96,6 +134,12 @@ export class VolatileProtocolStateBackend implements VolatileProtocolState {
         ValidContactLookupCacheValue
     >();
     private readonly _blobLockMap = new WeakValueMap<StringifiedBlobId, AsyncLock>();
+    private _disconnectedState: DisconnectedState = undefined;
+
+    /** @inheritdoc */
+    public get disconnectedState(): DisconnectedState {
+        return this._disconnectedState;
+    }
 
     /** @inheritdoc */
     public getLastProcessedGroupSyncRequest(
@@ -168,6 +212,41 @@ export class VolatileProtocolStateBackend implements VolatileProtocolState {
         const lock = new AsyncLock();
         this._blobLockMap.set(this._createStringifiedBlobId(blobId), lock);
         return lock;
+    }
+
+    /** @inheritdoc */
+    public handleDeviceDrop(
+        closeCode: CloseCode.DEVICE_DROPPED | CloseCode.EXPECTED_DEVICE_SLOT_STATE_MISMATCH,
+        unrecoverableStateDetected: boolean,
+        hasConnectedBefore: boolean,
+        log: Logger,
+    ): void {
+        if (unrecoverableStateDetected) {
+            log.error(
+                'Connection not established: Device is dropped due to unrecoverable application state',
+            );
+            this._disconnectedState = {type: 'unrecoverable-state'};
+            return;
+        }
+        log.error(`Connection not established: ${CloseCodeUtils.nameOf(closeCode)}`);
+
+        // If we get this close code and have never connected before, this means we are registered
+        // on the Mediator without knowing it.
+        this._disconnectedState = {
+            type: 'connection-error',
+            context: {
+                error:
+                    closeCode === CloseCode.EXPECTED_DEVICE_SLOT_STATE_MISMATCH &&
+                    !hasConnectedBefore
+                        ? 'device-slot-state-mismatch'
+                        : 'client-was-dropped',
+            },
+        };
+    }
+
+    /** @inheritdoc */
+    public handleCloseError(text: string): void {
+        this._disconnectedState = {type: 'server-alert', context: {text}};
     }
 
     private _createGroupSyncRequestCacheKey(

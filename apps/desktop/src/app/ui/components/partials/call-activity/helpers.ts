@@ -141,9 +141,11 @@ export function getToastForAbortEvent(
                 isFailure: false,
             };
 
+        case 'device-dropped':
         case 'user-hangup':
         case 'switching-call':
-            // Regular, expected events, which the user does not need to be told about.
+            // Regular, expected events, which the user does not need to be told about or is
+            // informed otherwise.
             return undefined;
 
         default:

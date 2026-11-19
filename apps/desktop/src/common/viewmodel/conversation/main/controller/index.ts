@@ -1,3 +1,5 @@
+import {GroupCallError} from '@threema/call';
+
 import {NACL_CONSTANTS} from '~/common/crypto';
 import {randomString} from '~/common/crypto/random';
 import {
@@ -16,6 +18,7 @@ import type {Logger} from '~/common/logging';
 import type {Conversation} from '~/common/model';
 import type {MediaBasedMessageType} from '~/common/model/types/message/common';
 import type {ModelStore} from '~/common/model/utils/model-store';
+import {showDisconnectedDialogIfDisconnected} from '~/common/network/protocol/disconnected';
 import {randomMessageId, randomPollId} from '~/common/network/protocol/utils';
 import type {MessageId, StatusMessageId} from '~/common/network/types';
 import {wrapRawBlobKey} from '~/common/network/types/keys';
@@ -174,7 +177,10 @@ export class ConversationViewModelController implements IConversationViewModelCo
     }
 
     public async markMessageAsDeleted(messageId: MessageId): Promise<void> {
-        return await this._conversation
+        if (showDisconnectedDialogIfDisconnected(this._services)) {
+            return;
+        }
+        await this._conversation
             .get()
             .controller.markMessageAsDeleted.fromLocal(messageId, new Date());
     }
@@ -194,6 +200,9 @@ export class ConversationViewModelController implements IConversationViewModelCo
     }
 
     public async sendMessage(messageEventDetail: Remote<SendMessageEventDetail>): Promise<void> {
+        if (showDisconnectedDialogIfDisconnected(this._services)) {
+            return;
+        }
         const {crypto} = this._services;
 
         let outgoingMessageInitFragments: OutboundMessageInitFragment[] = [];
@@ -254,6 +263,9 @@ export class ConversationViewModelController implements IConversationViewModelCo
 
     /** @inheritdoc */
     public async sendPollCloseMessage(pollLookup: PollLookup): Promise<void> {
+        if (showDisconnectedDialogIfDisconnected(this._services)) {
+            return;
+        }
         if (pollLookup.pollCreatorIdentity !== this._services.device.identity.string) {
             this._log.error('Cannot close a poll where the user is not the creator');
             return;
@@ -335,6 +347,12 @@ export class ConversationViewModelController implements IConversationViewModelCo
             ? OngoingGroupCallViewModelBundle | undefined
             : OngoingGroupCallViewModelBundle
     > {
+        if (showDisconnectedDialogIfDisconnected(this._services)) {
+            throw new GroupCallError(
+                {kind: 'invalid-state'},
+                'Unable to join group call, device was dropped',
+            );
+        }
         const receiver = this._conversation.get().controller.receiver();
         assert(receiver.type === ReceiverType.GROUP);
         const ongoing = await receiver.get().controller.joinCall(intent, cancel);

@@ -85,7 +85,7 @@ export class OngoingGroupCall
     public constructor(
         services: Pick<ServicesForGroupCall, 'logging'>,
         group: DbGroupUid,
-        abort: AbortRaiser<AnyGroupCallContextAbort>,
+        public readonly abort: AbortRaiser<AnyGroupCallContextAbort>,
         base: GroupCallBaseData,
         call: GroupCall,
         context: OngoingGroupCallContext,

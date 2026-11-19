@@ -54,6 +54,7 @@ import type {PartialPollMessageViewSnapshot} from '~/common/model/types/message/
 import {ModelStoreCache} from '~/common/model/utils/model-cache';
 import {ModelLifetimeGuard} from '~/common/model/utils/model-lifetime-guard';
 import type {ModelStore} from '~/common/model/utils/model-store';
+import {showDisconnectedDialogIfDisconnected} from '~/common/network/protocol/disconnected';
 import type {ActiveTaskCodecHandle, PassiveTaskCodecHandle} from '~/common/network/protocol/task';
 import {OutgoingEditMessageTask} from '~/common/network/protocol/task/csp/outgoing-edit-message';
 import {OutgoingMessageReactionTask} from '~/common/network/protocol/task/csp/outgoing-message-reaction';
@@ -822,6 +823,9 @@ export abstract class InboundBaseMessageModelController<TView extends InboundBas
         [TRANSFER_HANDLER]: PROXY_HANDLER,
         // eslint-disable-next-line @typescript-eslint/require-await
         fromLocal: async (emojiReaction: EmojiReaction, reactedAt: Date) => {
+            if (showDisconnectedDialogIfDisconnected(this._services)) {
+                return;
+            }
             this._log.debug(`Adding emoji reaction ${emojiReaction} from local`);
 
             const messageId = this.lifetimeGuard.run((handle) => handle.view().id);
@@ -905,6 +909,9 @@ export abstract class InboundBaseMessageModelController<TView extends InboundBas
 
         // eslint-disable-next-line @typescript-eslint/require-await
         fromLocal: async (emojiReaction: EmojiReaction) => {
+            if (showDisconnectedDialogIfDisconnected(this._services)) {
+                return;
+            }
             this._log.debug(`Withdrawing emoji reaction ${emojiReaction} from local`);
 
             const messageId = this.lifetimeGuard.run((handle) => handle.view().id);
@@ -1062,6 +1069,9 @@ export abstract class OutboundBaseMessageModelController<TView extends OutboundB
 
         // eslint-disable-next-line @typescript-eslint/require-await
         fromLocal: async (emojiReaction: EmojiReaction, reactedAt: Date) => {
+            if (showDisconnectedDialogIfDisconnected(this._services)) {
+                return;
+            }
             this._log.debug(`Adding emoji reaction ${emojiReaction} from local`);
 
             const messageId = this.lifetimeGuard.run((handle) => handle.view().id);
@@ -1149,6 +1159,9 @@ export abstract class OutboundBaseMessageModelController<TView extends OutboundB
 
         // eslint-disable-next-line @typescript-eslint/require-await
         fromLocal: async (emojiReaction: EmojiReaction) => {
+            if (showDisconnectedDialogIfDisconnected(this._services)) {
+                return;
+            }
             this._log.debug(`Withdrawing emoji reaction ${emojiReaction} from local`);
 
             const messageId = this.lifetimeGuard.run((handle) => handle.view().id);
@@ -1194,6 +1207,9 @@ export abstract class OutboundBaseMessageModelController<TView extends OutboundB
     public readonly editMessage: OutboundBaseMessageController<TView>['editMessage'] = {
         [TRANSFER_HANDLER]: PROXY_HANDLER,
         fromLocal: async (editedMessage: UnifiedEditMessage) => {
+            if (showDisconnectedDialogIfDisconnected(this._services)) {
+                return;
+            }
             if (this._type === MessageType.TEXT && editedMessage.newText.trim().length === 0) {
                 this._log.warn('New text of a text message edit may not be empty');
                 return;

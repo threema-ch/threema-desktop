@@ -585,6 +585,7 @@ export interface BackendWorkerGroupCallContextAbort {
         | 'call-not-running'
         | 'call-full'
         | 'disconnected-due-to-inactivity'
+        | 'device-dropped'
         | 'unexpected-error';
 }
 export type AnyGroupCallContextAbort =

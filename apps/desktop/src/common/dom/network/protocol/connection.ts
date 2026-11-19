@@ -39,6 +39,7 @@ import {
     type ClosingEvent,
     D2mOnlyProtocolController,
 } from '~/common/network/protocol/controller';
+import {showDisconnectedDialogIfDisconnected} from '~/common/network/protocol/disconnected';
 import {
     ConnectionState,
     ConnectionStateUtils,
@@ -908,55 +909,19 @@ export class ConnectionManager implements ConnectionManagerHandle {
                         // but DEVICE_DROPPED happens while we are connected, and EXPECTED_DEVICE_SLOT_STATE_MISMATCH
                         // when the dropping happened while we were offline and we are trying to reconnect.
 
-                        // Check if device was dropped because of unrecoverable state.
-                        if (
+                        this._services.volatileProtocolState.handleDeviceDrop(
+                            result.info.code,
                             model.globalProperties.get('applicationState')?.get().view.value
-                                .unrecoverableStateDetected === true
-                        ) {
-                            this._log.error(
-                                'Connection not established: Device is dropped due to unrecoverable application state',
-                            );
+                                .unrecoverableStateDetected === true,
+                            model.globalProperties
+                                .get(GlobalPropertyKey.LAST_MEDIATOR_CONNECTION)
+                                ?.get().view.value.date !== undefined,
+                            this._log,
+                        );
 
-                            systemDialog
-                                .open({
-                                    type: 'unrecoverable-state',
-                                })
-                                .catch(assertUnreachable);
-                        } else {
-                            this._log.error(
-                                `Connection not established: ${CloseCodeUtils.nameOf(
-                                    result.info.code,
-                                )}`,
-                            );
-                            // If we get this close code and have never connected before,
-                            // this means we are registered on the Mediator without knowing it.
-                            // eslint-disable-next-line max-depth
-                            if (
-                                result.info.code ===
-                                    CloseCode.EXPECTED_DEVICE_SLOT_STATE_MISMATCH &&
-                                model.globalProperties
-                                    .get(GlobalPropertyKey.LAST_MEDIATOR_CONNECTION)
-                                    ?.get().view.value.date === undefined
-                            ) {
-                                systemDialog
-                                    .open({
-                                        type: 'connection-error',
-                                        context: {
-                                            error: 'device-slot-state-mismatch',
-                                        },
-                                    })
-                                    .catch(assertUnreachable);
-                            } else {
-                                systemDialog
-                                    .open({
-                                        type: 'connection-error',
-                                        context: {
-                                            error: 'client-was-dropped',
-                                        },
-                                    })
-                                    .catch(assertUnreachable);
-                            }
-                        }
+                        // Inform the user. The same dialog is shown again whenever the user tries
+                        // to send something for the remainder of this session.
+                        showDisconnectedDialogIfDisconnected(this._services);
 
                         this.disconnectAndDisableAutoConnect(result.info);
                         break;
