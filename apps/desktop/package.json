@@ -66,7 +66,7 @@
   "dependencies": {
     "@badrap/valita": "catalog:",
     "@bufbuild/protobuf": "^2.0.0",
-    "@rtcstats/rtcstats-js": "2.4.0",
+    "@rtcstats/rtcstats-js": "2.6.0",
     "@sentry/browser": "9.39.0",
     "@threema/branding": "workspace:*",
     "@threema/call": "workspace:*",
