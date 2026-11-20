@@ -92,8 +92,7 @@ const SAFE_USER_SCHEMA = v
                     })
                     .rest(v.unknown()),
             )
-            .optional()
-            .default([]),
+            .optional(() => []),
     })
     .rest(v.unknown());
 
@@ -164,9 +163,9 @@ export const SAFE_SCHEMA = v
     .object({
         info: SAFE_INFO_SCHEMA,
         user: SAFE_USER_SCHEMA,
-        contacts: v.array(SAFE_CONTACT_SCHEMA).default([]),
-        groups: v.array(SAFE_GROUP_SCHEMA).default([]),
-        distributionlists: v.array(SAFE_DISTRIBUTION_LIST_SCHEMA).default([]),
+        contacts: v.array(SAFE_CONTACT_SCHEMA).optional(() => []),
+        groups: v.array(SAFE_GROUP_SCHEMA).optional(() => []),
+        distributionlists: v.array(SAFE_DISTRIBUTION_LIST_SCHEMA).optional(() => []),
         settings: SAFE_SETTINGS_SCHEMA,
     })
     .rest(v.unknown());

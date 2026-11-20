@@ -130,10 +130,10 @@ export const SCHEMA_USER_PROFILE = validator(
             identityLinks: UserProfile.IDENTITY_LINKS_SCHEMA,
             workAvailabilityStatus: nullOptional(
                 WorkAvailabilityStatusSchema.SCHEMA,
-            ).default<WorkAvailabilityStatus>({
+            ).optional<WorkAvailabilityStatus>(() => ({
                 category: WorkAvailabilityStatusCategory.NONE,
                 description: '',
-            }),
+            })),
         })
         .rest(v.unknown()),
 );

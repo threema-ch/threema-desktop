@@ -69,7 +69,7 @@ const PROFILE_SETTINGS_SCHEMA = v
         profilePictureShareWith: v
             .record()
             .map(simplifyProfilePictureShareWith)
-            .default<ProfilePictureShareWith>({group: 'everyone'}),
+            .optional<ProfilePictureShareWith>(() => ({group: 'everyone'})),
         workAvailabilityStatus: nullOptional(
             v.object({
                 category: v
@@ -77,10 +77,10 @@ const PROFILE_SETTINGS_SCHEMA = v
                     .map((value) => WorkAvailabilityStatusCategoryUtils.fromNumber(value)),
                 description: v.string(),
             }),
-        ).default<WorkAvailabilityStatus>({
+        ).optional<WorkAvailabilityStatus>(() => ({
             category: WorkAvailabilityStatusCategory.NONE,
             description: '',
-        }),
+        })),
     })
     .rest(v.unknown());
 

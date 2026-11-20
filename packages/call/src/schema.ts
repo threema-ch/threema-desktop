@@ -135,7 +135,7 @@ export const JOIN_RESPONSE_SCHEMA = validator(
                         })
                         .rest(v.unknown()),
                 ),
-            ).default({
+            ).optional(() => ({
                 mid: ensureRtpHeaderExtensionId(1),
                 rtpStreamId: ensureRtpHeaderExtensionId(2),
                 repairedRtpStreamId: ensureRtpHeaderExtensionId(3),
@@ -144,11 +144,11 @@ export const JOIN_RESPONSE_SCHEMA = validator(
                 transportWideCongestionControl_01: ensureRtpHeaderExtensionId(5),
                 videoOrientation: ensureRtpHeaderExtensionId(11),
                 timeOffset: ensureRtpHeaderExtensionId(12),
-            }),
+            })),
 
             supportedFeatures: unsignedLongAsU64()
                 .map(SfuSupportedFeatures.fromBitmask)
-                .default(SfuSupportedFeatures.base()),
+                .optional(() => SfuSupportedFeatures.base()),
         })
         .rest(v.unknown()),
 );

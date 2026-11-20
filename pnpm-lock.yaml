@@ -206,8 +206,8 @@ settings:
 catalogs:
   default:
     '@badrap/valita':
-      specifier: 0.4.6
-      version: 0.4.6
+      specifier: 0.5.5
+      version: 0.5.5
     '@eslint/js':
       specifier: ~9.34.0
       version: 9.34.0
@@ -372,7 +372,7 @@ importers:
     dependencies:
       '@badrap/valita':
         specifier: 'catalog:'
-        version: 0.4.6
+        version: 0.5.5
       '@threema/branding':
         specifier: workspace:*
         version: link:../../packages/branding
@@ -448,7 +448,7 @@ importers:
     dependencies:
       '@badrap/valita':
         specifier: 'catalog:'
-        version: 0.4.6
+        version: 0.5.5
       '@bufbuild/protobuf':
         specifier: ^2.17.0
         version: 2.17.0
@@ -748,7 +748,7 @@ importers:
     dependencies:
       '@badrap/valita':
         specifier: 'catalog:'
-        version: 0.4.6
+        version: 0.5.5
       '@threema/crypto':
         specifier: workspace:*
         version: link:../crypto
@@ -1030,7 +1030,7 @@ importers:
     dependencies:
       '@badrap/valita':
         specifier: 'catalog:'
-        version: 0.4.6
+        version: 0.5.5
       '@threema/ts-utils':
         specifier: workspace:*
         version: link:../ts-utils
@@ -1122,7 +1122,7 @@ importers:
     dependencies:
       '@badrap/valita':
         specifier: 'catalog:'
-        version: 0.4.6
+        version: 0.5.5
       long:
         specifier: 5.3.2
         version: 5.3.2
@@ -1272,7 +1272,7 @@ importers:
     dependencies:
       '@badrap/valita':
         specifier: 'catalog:'
-        version: 0.4.6
+        version: 0.5.5
       debug:
         specifier: 'catalog:'
         version: 4.4.3(supports-color@8.1.1)
@@ -1433,9 +1433,9 @@ packages:
     resolution: {integrity: sha512-4zBIxpPzowiZpusoFkyGVwakdRJUyuH5PxQ/PrqghfdFWWasvnCdPfQXHrenDai+gyLARulZjZowCOj6fjT4pA==}
     engines: {node: '>=6.9.0'}
 
-  '@badrap/valita@0.4.6':
-    resolution: {integrity: sha512-4kdqcjyxo/8RQ8ayjms47HCWZIF5981oE5nIenbfThKDxWXtEHKipAOWlflpPJzZx9y/JWYQkp18Awr7VuepFg==}
-    engines: {node: '>= 18'}
+  '@badrap/valita@0.5.5':
+    resolution: {integrity: sha512-+Hp6PfoOyD6hpONZOiJTIP3xiqPPLMtMzDjJ522Hoba1ynqKKnt7bW82L5+G8klLoUHmcuxfCNpND93KyiA7CQ==}
+    engines: {node: '>= 22'}
 
   '@blazediff/core@1.9.1':
     resolution: {integrity: sha512-ehg3jIkYKulZh+8om/O25vkvSsXXwC+skXmyA87FFx6A/45eqOkZsBltMw/TVteb0mloiGT8oGRTcjRAz66zaA==}
@@ -6701,7 +6701,7 @@ snapshots:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@badrap/valita@0.4.6': {}
+  '@badrap/valita@0.5.5': {}
 
   '@blazediff/core@1.9.1': {}
 

@@ -23,10 +23,7 @@ const WORK_SETTINGS_SCHEMA = v
         }),
         orgName: nullEmptyStringOptional(v.string()),
         support: nullEmptyStringOptional(v.string()),
-        threemaMdmParameters: v
-            .record(v.object({value: MDM_VALUE_SCHEMA}))
-            .optional()
-            .default({}),
+        threemaMdmParameters: v.record(v.object({value: MDM_VALUE_SCHEMA})).optional(() => ({})),
     })
     .rest(v.unknown());
 

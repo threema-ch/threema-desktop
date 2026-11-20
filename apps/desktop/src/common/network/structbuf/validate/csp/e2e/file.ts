@@ -67,7 +67,7 @@ export const RAW_FILE_JSON_SCHEMA = v
         // Optional correlation ID: 32 byte ASCII string to collocate multiple media files
         c: v.string().optional(),
         // Optional metadata
-        x: v.record().default({}),
+        x: v.record().optional(() => ({})),
     })
     .rest(v.unknown());
 

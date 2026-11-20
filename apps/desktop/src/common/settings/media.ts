@@ -28,7 +28,10 @@ function simplifyAutoDownload(
 
 const MEDIA_SETTINGS_SCHEMA = v
     .object({
-        autoDownload: v.record().map(simplifyAutoDownload).default<AutoDownload>({on: false}),
+        autoDownload: v
+            .record()
+            .map(simplifyAutoDownload)
+            .optional<AutoDownload>(() => ({on: false})),
         animatedImageMode: v
             .number()
             .map((value) => AnimatedImageModeUtils.fromNumber(value))

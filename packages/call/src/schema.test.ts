@@ -293,6 +293,19 @@ describe('JOIN_RESPONSE_SCHEMA', () => {
         expect(response.supportedFeatures.screenShare).toBe(false);
     });
 
+    it('falls back to the base feature set when the features are unset', () => {
+        // Arrange
+        const message = encode({});
+        message.supportedFeatures = undefined as unknown as typeof message.supportedFeatures;
+
+        // Act
+        const response = JOIN_RESPONSE_SCHEMA.parse(message);
+
+        // Assert
+        expect(response.supportedFeatures.base).toBe(true);
+        expect(response.supportedFeatures.screenShare).toBe(false);
+    });
+
     it('decodes the announced feature set', () => {
         // Act
         const response = JOIN_RESPONSE_SCHEMA.parse(

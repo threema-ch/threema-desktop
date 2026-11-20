@@ -221,8 +221,8 @@ export const SCREENSHOT_DATA_JSON_SCHEMA = v
                 profilePicture: v.string().map((value) => base64ToU8a(value)),
             })
             .optional(),
-        contacts: v.array(TEST_CONTACT_SCHEMA).default([]),
-        groups: v.array(TEST_GROUP_SCHEMA).default([]),
+        contacts: v.array(TEST_CONTACT_SCHEMA).optional(() => []),
+        groups: v.array(TEST_GROUP_SCHEMA).optional(() => []),
     })
     .rest(v.unknown());
 
