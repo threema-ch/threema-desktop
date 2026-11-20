@@ -46,7 +46,7 @@ catalog:
   prettier-plugin-svelte: 3.5.1
   prettier-plugin-tailwindcss: 0.7.2
   prettier: 3.6.2
-  protobufjs: 7.6.5
+  protobufjs: 7.6.6
   storybook: 10.3.4
   svelte-check: 4.4.6
   svelte-eslint-parser: 1.6.0
