@@ -50,7 +50,7 @@ catalog:
   storybook: 10.3.4
   svelte-check: 4.4.6
   svelte-eslint-parser: 1.6.0
-  svelte: 5.55.10
+  svelte: 5.57.3
   tailwind-merge: ~3.5.0
   tailwind-variants: ~3.2.2
   tailwindcss: 4.2.1
