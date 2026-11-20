@@ -76,7 +76,7 @@
     "@threema/domain": "workspace:*",
     "@threema/libthreema-wasm": "workspace:*",
     "@threema/protocol": "workspace:*",
-    "@threema/threema-markup": "1.1.0",
+    "@threema/threema-markup": "1.2.0",
     "@threema/ts-utils": "workspace:*",
     "@threema/ui": "workspace:*",
     "@threema/webrtc": "workspace:*",

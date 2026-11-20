@@ -483,8 +483,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/protocol
       '@threema/threema-markup':
-        specifier: 1.1.0
-        version: 1.1.0
+        specifier: 1.2.0
+        version: 1.2.0
       '@threema/ts-utils':
         specifier: workspace:*
         version: link:../../packages/ts-utils
@@ -2629,8 +2629,8 @@ packages:
   '@threema/compose-area@0.4.6':
     resolution: {integrity: sha512-h2c/hnZUru4PWLgtcc+UXcBsfU04AHBexw6fsGEuJsBu/j3ULrrkzRNxOz+DoCHP2ReKZ4mQEk7UnkMvYg1G+w==}
 
-  '@threema/threema-markup@1.1.0':
-    resolution: {integrity: sha512-X85asNlVv0mxZ1dsS8LQRHDPBIVylAURdaGmAt1RSx1JwFT5nZX+VEfResDemIDvU/2mzPvgHYfM8M4egBH8rQ==}
+  '@threema/threema-markup@1.2.0':
+    resolution: {integrity: sha512-WH72SKIlUg7WQ11hsGdVPLc/ushfkgslL0VCD27XfzEv+qUfcRfHvzNkuABmCO98+DXTcbr7gy/yui1rXw/FKQ==}
 
   '@turbo/darwin-64@2.9.18':
     resolution: {integrity: sha512-9f27peFu16ur8c0v9nUFUEyBnbKuuFsUTjHFWfmwGfzySBXbHwzU44QhZon6Mznz0cHsIr3984NQj/bVrnGSRw==}
@@ -7731,7 +7731,7 @@ snapshots:
 
   '@threema/compose-area@0.4.6': {}
 
-  '@threema/threema-markup@1.1.0': {}
+  '@threema/threema-markup@1.2.0': {}
 
   '@turbo/darwin-64@2.9.18':
     optional: true
