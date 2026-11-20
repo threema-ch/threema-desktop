@@ -650,10 +650,15 @@ export default function defineConfig(viteEnv: ViteConfigEnv): UserConfig {
         publicDir: env.entry === 'app' ? './public' : false,
         clearScreen: false,
         build: {
-            target:
+            target: [
                 // Highest bar is currently: FinalizationRegistry
                 // https://caniuse.com/mdn-javascript_builtins_finalizationregistry
-                ['chrome110', 'node24'],
+                'chrome110',
+                'node24',
+                // The karma tests also run in Firefox, whose version in CI (91) does not support
+                // e.g. class static blocks (used by some dependencies).
+                ...(env.entry === 'karma-tests' ? ['firefox91'] : []),
+            ],
             outDir: `../build/${env.target}/${env.entry}`,
             emptyOutDir: true,
             assetsDir: '',
