@@ -308,8 +308,8 @@ catalogs:
       specifier: 1.6.0
       version: 1.6.0
     tailwind-merge:
-      specifier: ~3.5.0
-      version: 3.5.0
+      specifier: ~3.7.0
+      version: 3.7.0
     tailwind-variants:
       specifier: ~3.2.2
       version: 3.2.2
@@ -384,10 +384,10 @@ importers:
         version: 5.57.3(@typescript-eslint/types@8.59.4)
       tailwind-merge:
         specifier: 'catalog:'
-        version: 3.5.0
+        version: 3.7.0
       tailwind-variants:
         specifier: 'catalog:'
-        version: 3.2.2(tailwind-merge@3.5.0)(tailwindcss@4.2.1)
+        version: 3.2.2(tailwind-merge@3.7.0)(tailwindcss@4.2.1)
     devDependencies:
       '@playwright/test':
         specifier: 'catalog:'
@@ -544,10 +544,10 @@ importers:
         version: 2.0.18
       tailwind-merge:
         specifier: 'catalog:'
-        version: 3.5.0
+        version: 3.7.0
       tailwind-variants:
         specifier: 'catalog:'
-        version: 3.2.2(tailwind-merge@3.5.0)(tailwindcss@4.2.1)
+        version: 3.2.2(tailwind-merge@3.7.0)(tailwindcss@4.2.1)
       ts-events:
         specifier: 3.4.1
         version: 3.4.1
@@ -1162,10 +1162,10 @@ importers:
         version: 5.57.3(@typescript-eslint/types@8.59.4)
       tailwind-merge:
         specifier: 'catalog:'
-        version: 3.5.0
+        version: 3.7.0
       tailwind-variants:
         specifier: 'catalog:'
-        version: 3.2.2(tailwind-merge@3.5.0)(tailwindcss@4.2.1)
+        version: 3.2.2(tailwind-merge@3.7.0)(tailwindcss@4.2.1)
     devDependencies:
       '@storybook/addon-docs':
         specifier: 'catalog:'
@@ -5986,8 +5986,8 @@ packages:
   synchronous-promise@2.0.18:
     resolution: {integrity: sha512-4EEtGWYLkSoy/DjlKpHR6LT2AjmORt8HM+CUCSdKiKyuhL3PFBksgcTibSOj7JIoCvuqRVnZ7P9QFBMXR5kW6Q==}
 
-  tailwind-merge@3.5.0:
-    resolution: {integrity: sha512-I8K9wewnVDkL1NTGoqWmVEIlUcB9gFriAEkXkfCjX5ib8ezGxtR3xD7iZIxrfArjEsH7F1CHD4RFUtxefdqV/A==}
+  tailwind-merge@3.7.0:
+    resolution: {integrity: sha512-XPPUyAc+cvspz3lHTcR/QgPfW2A0lv/xQNIjX3HGhLR+Nq2lHaLq5MtTesHn8GUr3W3DguT2KT5x3NVgRtYwmA==}
 
   tailwind-variants@3.2.2:
     resolution: {integrity: sha512-Mi4kHeMTLvKlM98XPnK+7HoBPmf4gygdFmqQPaDivc3DpYS6aIY6KiG/PgThrGvii5YZJqRsPz0aPyhoFzmZgg==}
@@ -9848,7 +9848,7 @@ snapshots:
 
   is-reference@3.0.3:
     dependencies:
-      '@types/estree': 1.0.8
+      '@types/estree': 1.0.10
 
   is-regex@1.2.1:
     dependencies:
@@ -11513,13 +11513,13 @@ snapshots:
 
   synchronous-promise@2.0.18: {}
 
-  tailwind-merge@3.5.0: {}
+  tailwind-merge@3.7.0: {}
 
-  tailwind-variants@3.2.2(tailwind-merge@3.5.0)(tailwindcss@4.2.1):
+  tailwind-variants@3.2.2(tailwind-merge@3.7.0)(tailwindcss@4.2.1):
     dependencies:
       tailwindcss: 4.2.1
     optionalDependencies:
-      tailwind-merge: 3.5.0
+      tailwind-merge: 3.7.0
 
   tailwindcss@4.2.1: {}
 

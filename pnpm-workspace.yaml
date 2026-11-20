@@ -51,7 +51,7 @@ catalog:
   svelte-check: 4.4.6
   svelte-eslint-parser: 1.6.0
   svelte: 5.57.3
-  tailwind-merge: ~3.5.0
+  tailwind-merge: ~3.7.0
   tailwind-variants: ~3.2.2
   tailwindcss: 4.2.1
   tweetnacl: 1.0.3
