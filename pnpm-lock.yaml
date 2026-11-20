@@ -516,8 +516,8 @@ importers:
         specifier: ~26.4.4
         version: 26.4.7(typescript@5.9.3)
       i18next-icu:
-        specifier: ~2.5.0
-        version: 2.5.0(intl-messageformat@10.7.16)
+        specifier: ~2.7.0
+        version: 2.7.0(intl-messageformat@10.7.16)
       intl-messageformat:
         specifier: ~10.7.16
         version: 10.7.16
@@ -4257,8 +4257,8 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  i18next-icu@2.5.0:
-    resolution: {integrity: sha512-/du0wHUfcJhP3gzHw4ZHp9n0XA6xpDD029ZVNy9e2ohWEZHJUnW8X/ZAC0ltE72hceRa+XcAz72NU2UVF+Guuw==}
+  i18next-icu@2.7.0:
+    resolution: {integrity: sha512-ArIdgwcqHFO+YrFHwLKyINa1yvFnVwaV+1SVI8Mf85TVDRDLR+4FSGPz2WswQUuWqZLge9MqnxM4YWvmYhb+hg==}
     peerDependencies:
       intl-messageformat: '>=10.3.3 <13.0.0'
 
@@ -9662,7 +9662,7 @@ snapshots:
       - react-native
       - typescript
 
-  i18next-icu@2.5.0(intl-messageformat@10.7.16):
+  i18next-icu@2.7.0(intl-messageformat@10.7.16):
     dependencies:
       intl-messageformat: 10.7.16
 

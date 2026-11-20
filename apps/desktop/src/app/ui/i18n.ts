@@ -190,6 +190,12 @@ export async function initialize(config: LocaleConfig): Promise<void> {
             debug: import.meta.env.DEBUG,
             returnNull: false,
             returnEmptyString: false,
+            interpolation: {
+                // Note: i18next-icu never applies `escapeValue` (and warns about it in debug mode).
+                //       Values don't need to be escaped anyway, because Svelte escapes all text it
+                //       renders.
+                escapeValue: false,
+            },
         });
 
     log.info('Initialization complete', {
