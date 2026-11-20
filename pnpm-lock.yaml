@@ -311,8 +311,8 @@ catalogs:
       specifier: ~3.7.0
       version: 3.7.0
     tailwind-variants:
-      specifier: ~3.3.1
-      version: 3.3.1
+      specifier: ~4.0.2
+      version: 4.0.2
     tailwindcss:
       specifier: 4.2.1
       version: 4.2.1
@@ -387,7 +387,7 @@ importers:
         version: 3.7.0
       tailwind-variants:
         specifier: 'catalog:'
-        version: 3.3.1(tailwind-merge@3.7.0)(tailwindcss@4.2.1)
+        version: 4.0.2
     devDependencies:
       '@playwright/test':
         specifier: 'catalog:'
@@ -547,7 +547,7 @@ importers:
         version: 3.7.0
       tailwind-variants:
         specifier: 'catalog:'
-        version: 3.3.1(tailwind-merge@3.7.0)(tailwindcss@4.2.1)
+        version: 4.0.2
       ts-events:
         specifier: 3.4.1
         version: 3.4.1
@@ -1165,7 +1165,7 @@ importers:
         version: 3.7.0
       tailwind-variants:
         specifier: 'catalog:'
-        version: 3.3.1(tailwind-merge@3.7.0)(tailwindcss@4.2.1)
+        version: 4.0.2
     devDependencies:
       '@storybook/addon-docs':
         specifier: 'catalog:'
@@ -5987,17 +5987,9 @@ packages:
   tailwind-merge@3.7.0:
     resolution: {integrity: sha512-XPPUyAc+cvspz3lHTcR/QgPfW2A0lv/xQNIjX3HGhLR+Nq2lHaLq5MtTesHn8GUr3W3DguT2KT5x3NVgRtYwmA==}
 
-  tailwind-variants@3.3.1:
-    resolution: {integrity: sha512-4pAvwUtM4HKBiRZftncAbpn6V9Hhwoa5Fl7O2u5zbp7Z5Cvu+/o/6+176WY3WCEES209543quG8zFIcXCsc5Jw==}
+  tailwind-variants@4.0.2:
+    resolution: {integrity: sha512-sZvOFkfe5LlYG/crRX5IvP3oUHmJPu+7WmrLQFvF0kCRq51C+lurlzFMm/jURG/5keT7VOJ/it0N3jkzYux85w==}
     engines: {node: '>=16.9.x', pnpm: '>=7.x'}
-    peerDependencies:
-      tailwind-merge: '>=3.0.0'
-      tailwindcss: '*'
-    peerDependenciesMeta:
-      tailwind-merge:
-        optional: true
-      tailwindcss:
-        optional: true
 
   tailwindcss@4.2.1:
     resolution: {integrity: sha512-/tBrSQ36vCleJkAOsy9kbNTgaxvGbyOamC30PRePTQe/o1MFwEKHQk4Cn7BNGaPtjp+PuUrByJehM1hgxfq4sw==}
@@ -11501,10 +11493,7 @@ snapshots:
 
   tailwind-merge@3.7.0: {}
 
-  tailwind-variants@3.3.1(tailwind-merge@3.7.0)(tailwindcss@4.2.1):
-    optionalDependencies:
-      tailwind-merge: 3.7.0
-      tailwindcss: 4.2.1
+  tailwind-variants@4.0.2: {}
 
   tailwindcss@4.2.1: {}
 
