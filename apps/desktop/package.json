@@ -67,7 +67,7 @@
     "@badrap/valita": "catalog:",
     "@bufbuild/protobuf": "^2.17.0",
     "@rtcstats/rtcstats-js": "2.6.0",
-    "@sentry/browser": "10.78.0",
+    "@sentry/browser": "11.12.0",
     "@threema/branding": "workspace:*",
     "@threema/call": "workspace:*",
     "@threema/compose-area": "~0.4.6",
