@@ -95,7 +95,7 @@
     "qrcode": "^1.5.3",
     "scrypt-js": "3.0.1",
     "svelte": "catalog:",
-    "synchronous-promise": "~2.0.17",
+    "synchronous-promise": "~2.0.18",
     "tailwind-merge": "catalog:",
     "tailwind-variants": "catalog:",
     "ts-events": "3.4.1",
