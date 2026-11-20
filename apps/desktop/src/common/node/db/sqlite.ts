@@ -3229,12 +3229,12 @@ export class SqliteDatabaseBackend implements DatabaseBackend {
         switch (direction) {
             case MessageQueryDirection.OLDER:
                 orderByMode = 'desc';
-                ordinalCondition = tMessage.ordinal.lessOrEquals(ordinal);
+                ordinalCondition = tMessage.ordinal.lessOrEqual(ordinal);
                 break;
 
             case MessageQueryDirection.NEWER:
                 orderByMode = 'asc';
-                ordinalCondition = tMessage.ordinal.greaterOrEquals(ordinal);
+                ordinalCondition = tMessage.ordinal.greaterOrEqual(ordinal);
                 break;
 
             default:
@@ -3269,11 +3269,11 @@ export class SqliteDatabaseBackend implements DatabaseBackend {
         switch (direction) {
             case MessageQueryDirection.OLDER:
                 orderByMode = 'desc';
-                createdAtCondition = tStatusMessage.createdAtTimestamp.lessOrEquals(ordinal);
+                createdAtCondition = tStatusMessage.createdAtTimestamp.lessOrEqual(ordinal);
                 break;
             case MessageQueryDirection.NEWER:
                 orderByMode = 'asc';
-                createdAtCondition = tStatusMessage.createdAtTimestamp.greaterOrEquals(ordinal);
+                createdAtCondition = tStatusMessage.createdAtTimestamp.greaterOrEqual(ordinal);
 
                 break;
             default:

@@ -99,7 +99,7 @@
     "tailwind-merge": "catalog:",
     "tailwind-variants": "catalog:",
     "ts-events": "3.4.1",
-    "ts-sql-query": "1.67.0",
+    "ts-sql-query": "1.68.0",
     "tweetnacl": "catalog:"
   },
   "electron": {

@@ -552,8 +552,8 @@ importers:
         specifier: 3.4.1
         version: 3.4.1
       ts-sql-query:
-        specifier: 1.67.0
-        version: 1.67.0
+        specifier: 1.68.0
+        version: 1.68.0
       tweetnacl:
         specifier: 'catalog:'
         version: 1.0.3
@@ -6092,8 +6092,8 @@ packages:
     resolution: {integrity: sha512-/OfN9/Yriji2bbpOysZ/Jzc96isOKz+eBTJEcKaIZ0PR6x1TNgVm4Lz0zfbo+J0jwFO7fJjJyssefBPQ0o1V9A==}
     hasBin: true
 
-  ts-sql-query@1.67.0:
-    resolution: {integrity: sha512-oi7ldDKE3x0JnilMAFVFavosE5VT0SdfyhjxGtXyRvnU0itotl5gb6SpLth5onGOfsD5ypI8yOCaXRpWR1KUKQ==}
+  ts-sql-query@1.68.0:
+    resolution: {integrity: sha512-JkczK1+n+qoU2CwV3vLk2lsCUj9yibQj5oSyCyP9iffTFY5mNryy1r2lN/AyTB8A5FDlc75sgNdye5cxZIrn6Q==}
 
   tsconfck@3.1.4:
     resolution: {integrity: sha512-kdqWFGVJqe+KGYvlSO9NIaWn9jT1Ny4oKVzAJsKii5eoE9snzTJzL4+MMVOMn+fikWGFmKEylcXL710V/kIPJQ==}
@@ -11605,7 +11605,7 @@ snapshots:
       ts-poet: 6.12.0
       ts-proto-descriptors: 2.0.0
 
-  ts-sql-query@1.67.0:
+  ts-sql-query@1.68.0:
     dependencies:
       chained-error: 1.0.0
       ts-extended-types: 1.1.0
