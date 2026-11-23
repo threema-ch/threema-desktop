@@ -167,7 +167,7 @@
     "karma-junit-reporter": "~2.0.1",
     "karma-mocha": "~2.0.1",
     "karma-mocha-reporter": "~2.2.5",
-    "mocha": "~11.7.1",
+    "mocha": "~11.8.0",
     "mocha-junit-reporter": "~2.2.1",
     "nyc": "17.1.0",
     "playwright": "catalog:",
