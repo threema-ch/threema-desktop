@@ -37,7 +37,7 @@
     "@threema/ts-config": "workspace:*",
     "@threema/ts-utils": "workspace:*",
     "@types/debug": "catalog:",
-    "@types/estree": "~1.0.8",
+    "@types/estree": "~1.0.10",
     "@types/node": "catalog:",
     "typescript": "catalog:"
   }
