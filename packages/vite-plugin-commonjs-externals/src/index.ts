@@ -7,7 +7,8 @@
 
 import * as acorn from 'acorn';
 import debug from 'debug';
-import * as esModuleLexer from 'es-module-lexer';
+// Note: The minimal build keeps the flat import shape (`ss`, `se`, `n`, `d`, ...).
+import * as esModuleLexer from 'es-module-lexer/minimal';
 import type {
     ImportDefaultSpecifier,
     ImportNamespaceSpecifier,
@@ -166,7 +167,7 @@ export default function commonjsExternalsPlugin({
                 return null;
             }
 
-            await esModuleLexer.init;
+            await esModuleLexer.init();
             const [imports] = esModuleLexer.parse(code);
             const [rewrites, result] = transformEsm(imports, code, externals);
             if (rewrites === 0) {
