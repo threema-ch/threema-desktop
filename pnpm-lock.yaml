@@ -272,8 +272,8 @@ catalogs:
       specifier: ~3.24.1
       version: 3.24.1
     globals:
-      specifier: 16.5.0
-      version: 16.5.0
+      specifier: 17.14.0
+      version: 17.14.0
     i18next-cli:
       specifier: ~1.88.0
       version: 1.88.0
@@ -421,7 +421,7 @@ importers:
         version: 3.24.1(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(svelte@5.57.3(@typescript-eslint/types@8.72.2))
       globals:
         specifier: 'catalog:'
-        version: 16.5.0
+        version: 17.14.0
       playwright:
         specifier: 'catalog:'
         version: 1.56.1
@@ -656,7 +656,7 @@ importers:
         version: 11.4.1
       globals:
         specifier: 'catalog:'
-        version: 16.5.0
+        version: 17.14.0
       i18next-cli:
         specifier: 'catalog:'
         version: 1.88.0(@types/node@24.19.2)(@types/react@19.2.15)(react@19.2.6)(typescript@5.9.3)
@@ -960,7 +960,7 @@ importers:
         version: 3.24.1(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(svelte@5.57.3(@typescript-eslint/types@8.72.2))
       globals:
         specifier: 'catalog:'
-        version: 16.5.0
+        version: 17.14.0
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -1058,7 +1058,7 @@ importers:
         version: 9.39.5(jiti@2.7.0)(supports-color@8.1.1)
       globals:
         specifier: 'catalog:'
-        version: 16.5.0
+        version: 17.14.0
       prettier:
         specifier: 'catalog:'
         version: 3.6.2
@@ -1092,7 +1092,7 @@ importers:
         version: 9.39.5(jiti@2.7.0)(supports-color@8.1.1)
       globals:
         specifier: 'catalog:'
-        version: 16.5.0
+        version: 17.14.0
       vitest:
         specifier: 'catalog:'
         version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
@@ -1208,7 +1208,7 @@ importers:
         version: 3.24.1(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(svelte@5.57.3(@typescript-eslint/types@8.72.2))
       globals:
         specifier: 'catalog:'
-        version: 16.5.0
+        version: 17.14.0
       storybook:
         specifier: 'catalog:'
         version: 10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -4040,6 +4040,10 @@ packages:
 
   globals@16.5.0:
     resolution: {integrity: sha512-c/c15i26VrJ4IRt5Z89DnIzCGDn9EcebibhAOjw5ibqEHsE1wLUgkPn9RDmNcUKyU87GeaL633nyJ+pplFR2ZQ==}
+    engines: {node: '>=18'}
+
+  globals@17.14.0:
+    resolution: {integrity: sha512-UtdkTVyAJePQv0J2M9Xe4L0ruNSDV314XiIJsADI2Zf40bcdAonE/D/OhAU8AT99oij9mhLByb+NvA3QWZYgCg==}
     engines: {node: '>=18'}
 
   globalthis@1.0.4:
@@ -9145,6 +9149,8 @@ snapshots:
   globals@14.0.0: {}
 
   globals@16.5.0: {}
+
+  globals@17.14.0: {}
 
   globalthis@1.0.4:
     dependencies:
