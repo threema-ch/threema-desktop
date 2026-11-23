@@ -628,8 +628,8 @@ importers:
         specifier: ^1.5.6
         version: 1.5.6
       '@types/sinon':
-        specifier: ~21.0.1
-        version: 21.0.1
+        specifier: ~22.0.2
+        version: 22.0.2
       '@types/sinon-chai':
         specifier: ~4.0.1
         version: 4.0.1
@@ -697,11 +697,11 @@ importers:
         specifier: ~1.108.2
         version: 1.108.2
       sinon:
-        specifier: ~21.1.2
-        version: 21.1.2
+        specifier: ~22.1.0
+        version: 22.1.0
       sinon-chai:
         specifier: ~4.0.1
-        version: 4.0.1(chai@6.3.0)(sinon@21.1.2)
+        version: 4.0.1(chai@6.3.0)(sinon@22.1.0)
       svelte-check:
         specifier: 'catalog:'
         version: 4.7.8(picomatch@4.0.4)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(typescript@5.9.3)
@@ -2822,11 +2822,8 @@ packages:
   '@types/sinon-chai@4.0.1':
     resolution: {integrity: sha512-CQmvXG0GAOesZfRHS4aYSWcoHTZCdfOhgOJRM20bYqBECBMVe/ogBP18Qbfsy7gMA1cE4yIKO75aPRjeFyR2NQ==}
 
-  '@types/sinon@21.0.1':
-    resolution: {integrity: sha512-5yoJSqLbjH8T9V2bksgRayuhpZy+723/z6wBOR+Soe4ZlXC0eW8Na71TeaZPUWDQvM7LYKa9UGFc6LRqxiR5fQ==}
-
-  '@types/sinonjs__fake-timers@8.1.5':
-    resolution: {integrity: sha512-mQkU2jY8jJEF7YHjHvsQO8+3ughTL1mcnn96igfhONmR+fUPSKIkefQYpSe8bsly2Ep7oQbn/6VG5/9/0qcArQ==}
+  '@types/sinon@22.0.2':
+    resolution: {integrity: sha512-2qLRFlluKkn6mci189eKhlOsHcdFpsn/9+29S4VmwKCpfb+vseKrZSSOSy5259yzIpP/y4gLfqQfIIR/lZn4Ng==}
 
   '@typescript-eslint/eslint-plugin@8.72.2':
     resolution: {integrity: sha512-222PKFXKihmFpi/pS5njoBgdAqsPhj2/GBmFbrNw8Tq8gEG9Sv+kSlKFy4u2q+mJv9ZzJgM2Gkv/bUzRZwZw5g==}
@@ -3620,8 +3617,8 @@ packages:
     resolution: {integrity: sha512-PJWHUb1RFevKCwaFA9RlG5tCd+FO5iRh9A8HEtkmBH2Li03iJriB6m6JIN4rGz3K3JLawI7/veA1xzRKP6ISBw==}
     engines: {node: '>=0.3.1'}
 
-  diff@8.0.4:
-    resolution: {integrity: sha512-DPi0FmjiSU5EvQV0++GFDOJ9ASQUVFh5kD+OzOnYdi7n3Wpm9hWWGfB/O2blfHcMVTL5WkQXSnRiK9makhrcnw==}
+  diff@9.0.0:
+    resolution: {integrity: sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==}
     engines: {node: '>=0.3.1'}
 
   dijkstrajs@1.0.3:
@@ -5723,8 +5720,8 @@ packages:
       chai: ^5.0.0 || ^6.0.0
       sinon: '>=4.0.0'
 
-  sinon@21.1.2:
-    resolution: {integrity: sha512-FS6mN+/bx7e2ajpXkEmOcWB6xBzWiuNoAQT18/+a20SS4U7FSYl8Ms7N6VTUxN/1JAjkx7aXp+THMC8xdpp0gA==}
+  sinon@22.1.0:
+    resolution: {integrity: sha512-n1ajF2rBWMTtEwbKcw4UdFg4nCnDdq/U6RDoxtOd7oapOlRoJ5ynwFx60owROyhDpA9QhMZi0pCO/xtmwFjG7w==}
 
   sirv@3.0.2:
     resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
@@ -7832,13 +7829,11 @@ snapshots:
   '@types/sinon-chai@4.0.1':
     dependencies:
       '@types/chai': 5.2.3
-      '@types/sinon': 21.0.1
+      '@types/sinon': 22.0.2
 
-  '@types/sinon@21.0.1':
+  '@types/sinon@22.0.2':
     dependencies:
-      '@types/sinonjs__fake-timers': 8.1.5
-
-  '@types/sinonjs__fake-timers@8.1.5': {}
+      '@sinonjs/fake-timers': 15.5.0
 
   '@typescript-eslint/eslint-plugin@8.72.2(@typescript-eslint/parser@8.72.2(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)':
     dependencies:
@@ -8659,7 +8654,7 @@ snapshots:
 
   diff@7.0.0: {}
 
-  diff@8.0.4: {}
+  diff@9.0.0: {}
 
   dijkstrajs@1.0.3: {}
 
@@ -11013,17 +11008,17 @@ snapshots:
 
   signal-exit@4.1.0: {}
 
-  sinon-chai@4.0.1(chai@6.3.0)(sinon@21.1.2):
+  sinon-chai@4.0.1(chai@6.3.0)(sinon@22.1.0):
     dependencies:
       chai: 6.3.0
-      sinon: 21.1.2
+      sinon: 22.1.0
 
-  sinon@21.1.2:
+  sinon@22.1.0:
     dependencies:
       '@sinonjs/commons': 3.0.1
       '@sinonjs/fake-timers': 15.5.0
       '@sinonjs/samsam': 10.0.2
-      diff: 8.0.4
+      diff: 9.0.0
 
   sirv@3.0.2:
     dependencies:
