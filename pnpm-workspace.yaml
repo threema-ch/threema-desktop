@@ -26,7 +26,7 @@ catalog:
   '@storybook/addon-docs': 10.3.4
   '@storybook/addon-svelte-csf': 5.1.2
   '@storybook/svelte-vite': 10.3.4
-  '@tailwindcss/vite': 4.2.1
+  '@tailwindcss/vite': 4.3.5
   '@types/debug': ~4.1.13
   '@types/node': ~24.19.2
   '@typescript-eslint/eslint-plugin': ~8.72.2
@@ -55,7 +55,7 @@ catalog:
   svelte: 5.57.3
   tailwind-merge: ~3.7.0
   tailwind-variants: ~4.0.2
-  tailwindcss: 4.2.1
+  tailwindcss: 4.3.5
   tweetnacl: 1.0.3
   typescript-eslint: ~8.72.2
   typescript: ~5.9.2

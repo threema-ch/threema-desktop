@@ -279,7 +279,7 @@
     <div class="contents" data-theme="dark">
       <div
         bind:this={controlsRef}
-        class="controls pointer-events-auto mx-auto flex w-fit max-w-full flex-col items-center overflow-x-auto [scrollbar-width:none] @min-[176px]:flex-row @min-[176px]:rounded-full @min-[176px]:bg-black @min-[176px]:p-1"
+        class="controls pointer-events-auto mx-auto flex w-fit max-w-full [scrollbar-width:none] flex-col items-center overflow-x-auto @min-[176px]:flex-row @min-[176px]:rounded-full @min-[176px]:bg-black @min-[176px]:p-1"
       >
         {@render controls?.()}
       </div>

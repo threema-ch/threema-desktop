@@ -20,7 +20,7 @@
       // Fills the area given by the consumer in both dimensions.
       root: 'relative flex h-full w-full flex-col items-center overflow-hidden select-none',
       start:
-        'flex min-h-0 w-full flex-1 flex-col items-center gap-5 overflow-y-auto pb-6 ![scrollbar-width:none]',
+        'flex min-h-0 w-full flex-1 ![scrollbar-width:none] flex-col items-center gap-5 overflow-y-auto pb-6',
       // Non-shrinking end group. The `before` pseudo-element fades out the start group content
       // scrolling up behind it.
       end: 'relative flex w-full shrink-0 flex-col items-center gap-5 bg-white pt-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-gradient-to-t before:from-white before:to-transparent dark:bg-grey-800 dark:before:from-grey-800',
