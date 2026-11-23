@@ -28,6 +28,7 @@ const BASE_SCHEMA = validator(d2d_sync.Group, {
     /**
      * @deprecated Discarded on receive. The notification sound policy is no longer synced.
      */
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
     deprecatedNotificationSoundPolicyOverride: v.unknown(),
     profilePicture: DeltaImage.SCHEMA,
     memberIdentities: Identities.SCHEMA,
@@ -82,6 +83,7 @@ export const SCHEMA_UPDATE = validator(
             /**
              * @deprecated Discarded on receive. The notification sound policy is no longer synced.
              */
+            // eslint-disable-next-line @typescript-eslint/no-deprecated
             deprecatedNotificationSoundPolicyOverride:
                 // eslint-disable-next-line @typescript-eslint/no-deprecated
                 BASE_SCHEMA.deprecatedNotificationSoundPolicyOverride,

@@ -27,11 +27,11 @@ catalog:
   '@tailwindcss/vite': 4.2.1
   '@types/debug': ~4.1.13
   '@types/node': ~24.19.2
-  '@typescript-eslint/eslint-plugin': ~8.42.0
-  '@typescript-eslint/parser': ~8.42.0
-  '@typescript-eslint/rule-tester': ~8.42.0
-  '@typescript-eslint/types': ~8.42.0
-  '@typescript-eslint/utils': ~8.42.0
+  '@typescript-eslint/eslint-plugin': ~8.72.2
+  '@typescript-eslint/parser': ~8.72.2
+  '@typescript-eslint/rule-tester': ~8.72.2
+  '@typescript-eslint/types': ~8.72.2
+  '@typescript-eslint/utils': ~8.72.2
   '@vitest/browser-playwright': 4.1.10
   '@vitest/coverage-istanbul': 4.1.10
   'vitest-browser-svelte': ~2.0.2
@@ -55,7 +55,7 @@ catalog:
   tailwind-variants: ~4.0.2
   tailwindcss: 4.2.1
   tweetnacl: 1.0.3
-  typescript-eslint: ~8.42.0
+  typescript-eslint: ~8.72.2
   typescript: ~5.9.2
   vite-plugin-istanbul: 7.1.0
   vite-tsconfig-paths: 5.1.4

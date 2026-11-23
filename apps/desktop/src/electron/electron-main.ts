@@ -1389,7 +1389,7 @@ function main(
                     menu.append(
                         new electron.MenuItem({
                             label: suggestion,
-                            // eslint-disable-next-line @typescript-eslint/no-loop-func
+                            // eslint-disable-next-line no-loop-func
                             click: () => window?.webContents.replaceMisspelling(suggestion),
                         }),
                     );
@@ -1726,7 +1726,8 @@ function main(
             : {
                   // eslint-disable-next-line @typescript-eslint/naming-convention
                   submitURL: import.meta.env.MINIDUMP_ENDPOINT,
-                  companyName: 'Threema',
+                  // eslint-disable-next-line @typescript-eslint/naming-convention
+                  globalExtra: {_companyName: 'Threema'},
                   productName: import.meta.env.APP_NAME,
                   ignoreSystemCrashHandler: true,
               },

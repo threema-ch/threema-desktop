@@ -576,11 +576,11 @@ export class DeviceJoinProtocol {
                               ([key, value]): [string, MdmAcceptedParamters] => {
                                   switch (value.value) {
                                       case 'integerValue':
-                                          return [key, value.integerValue as MdmAcceptedParamters];
+                                          return [key, value.integerValue];
                                       case 'stringValue':
-                                          return [key, value.stringValue as MdmAcceptedParamters];
+                                          return [key, value.stringValue];
                                       case 'booleanValue':
-                                          return [key, value.booleanValue as MdmAcceptedParamters];
+                                          return [key, value.booleanValue];
                                       default:
                                           return unreachable(value);
                                   }

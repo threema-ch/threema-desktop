@@ -180,6 +180,7 @@ export const STATIC_CONFIG: Pick<
     MEDIATOR_RECONNECTION_DELAY_S: 5,
     UPDATE_SERVER_URL: ensureBaseUrl(import.meta.env.UPDATE_SERVER_URL, 'https:'),
     DEBUG_PACKET_CAPTURE_HISTORY_LENGTH: 100,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
     DEPRECATED_KEY_STORAGE_PATH: import.meta.env.DEPRECATED_KEY_STORAGE_PATH,
     KEY_STORAGE_PATH: import.meta.env.KEY_STORAGE_PATH,
     FILE_STORAGE_PATH: import.meta.env.FILE_STORAGE_PATH,
@@ -261,6 +262,7 @@ function createConfig(config: {
                 },
                 'wss:',
             ),
+        // eslint-disable-next-line @typescript-eslint/no-deprecated
         WORK_SERVER_LEGACY_URL: ensureBaseUrl(config.WORK_SERVER_LEGACY_URL, 'https:'),
         WORK_SERVER_URL: ensureBaseUrl(config.WORK_SERVER_URL, 'https:'),
     };

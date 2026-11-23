@@ -220,9 +220,11 @@ const TEST_CONFIG: Config = {
     safeServerUrl: () => MOCK_URL,
     rendezvousServerUrl: () => MOCK_URL,
     UPDATE_SERVER_URL: MOCK_URL,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
     WORK_SERVER_LEGACY_URL: MOCK_URL,
     WORK_SERVER_URL: MOCK_URL,
     DEBUG_PACKET_CAPTURE_HISTORY_LENGTH: 100,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
     DEPRECATED_KEY_STORAGE_PATH: ['/tmp/desktop-mocha-tests'],
     KEY_STORAGE_PATH: ['/tmp/desktop-mocha-tests'],
     FILE_STORAGE_PATH: ['/tmp/desktop-mocha-tests'],

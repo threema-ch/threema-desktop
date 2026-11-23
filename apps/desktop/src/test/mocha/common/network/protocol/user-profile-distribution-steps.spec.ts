@@ -79,10 +79,9 @@ export function run(): void {
 
             expect([...distributionResult.set.contacts][0]).to.deep.eq(contact.get());
 
-            expect(
-                distributionResult.set.key.unwrap() as Uint8Array,
-                'The keys must match',
-            ).to.byteEqual(key.unwrap() as Uint8Array);
+            expect(distributionResult.set.key.unwrap(), 'The keys must match').to.byteEqual(
+                key.unwrap(),
+            );
 
             const protocolState =
                 services.persistentProtocolState.getLastUserProfileDistributionState(
@@ -117,10 +116,9 @@ export function run(): void {
                 [...group.get().view.members].map((m) => m.get()),
             );
 
-            expect(
-                distributionResult.set.key.unwrap() as Uint8Array,
-                'The keys must match',
-            ).to.byteEqual(key.unwrap() as Uint8Array);
+            expect(distributionResult.set.key.unwrap(), 'The keys must match').to.byteEqual(
+                key.unwrap(),
+            );
 
             const protocolStateContact1 =
                 services.persistentProtocolState.getLastUserProfileDistributionState(
@@ -179,10 +177,9 @@ export function run(): void {
                 `${contact.get().view.identity} should receive a remove profile picture signal because they are not on the allow list`,
             ).to.have.members([contact.get()]);
 
-            expect(
-                distributionResult.set.key.unwrap() as Uint8Array,
-                'The keys must match',
-            ).to.byteEqual(key.unwrap() as Uint8Array);
+            expect(distributionResult.set.key.unwrap(), 'The keys must match').to.byteEqual(
+                key.unwrap(),
+            );
 
             const protocolStateContact1 =
                 services.persistentProtocolState.getLastUserProfileDistributionState(
@@ -236,9 +233,9 @@ export function run(): void {
             expect([...distributionResult.set.contacts][0]).to.deep.eq(contact.get());
 
             expect(
-                distributionResult.set.key.unwrap() as Uint8Array,
+                distributionResult.set.key.unwrap(),
                 'A new profile picture was uploaded, the keys must not match',
-            ).to.not.byteEqual(key.unwrap() as Uint8Array);
+            ).to.not.byteEqual(key.unwrap());
 
             const protocolState =
                 services.persistentProtocolState.getLastUserProfileDistributionState(
@@ -272,9 +269,9 @@ export function run(): void {
             expect([...distributionResult.set.contacts][0]).to.deep.eq(contact.get());
 
             expect(
-                distributionResult.set.key.unwrap() as Uint8Array,
+                distributionResult.set.key.unwrap(),
                 'The keys must match since no new profile picture was uploaded',
-            ).to.byteEqual(key.unwrap() as Uint8Array);
+            ).to.byteEqual(key.unwrap());
 
             const protocolState =
                 services.persistentProtocolState.getLastUserProfileDistributionState(
@@ -307,7 +304,7 @@ export function run(): void {
                 'Dont set the profile picture again if it was recently distributed to the contact',
             ).to.be.undefined;
             expect(
-                protocolState.blobId as ReadonlyUint8Array as Uint8Array,
+                protocolState.blobId,
                 'The blobId in the cache must still match the blob ID of the most recently uploaded profile picture',
             ).to.byteEqual(laterProtocolState.blobId as ReadonlyUint8Array as Uint8Array);
         });
@@ -335,10 +332,9 @@ export function run(): void {
 
             expect([...distributionResult.set.contacts][0]).to.deep.eq(contact.get());
 
-            expect(
-                distributionResult.set.key.unwrap() as Uint8Array,
-                'The keys must not match',
-            ).to.byteEqual(key.unwrap() as Uint8Array);
+            expect(distributionResult.set.key.unwrap(), 'The keys must not match').to.byteEqual(
+                key.unwrap(),
+            );
 
             const protocolState =
                 services.persistentProtocolState.getLastUserProfileDistributionState(
@@ -385,9 +381,9 @@ export function run(): void {
             expect([...distributionResult.set.contacts][0]).to.deep.eq(contact.get());
 
             expect(
-                distributionResult.set.key.unwrap() as Uint8Array,
+                distributionResult.set.key.unwrap(),
                 'A new key must have been generated since a new profile picture version was uploaded',
-            ).to.not.byteEqual(key.unwrap() as Uint8Array);
+            ).to.not.byteEqual(key.unwrap());
 
             const protocolState =
                 services.persistentProtocolState.getLastUserProfileDistributionState(
@@ -421,10 +417,9 @@ export function run(): void {
 
             expect([...distributionResult.set.contacts][0]).to.deep.eq(contact.get());
 
-            expect(
-                distributionResult.set.key.unwrap() as Uint8Array,
-                'The keys must be the same',
-            ).to.byteEqual(key.unwrap() as Uint8Array);
+            expect(distributionResult.set.key.unwrap(), 'The keys must be the same').to.byteEqual(
+                key.unwrap(),
+            );
 
             expect(
                 services.persistentProtocolState.getLastUserProfileDistributionState(
@@ -465,9 +460,9 @@ export function run(): void {
             expect([...newDistributionResult.set.contacts][0]).to.deep.eq(contact.get());
 
             expect(
-                newDistributionResult.set.key.unwrap() as Uint8Array,
+                newDistributionResult.set.key.unwrap(),
                 'A new key must have been generated because a new profile picture was set',
-            ).to.not.byteEqual(key.unwrap() as Uint8Array);
+            ).to.not.byteEqual(key.unwrap());
 
             const protocolState =
                 services.persistentProtocolState.getLastUserProfileDistributionState(

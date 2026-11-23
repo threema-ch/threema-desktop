@@ -62,6 +62,7 @@ const BASE_SCHEMA = validator(d2d_sync.Contact, {
     /**
      * @deprecated Discarded on receive. The notification sound policy is no longer synced.
      */
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
     deprecatedNotificationSoundPolicyOverride: v.unknown(),
     contactDefinedProfilePicture: DeltaImage.SCHEMA,
     userDefinedProfilePicture: DeltaImage.SCHEMA,
@@ -134,6 +135,7 @@ export const SCHEMA_UPDATE = validator(
             /**
              * @deprecated Discarded on receive. The notification sound policy is no longer synced.
              */
+            // eslint-disable-next-line @typescript-eslint/no-deprecated
             deprecatedNotificationSoundPolicyOverride:
                 // eslint-disable-next-line @typescript-eslint/no-deprecated
                 BASE_SCHEMA.deprecatedNotificationSoundPolicyOverride,

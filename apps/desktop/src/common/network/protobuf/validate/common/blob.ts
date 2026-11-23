@@ -64,7 +64,7 @@ export function serialize(
     return creator(common.Blob, {
         id: id as ReadonlyUint8Array as Uint8Array,
         key: key === undefined ? undefined : (key.unwrap() as ReadonlyUint8Array as Uint8Array),
-        nonce: nonce as Uint8Array | undefined,
+        nonce,
         uploadedAt:
             uploadedAt === undefined
                 ? undefined

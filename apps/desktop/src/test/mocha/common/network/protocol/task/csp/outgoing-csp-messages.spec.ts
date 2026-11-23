@@ -973,7 +973,7 @@ export function run(): void {
                     receiver: {main: groupStore.get()},
                     sharedMessageProperties: {
                         ...properties,
-                    } as CommonMessageProperties<ValidCspMessageTypeForReceiver<Group>>,
+                    },
                     specifics: {default: {encoder: message.encoder, messageProperties: properties}},
                 },
             ]);

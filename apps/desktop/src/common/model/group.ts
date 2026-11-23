@@ -1161,9 +1161,7 @@ export class GroupModelController implements GroupController {
             // Precondition: Abort if the group has been left or does not exist.
             const precondition = (): boolean => {
                 const group_ = this._services.model.groups.getByUid(this.uid);
-                return (
-                    group_ !== undefined && group_.get().view.userState === GroupUserState.MEMBER
-                );
+                return group_?.get().view.userState === GroupUserState.MEMBER;
             };
 
             let membersToAdd: readonly ModelStore<Contact>[] = [];
@@ -1399,7 +1397,7 @@ export class GroupModelController implements GroupController {
         // Precondition: Abort if the group has been left or does not exist.
         const precondition = (): boolean => {
             const group_ = this._services.model.groups.getByUid(this.uid);
-            return group_ !== undefined && group_.get().view.userState === GroupUserState.MEMBER;
+            return group_?.get().view.userState === GroupUserState.MEMBER;
         };
 
         // Propagate the change to all members through the CSP protocol.
@@ -1898,7 +1896,7 @@ export class GroupModelRepository implements GroupRepository {
         // and abort these steps.
         const precondtion = (): boolean => {
             const group_ = this._services.model.groups.getByUid(group.ctx);
-            return group_ !== undefined && group_.get().view.userState === GroupUserState.MEMBER;
+            return group_?.get().view.userState === GroupUserState.MEMBER;
         };
 
         const creatorIdentity = getIdentityString(this._services.device, group.get().view.creator);

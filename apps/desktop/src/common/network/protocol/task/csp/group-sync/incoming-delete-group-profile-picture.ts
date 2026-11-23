@@ -94,9 +94,7 @@ export class IncomingDeleteGroupProfilePictureTask
                     groupId,
                     creatorIdentity,
                 );
-                return (
-                    group_ !== undefined && group_.get().view.userState === GroupUserState.MEMBER
-                );
+                return group_?.get().view.userState === GroupUserState.MEMBER;
             },
             async () => {
                 // 4.2 (MD) Let group be a snapshot of the current group state.

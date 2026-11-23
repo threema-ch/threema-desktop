@@ -138,7 +138,7 @@ export function getConfig(
                 'no-labels': 'error',
                 'no-lone-blocks': 'error',
                 'no-lonely-if': 'error',
-                'no-loop-func': 'off', // @typescript-eslint/no-loop-func
+                'no-loop-func': 'error',
                 // TODO: https://github.com/prettier/prettier/issues/187
                 // 'no-mixed-operators': 'error',
                 'no-multi-str': 'error',
@@ -415,7 +415,6 @@ export function getConfig(
                 '@typescript-eslint/default-param-last': 'error',
                 '@typescript-eslint/no-dupe-class-members': 'error',
                 '@typescript-eslint/no-invalid-this': 'error',
-                '@typescript-eslint/no-loop-func': 'error',
                 '@typescript-eslint/no-shadow': 'error',
                 '@typescript-eslint/no-unused-expressions': 'error',
                 '@typescript-eslint/no-unused-vars': [
@@ -815,6 +814,9 @@ export function getTypeScriptConfigMixin(
         '@typescript-eslint/no-confusing-void-expression': 'off',
         '@typescript-eslint/no-floating-promises': ['error', {ignoreVoid: false}],
         '@typescript-eslint/no-unnecessary-qualifier': 'error',
+        // Our domain enums are deliberately value-compatible with the protobuf enums they are
+        // assigned to (and vice versa), which this rule would flag at every boundary.
+        '@typescript-eslint/no-unsafe-enum-assignment': 'off',
         '@typescript-eslint/no-unsafe-member-access': 'off', // Handled by svelte-check
         '@typescript-eslint/no-useless-empty-export': 'error',
         '@typescript-eslint/non-nullable-type-assertion-style': 'error',

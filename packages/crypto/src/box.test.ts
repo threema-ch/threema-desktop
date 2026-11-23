@@ -390,17 +390,12 @@ describe('encrypt/decrypt round trip', () => {
         const serverCookie = cookie(0x33);
         const encrypted = box
             .encryptor(CREATE_BUFFER_TOKEN, message(1, 2, 3))
-            .encryptWithCspNonce(serverCookie, 1n as TestSequenceNumber);
+            .encryptWithCspNonce(serverCookie, 1n);
 
         // Act & assert
         expect(() =>
             box
-                .decryptorWithCspNonce(
-                    CREATE_BUFFER_TOKEN,
-                    serverCookie,
-                    2n as TestSequenceNumber,
-                    encrypted,
-                )
+                .decryptorWithCspNonce(CREATE_BUFFER_TOKEN, serverCookie, 2n, encrypted)
                 .decrypt(undefined),
         ).toThrow(CryptoError);
     });

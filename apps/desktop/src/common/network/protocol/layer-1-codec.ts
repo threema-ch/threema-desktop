@@ -133,6 +133,8 @@ export class Layer1Encoder implements SyncTransformerCodec<OutboundL2Message, Ui
             {
                 type: message.type,
                 reserved: Layer1Encoder._RESERVED,
+                // Note: Needed for type checking, even though typescript-eslint considers it unnecessary.
+                // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
                 payload: message.payload as ByteLengthEncoder,
             } as structbuf.d2m.payload.ContainerEncodable,
             this._buffer,

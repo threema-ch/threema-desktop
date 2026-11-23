@@ -231,7 +231,7 @@ class MultiplexedPath
                         }
 
                         // If no paths remain, abort the protocol
-                        if (this._paths !== undefined && this._paths.size === 0) {
+                        if (this._paths?.size === 0) {
                             _log.warn('All paths closed, aborting protocol');
                             this._paths = undefined;
                             abort.raise('closed');

@@ -390,7 +390,8 @@ const MODEL_STORE_TRANSFER_HANDLER: RegisteredTransferHandler<
                 endpoint: view.endpoints.local,
             },
             {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                // Note: Needed for type checking, even though typescript-eslint considers it unnecessary.
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unnecessary-type-assertion
                 endpoint: controller.endpoints.local as ProxyEndpoint<any>,
                 log: controller.log,
             },

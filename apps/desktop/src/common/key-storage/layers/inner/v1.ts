@@ -95,6 +95,7 @@ const INNER_KEY_STORAGE_V1_SCHEMA = v
  * @deprecated Should only be used for one-time migrations.
  * @throws {ValitaError} In case validation fails.
  */
+// eslint-disable-next-line @typescript-eslint/no-deprecated
 export type ValidatedInnerKeyStorageV1 = Readonly<v.Infer<typeof INNER_KEY_STORAGE_V1_SCHEMA>>;
 
 // Consumption
@@ -105,6 +106,7 @@ export type ValidatedInnerKeyStorageV1 = Readonly<v.Infer<typeof INNER_KEY_STORA
  * @deprecated Should only be used for one-time migrations.
  */
 export type InnerKeyStorageV1Data = Pick<
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
     ValidatedInnerKeyStorageV1,
     | 'identityData'
     | 'dgk'

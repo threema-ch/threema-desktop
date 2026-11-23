@@ -129,10 +129,7 @@ export class IncomingGroupSetupTask
                         groupId,
                         creatorIdentity,
                     );
-                    return (
-                        group_ !== undefined &&
-                        group_.get().view.userState === GroupUserState.MEMBER
-                    );
+                    return group_?.get().view.userState === GroupUserState.MEMBER;
                 },
                 async () => {
                     // 4.3 (MD) Reflect a `GroupSync.Update` with `group` set to contain the

@@ -74,7 +74,6 @@ export default defineConfig(
             parserOptions: {
                 // Use the TypeScript parser for <script> blocks inside .svelte files.
                 parser: {ts: '@typescript-eslint/parser'},
-                project: 'tsconfig.json',
             },
             globals: {
                 ...globals.browser,

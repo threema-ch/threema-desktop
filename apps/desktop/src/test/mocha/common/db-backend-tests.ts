@@ -2069,7 +2069,7 @@ export function backendTests(
                     const uid = db.addNonce(scope, randomNonce);
                     expect(uid >= 0n, 'Nonce UID should be a database uid');
 
-                    // eslint-disable-next-line @typescript-eslint/no-loop-func
+                    // eslint-disable-next-line no-loop-func
                     expect(() => db.addNonce(scope, randomNonce)).to.throw();
                 }
             });
@@ -2111,7 +2111,7 @@ export function backendTests(
                         .map(() => makeRandomNonceHash());
                     db.addNonce(scope, unwrap(randomNonces[0]));
 
-                    // eslint-disable-next-line @typescript-eslint/no-loop-func
+                    // eslint-disable-next-line no-loop-func
                     expect(() => db.addNonces(scope, randomNonces)).to.throw();
                 }
             });

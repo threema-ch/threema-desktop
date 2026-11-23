@@ -370,7 +370,7 @@ async function decodeBackupBytes(
         throw new SafeError('encoding', 'Decompressing backup failed', {from: error});
     }
     try {
-        return UTF8.decode(decompressed as Uint8Array);
+        return UTF8.decode(decompressed);
     } catch (error) {
         throw new SafeError('encoding', 'UTF-8 decoding backup failed', {from: error});
     }

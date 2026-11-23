@@ -194,7 +194,7 @@ export class WebRtcServiceProvider implements WebRtcService {
          * Handle to the rtcstats integration (recording of WebRTC API traces and stats into a local
          * IndexedDB). When `undefined`, rtcstats recording is disabled.
          */
-        private readonly _rtcStats: RtcStatsHandle | undefined = undefined,
+        private readonly _rtcStats?: RtcStatsHandle,
     ) {
         this._log = _services.logging.logger('webrtc.service');
     }

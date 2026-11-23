@@ -520,7 +520,7 @@ async function runTask(
         body: new Uint8Array([0x42, 0x42, 0x42]), // Fake data is OK for testing
         senderIdentity,
         messageId: u64ToUnsignedLong(randomMessageId(services.crypto)),
-        nonce: nonceGuard.nonce as Uint8Array,
+        nonce: nonceGuard.nonce,
     });
     nonceGuard.commit();
 

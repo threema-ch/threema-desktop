@@ -7,4 +7,6 @@ import {UNIT_SCHEMA} from '@threema/protocol/protobuf/utils';
 // TODO(DESK-2248): Remove re-exports in favor of updating the changed imports.
 export {UNIT_SCHEMA as SCHEMA};
 
+// A `Unit` message intentionally has no fields.
+// eslint-disable-next-line @typescript-eslint/no-generated-empty-object-type
 export type Type = v.Infer<typeof UNIT_SCHEMA>;

@@ -67,6 +67,7 @@ const INTERMEDIATE_KEY_STORAGE_V1_REMOTE_SECRET_PROTECTED_INNER_SCHEMA = v
  * @deprecated Should only be used for one-time migrations.
  */
 export type ValidatedIntermediateKeyStorageV1RemoteSecretProtectedInner = Readonly<
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
     v.Infer<typeof INTERMEDIATE_KEY_STORAGE_V1_REMOTE_SECRET_PROTECTED_INNER_SCHEMA>
 >;
 
@@ -107,6 +108,7 @@ const INTERMEDIATE_KEY_STORAGE_V1_SCHEMA = v
  * @throws {ValitaError} In case validation fails.
  */
 export type ValidatedIntermediateKeyStorageV1 = Readonly<
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
     v.Infer<typeof INTERMEDIATE_KEY_STORAGE_V1_SCHEMA>
 >;
 
@@ -117,6 +119,8 @@ export type ValidatedIntermediateKeyStorageV1 = Readonly<
  *
  * @deprecated Should only be used for one-time migrations.
  */
+// This version intentionally carries no data of its own.
+// eslint-disable-next-line @typescript-eslint/no-deprecated, @typescript-eslint/no-generated-empty-object-type
 export type IntermediateKeyStorageV1Data = Pick<ValidatedIntermediateKeyStorageV1, never>;
 
 /**

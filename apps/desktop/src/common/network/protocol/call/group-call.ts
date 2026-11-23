@@ -1267,7 +1267,7 @@ export class GroupCallManager {
                 this._services,
                 // Note: This is fine because we only use it as a `IQueryableStore`. Only writing
                 // needs to be guarded by the lock.
-                this._ongoing.unwrap() as IQueryableStore<AnyOngoingCall>,
+                this._ongoing.unwrap(),
                 group,
                 abort,
             );

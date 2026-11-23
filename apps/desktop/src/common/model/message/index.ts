@@ -1381,7 +1381,7 @@ export class MessageModelRepository implements MessageRepository {
                     .getAllMessagesByType(MessageType.POLL, limit)
                     .map(({conversationUid, uid}) => {
                         const poll = db.getMessageByUid(uid);
-                        assert(poll !== undefined && poll.type === MessageType.POLL);
+                        assert(poll?.type === MessageType.POLL);
                         return {
                             announceType: poll.announceType,
                             answerType: poll.answerType,

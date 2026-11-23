@@ -75,7 +75,7 @@ export class IncomingGroupLeaveTask
         const group = model.groups.getByGroupIdAndCreator(groupId, creatorIdentity);
 
         // 3. If the group could not be found or is marked as left:
-        if (group === undefined || group.get().view.userState !== GroupUserState.MEMBER) {
+        if (group?.get().view.userState !== GroupUserState.MEMBER) {
             // 3.1 If the user is the creator of the group (as alleged by the message), discard the
             if (creatorIdentity === this._services.device.identity.string) {
                 return;
@@ -120,9 +120,7 @@ export class IncomingGroupLeaveTask
                     groupId,
                     creatorIdentity,
                 );
-                return (
-                    group_ !== undefined && group_.get().view.userState === GroupUserState.MEMBER
-                );
+                return group_?.get().view.userState === GroupUserState.MEMBER;
             },
             async () => {
                 // 6.2 Let group be a snapshot of the current group state.

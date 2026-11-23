@@ -79,7 +79,7 @@ function sharedBoxBackend(
 /** A plain data buffer with the backend's plain headroom upfront, followed by `message`. */
 function plainData(message: ReadonlyUint8Array): RawPlainData {
     const plain = new Uint8Array(crypto.plainHeadroom + message.byteLength);
-    plain.set(message as Uint8Array, crypto.plainHeadroom);
+    plain.set(message, crypto.plainHeadroom);
     return plain as RawPlainData;
 }
 
@@ -89,7 +89,7 @@ function plainData(message: ReadonlyUint8Array): RawPlainData {
  */
 function encryptedData(ciphertext: ReadonlyUint8Array): RawEncryptedData {
     const encrypted = new Uint8Array(crypto.encryptedHeadroom + ciphertext.byteLength);
-    encrypted.set(ciphertext as Uint8Array, crypto.encryptedHeadroom);
+    encrypted.set(ciphertext, crypto.encryptedHeadroom);
     return encrypted as RawEncryptedData;
 }
 

@@ -334,7 +334,7 @@ export class OutgoingCspMessagesTask
                                 encoder: structbuf.bridge.encoder(
                                     structbuf.csp.e2e.SetProfilePicture,
                                     {
-                                        key: profilePictureMessages.set.key.unwrap() as Uint8Array,
+                                        key: profilePictureMessages.set.key.unwrap(),
                                         pictureBlobId: profilePictureMessages.set
                                             .blobId as ReadonlyUint8Array as Uint8Array,
                                         pictureSize: profilePictureMessages.set.size,
@@ -634,7 +634,7 @@ export class OutgoingCspMessagesTask
                             body: message.specifics.default.encoder.encode(
                                 new Uint8Array(message.specifics.default.encoder.byteLength()),
                             ),
-                            nonces: message.nonces as Nonce[] as Uint8Array[],
+                            nonces: message.nonces as Nonce[],
                         }),
                     },
                     flags: D2mMessageFlags.none(),

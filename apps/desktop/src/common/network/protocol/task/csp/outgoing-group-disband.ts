@@ -52,7 +52,7 @@ export class OutgoingGroupDisbandTask implements ActiveTask<void, 'persistent'> 
                     this._group.view.groupId,
                     this._services.device.identity.string,
                 );
-                return group === undefined || group.get().view.userState !== GroupUserState.MEMBER;
+                return group?.get().view.userState !== GroupUserState.MEMBER;
             },
             async () => {
                 await new OutgoingCspMessagesTask(this._services, [

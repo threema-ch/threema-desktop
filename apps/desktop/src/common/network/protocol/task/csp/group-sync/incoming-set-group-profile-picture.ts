@@ -129,9 +129,7 @@ export class IncomingSetGroupProfilePictureTask
                     groupId,
                     creatorIdentity,
                 );
-                return (
-                    group_ !== undefined && group_.get().view.userState === GroupUserState.MEMBER
-                );
+                return group_?.get().view.userState === GroupUserState.MEMBER;
             },
             async () => {
                 // 5.2 (MD) Let group be a snapshot of the current group state.

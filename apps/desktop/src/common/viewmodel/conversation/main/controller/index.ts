@@ -279,7 +279,7 @@ export class ConversationViewModelController implements IConversationViewModelCo
                 PollMessageType.POLL_CREATED,
             );
         assert(
-            poll !== undefined && poll.ctx === MessageDirection.OUTBOUND,
+            poll?.ctx === MessageDirection.OUTBOUND,
             'Poll to be closed must exist within the given conversation',
         );
 
