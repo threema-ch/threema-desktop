@@ -157,7 +157,7 @@
     "electron-installer-dmg": "~5.0.1",
     "eslint": "catalog:",
     "eslint-plugin-svelte": "catalog:",
-    "fs-extra": "~11.3.1",
+    "fs-extra": "~11.4.1",
     "globals": "catalog:",
     "i18next-cli": "catalog:",
     "karma": "6.4.4",
