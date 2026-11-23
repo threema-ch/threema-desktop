@@ -913,8 +913,8 @@ importers:
   packages/eslint-config:
     dependencies:
       eslint-plugin-turbo:
-        specifier: 2.7.5
-        version: 2.7.5(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))(turbo@2.11.11)
+        specifier: 2.11.11
+        version: 2.11.11(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))(turbo@2.11.11)
     devDependencies:
       '@eslint/js':
         specifier: 'catalog:'
@@ -3819,8 +3819,8 @@ packages:
       svelte:
         optional: true
 
-  eslint-plugin-turbo@2.7.5:
-    resolution: {integrity: sha512-dHUEEZyoUriaYqaqu6nlnkj0W+iDPYFhuMjLYGxn7p767kLCYTZgjR42urW56VLiRQUqDL+foOXufFM6+kXCEQ==}
+  eslint-plugin-turbo@2.11.11:
+    resolution: {integrity: sha512-r70IyxwtpLVMf3HP6gdBQNK+uhx6kRuzXTxEoi22geF+7AICdoAoqpcz6YU4apsAmV8r2ms42fBtbpcQIthIPg==}
     peerDependencies:
       eslint: '>6.6.0'
       turbo: '>2.0.0'
@@ -9132,7 +9132,7 @@ snapshots:
     transitivePeerDependencies:
       - ts-node
 
-  eslint-plugin-turbo@2.7.5(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))(turbo@2.11.11):
+  eslint-plugin-turbo@2.11.11(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))(turbo@2.11.11):
     dependencies:
       dotenv: 16.0.3
       eslint: 9.34.0(jiti@2.7.0)(supports-color@8.1.1)

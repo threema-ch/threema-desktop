@@ -36,6 +36,6 @@
     "typescript-eslint": "catalog:"
   },
   "dependencies": {
-    "eslint-plugin-turbo": "2.7.5"
+    "eslint-plugin-turbo": "2.11.11"
   }
 }
