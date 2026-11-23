@@ -58,8 +58,8 @@ export class OutgoingConversationMessageTask<TReceiver extends AnyReceiver>
     private readonly _log: Logger;
 
     /**
-     * Create a new instance of this task. Note that the {@param _messageModelStore} must belong to
-     * the {@param _receiverModel}.
+     * Create a new instance of this task. Note that the `_messageModelStore` must belong to
+     * the `_receiverModel`.
      */
     public constructor(
         private readonly _services: ServicesForTasks,

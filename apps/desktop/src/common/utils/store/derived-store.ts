@@ -162,7 +162,7 @@ export function derive<const TSourceStores extends IQueryableStore<unknown>[], T
  * store, as well as the `store` itself. Additionally, it provides a `getAndSubscribe` function that
  * can be used to get and subscribe to additional stores in the derive function's body.
  *
- *  The {@param TOutDerivedValue} provides type variance for the output type inference.
+ *  The `TOutDerivedValue` provides type variance for the output type inference.
  */
 export class DerivedStore<
         const TSourceStores extends readonly IQueryableStore<unknown>[],

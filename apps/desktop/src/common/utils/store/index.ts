@@ -202,7 +202,7 @@ export type LazyStoreStates =
 /**
  * A svelte-compatible readable store..
  *
- * The split between {@param TInValue} and {@param TOutValue} allows returning a subtype of the
+ * The split between `TInValue` and `TOutValue` allows returning a subtype of the
  * input type when reading the store (e.g. for returning a readonly version of the type). However,
  * the two type variables themselves are invariant. The "in out" annotations are left here both to
  * document that this is the case, and to speed up the type checker a tiny bit.
@@ -341,7 +341,7 @@ export class ReadableStore<in out TInValue extends TOutValue, in out TOutValue =
 /**
  * A svelte-compatible writable store.
  *
- * The {@param TOutValue} provides type variance for the output type inference.
+ * The `TOutValue` provides type variance for the output type inference.
  */
 export class WritableStore<TInValue extends TOutValue, TOutValue = TInValue>
     extends ReadableStore<TInValue, TOutValue>

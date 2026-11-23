@@ -325,7 +325,7 @@ export type CustomTransferableLocal<T extends CustomTransferredRemoteMarker<unkn
 /**
  * A proxied remote function type. See {@link RemoteProxy}.
  *
- * Allows {@param T} to be called as a function - if it is a function.
+ * Allows `T` to be called as a function - if it is a function.
  */
 type RemoteProxyFunction<T> = T extends (...args: infer TArguments) => infer TReturn
     ? (
@@ -338,7 +338,7 @@ type RemoteProxyFunction<T> = T extends (...args: infer TArguments) => infer TRe
 /**
  * A remote object proxy type. See {@link RemoteProxy}.
  *
- * Allows {@param T}'s properties to be proxy-accessed - if it is an object with properties.
+ * Allows `T`'s properties to be proxy-accessed - if it is an object with properties.
  */
 type RemoteProxyObject<T> = keyof Omit<T, typeof TRANSFER_HANDLER> extends never
     ? unknown // We're reducing a potential object T here to find out if it has any more keys
@@ -370,7 +370,7 @@ type ProxyMarkedRemoteObjectProperty<T> = T extends ProxyMarked // Access nested
 /**
  * A remote promise proxy type. See {@link RemoteProxy}.
  *
- * Allows {@param T} to be awaited to transfer/wrap it - if it can be transfered (as checked by the
+ * Allows `T` to be awaited to transfer/wrap it - if it can be transfered (as checked by the
  * {@link Remote} type).
  */
 type RemoteProxyPromise<T> = T extends ProxyMarked
@@ -1080,7 +1080,7 @@ export class EndpointService {
     }
 
     /**
-     * Convert a {@param value} (marked or unmarked) to a {@link WireValue} for sending via
+     * Convert a `value` (marked or unmarked) to a {@link WireValue} for sending via
      * postMessage.
      */
     private _toWireValue(
