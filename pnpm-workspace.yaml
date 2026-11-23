@@ -61,7 +61,7 @@ catalog:
   typescript: ~5.9.2
   vite-plugin-istanbul: 7.1.0
   vite-tsconfig-paths: 5.1.4
-  vite: 7.3.6
+  vite: 7.3.8
   vitest: 4.1.10
 
 engineStrict: true
