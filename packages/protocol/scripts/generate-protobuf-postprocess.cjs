@@ -33,6 +33,20 @@ function getEncodableInterfaceName(iface) {
 function updateMessageInterface(iface) {
     // Make all array properties `readonly`
     for (const member of iface.members) {
+        if (member.type === undefined) {
+            continue;
+        }
+
+        // Plain array property (e.g. `$unknowns?: Uint8Array[]`)
+        if (member.type.kind === ts.SyntaxKind.ArrayType) {
+            member.type = ts.factory.createTypeOperatorNode(
+                ts.SyntaxKind.ReadonlyKeyword,
+                member.type,
+            );
+            continue;
+        }
+
+        // Array within a union (e.g. `foo?: (Foo[] | null)`)
         if (
             member.type.kind !== ts.SyntaxKind.ParenthesizedType ||
             member.type.type.kind !== ts.SyntaxKind.UnionType
@@ -59,6 +73,53 @@ function updateMessageInterface(iface) {
             undefined,
         ),
     ]);
+}
+
+/**
+ * Make all array types within a type `readonly`, including nested ones (e.g. within unions,
+ * intersections or type literals).
+ *
+ * @param type The type node.
+ * @returns The updated type node.
+ */
+function makeArrayTypesReadonly(type) {
+    function visit(node) {
+        // Keep arrays that are already `readonly` as-is
+        if (
+            node.kind === ts.SyntaxKind.TypeOperator &&
+            node.operator === ts.SyntaxKind.ReadonlyKeyword
+        ) {
+            return node;
+        }
+        const updated = ts.visitEachChild(node, visit, undefined);
+        if (updated.kind === ts.SyntaxKind.ArrayType) {
+            return ts.factory.createTypeOperatorNode(ts.SyntaxKind.ReadonlyKeyword, updated);
+        }
+        return updated;
+    }
+    return ts.visitNode(type, visit);
+}
+
+/**
+ * Update message shape type alias:
+ *
+ * - Make all array properties `readonly`
+ *
+ * Note: Since protobufjs-cli 2, `decode` returns an intersection of the message class and its
+ * `$Shape` type, so the arrays of the latter must also be `readonly`. Otherwise, the intersection
+ * would make the arrays of decoded messages mutable.
+ *
+ * @param alias The type alias node.
+ * @returns The updated type alias node.
+ */
+function updateMessageShape(alias) {
+    return ts.factory.updateTypeAliasDeclaration(
+        alias,
+        alias.modifiers,
+        alias.name,
+        alias.typeParameters,
+        makeArrayTypesReadonly(alias.type),
+    );
 }
 
 /**
@@ -128,11 +189,27 @@ function updateMessageNamespaces(root, matchers) {
         (block) => {
             const statements = [];
             for (const child of block.statements) {
+                // Type alias: Make all arrays of the message shape `readonly`.
+                if (
+                    child.kind === ts.SyntaxKind.TypeAliasDeclaration &&
+                    child.name.escapedText === '$Shape'
+                ) {
+                    statements.push(updateMessageShape(child));
+                    continue;
+                }
+
                 statements.push(child);
                 switch (child.kind) {
                     case ts.SyntaxKind.InterfaceDeclaration: {
                         // Interface: Insert new-type and make all arrays `readonly`.
-                        statements.push(updateMessageInterface(child));
+                        const newtype = updateMessageInterface(child);
+
+                        // Note: Since protobufjs-cli 2, the message properties are declared in a
+                        // `$Properties` interface within the message's namespace, which the
+                        // `IFoo` interface extends. The new-type is only needed for the latter.
+                        if (child.name.escapedText !== '$Properties') {
+                            statements.push(newtype);
+                        }
                         break;
                     }
                     case ts.SyntaxKind.ClassDeclaration: {

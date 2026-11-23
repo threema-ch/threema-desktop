@@ -284,7 +284,7 @@ class TaskCodec implements InternalActiveTaskCodecHandle, PassiveTaskCodecHandle
     public async reflect<
         T extends
             | readonly {
-                  readonly envelope: protobuf.d2d.IEnvelope;
+                  readonly envelope: protobuf.d2d.Envelope.$Properties;
                   readonly flags: D2mMessageFlags;
               }[]
             | readonly [],
@@ -304,7 +304,7 @@ class TaskCodec implements InternalActiveTaskCodecHandle, PassiveTaskCodecHandle
                 payload,
             ): readonly [
                 id: ReflectSequenceNumberValue,
-                envelope: protobuf.d2d.IEnvelope,
+                envelope: protobuf.d2d.Envelope.$Properties,
                 flags: D2mMessageFlags,
             ] => [this._state.rsn.next(), payload.envelope, payload.flags],
         );

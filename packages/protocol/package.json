@@ -49,7 +49,7 @@
     "eslint": "catalog:",
     "globals": "catalog:",
     "prettier": "catalog:",
-    "protobufjs-cli": "1.1.3",
+    "protobufjs-cli": "2.7.1",
     "typescript": "catalog:"
   }
 }

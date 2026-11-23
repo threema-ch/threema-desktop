@@ -1142,7 +1142,7 @@ export class TestHandle implements ActiveTaskCodecHandle<'volatile'> {
     public async reflect<
         T extends
             | readonly {
-                  readonly envelope: protobuf.d2d.IEnvelope;
+                  readonly envelope: protobuf.d2d.Envelope.$Properties;
                   readonly flags: D2mMessageFlags;
               }[]
             | [],

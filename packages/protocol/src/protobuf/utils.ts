@@ -5,11 +5,11 @@
 import * as v from '@badrap/valita';
 import type {Bare, OpaquePick, TagOf, WeakOpaque} from '@threema/ts-utils/meta/newtype';
 import type Long from 'long';
-import {Writer} from 'protobufjs/minimal';
+import type {Writer} from 'protobufjs/minimal';
 
 import {common} from '@threema/protocol/protobuf';
 import type * as tag from '@threema/protocol/protobuf/tag';
-import type {LayerEncoder, u53} from '@threema/protocol/types';
+import type {LayerEncoder} from '@threema/protocol/types';
 
 type ProtobufProperty<T> = T extends
     | boolean
@@ -22,10 +22,24 @@ type ProtobufProperty<T> = T extends
     : WeakOpaque<T, tag.ProtobufMessage> | undefined;
 
 /**
+ * Keys of oneof selectors of a protobuf message, i.e. virtual properties whose value is the name of
+ * the oneof's field that is set (e.g. `participant?: 'threema' | 'guest'`).
+ */
+type OneofSelectorKeys<T> = {
+    [K in keyof T]-?: NonNullable<T[K]> extends Exclude<keyof T, K> & string ? K : never;
+}[keyof T];
+
+/**
+ * Keys of the properties of a protobuf message, excluding `$unknowns` (unknown fields preserved by
+ * protobufjs while decoding) and oneof selectors, which are never set or validated explicitly.
+ */
+type ProtobufPropertyKeys<T> = Exclude<keyof Required<T>, '$unknowns' | OneofSelectorKeys<T>>;
+
+/**
  * Ensures that the provided properties shallowly matches the protobuf message interface.
  */
 type ProtobufProperties<T> = {
-    [K in keyof Required<T>]: ProtobufProperty<T[K]>;
+    [K in ProtobufPropertyKeys<T>]: ProtobufProperty<T[K]>;
 };
 
 /**
@@ -79,25 +93,19 @@ export type ProtobufMapInstanceOf<TProto extends ProtobufConstructor> = WeakOpaq
     TagOf<ProtobufEncodableOf<TProto>>
 >;
 
-function createInPlaceWriter(array: Uint8Array): Writer {
-    class InPlaceWriter extends Writer {
-        /**
-         * Creates a view on top of the underlying array for the specified size.
-         *
-         * @param size Requested buffer size.
-         * @returns The underlying buffer view.
-         * @throws {Error} in case the underlying buffer is too small.
-         */
-        public static override alloc(size: u53): Uint8Array {
-            if (size > array.byteLength) {
-                throw new Error(
-                    `Underlying buffer too small for protobuf message of length ${size}`,
-                );
-            }
-            return array.subarray(0, size);
-        }
+/**
+ * Finish an encoded protobuf message by copying it into the given array.
+ *
+ * @param writer Writer containing the encoded protobuf message.
+ * @param array Array to copy the encoded message into.
+ * @returns The subarray of `array` containing the encoded message.
+ * @throws {Error} in case the array is too small.
+ */
+function finishInto(writer: Writer, array: Uint8Array): Uint8Array {
+    if (writer.pos > array.byteLength) {
+        throw new Error(`Underlying buffer too small for protobuf message of length ${writer.pos}`);
     }
-    return new InPlaceWriter();
+    return writer.finishInto(array).subarray(0, writer.pos);
 }
 
 /**
@@ -136,9 +144,9 @@ export function encoder<TProto extends ProtobufConstructor>(
             return array.subarray(0, encoded.byteLength);
         }
 
-        // We never calculcated the byte length, so we encode the data directly into the final
+        // We never calculcated the byte length, so we encode the data and copy it into the final
         // buffer.
-        return protobuf.encode(data, createInPlaceWriter(array)).finish();
+        return finishInto(protobuf.encode(data), array);
     }
 
     return {
@@ -162,7 +170,7 @@ export function byteEncoder<TProto extends ProtobufConstructor>(
     data: ProtobufInstanceOf<TProto> | EntireProtobufPropertiesOf<TProto>,
 ): OpaquePick<LayerEncoder<ProtobufEncodableOf<TProto>>, 'encode'> {
     return {
-        encode: (array) => protobuf.encode(data, createInPlaceWriter(array)).finish(),
+        encode: (array) => finishInto(protobuf.encode(data), array),
     } as OpaquePick<LayerEncoder<ProtobufEncodableOf<TProto>>, 'encode'>;
 }
 
@@ -218,18 +226,25 @@ export function creatorForMap<TProto extends ProtobufConstructor>(
 export function validator<
     TProto extends ProtobufConstructor,
     TSchema extends
-        | v.ObjectType<{
+        | v.ObjectType<
+              Record<
+                  ProtobufPropertyKeys<NonNullable<ConstructorParameters<TProto>[0]>>,
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                  any
+              >
+          >
+        | v.Type<
+              Record<
+                  ProtobufPropertyKeys<NonNullable<ConstructorParameters<TProto>[0]>>,
+                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                  any
+              >
+          >
+        | Record<
+              ProtobufPropertyKeys<NonNullable<ConstructorParameters<TProto>[0]>>,
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              [K in keyof Required<NonNullable<ConstructorParameters<TProto>[0]>>]: any;
-          }>
-        | v.Type<{
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              [K in keyof Required<NonNullable<ConstructorParameters<TProto>[0]>>]: any;
-          }>
-        | {
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              [K in keyof Required<NonNullable<ConstructorParameters<TProto>[0]>>]: any;
-          },
+              any
+          >,
 >(protobuf: TProto, schema: TSchema): TSchema {
     return schema;
 }
