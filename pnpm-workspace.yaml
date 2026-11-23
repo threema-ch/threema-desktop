@@ -48,7 +48,7 @@ catalog:
   prettier: 3.6.2
   protobufjs: 7.6.6
   storybook: 10.3.4
-  svelte-check: 4.4.6
+  svelte-check: 4.7.8
   svelte-eslint-parser: 1.6.0
   svelte: 5.57.3
   tailwind-merge: ~3.7.0
