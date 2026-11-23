@@ -78,6 +78,9 @@ export default defineConfig(({isPreview}) => ({
         }),
     ],
     build: {
+        // Note: Lightning CSS (Vite's default CSS minifier) cannot parse the
+        // `@container anchored(...)` queries used by `@threema/ui`.
+        cssMinify: false,
         outDir: 'build',
     },
     preview:

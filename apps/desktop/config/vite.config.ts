@@ -1,5 +1,6 @@
 import * as fs from 'node:fs';
 import {builtinModules} from 'node:module';
+import * as path from 'node:path';
 import * as process from 'node:process';
 
 import * as v from '@badrap/valita';
@@ -9,7 +10,7 @@ import type {u53} from '@threema/ts-utils/integer/u53';
 import {unreachable} from '@threema/ts-utils/meta/unreachable';
 import cjsExternals from '@threema/vite-plugin-commonjs-externals';
 import {subresourceIntegrityPlugin} from '@threema/vite-plugin-subresource-integrity';
-import type {ConfigEnv as ViteConfigEnv, UserConfig, LibraryOptions, Rollup} from 'vite';
+import type {ConfigEnv as ViteConfigEnv, UserConfig, LibraryOptions, Rolldown} from 'vite';
 import istanbulPlugin from 'vite-plugin-istanbul';
 import tsconfigPaths from 'vite-tsconfig-paths';
 
@@ -520,6 +521,11 @@ export default function defineConfig(viteEnv: ViteConfigEnv): UserConfig {
         // Node builtin modules
         ...builtinModules.map((mod) => `node:${mod}`),
     ];
+    const externalRegExps = [
+        ...external,
+        // Electron externals
+        ...pkg.electron.external,
+    ].map((dependency: string) => new RegExp(`^${escapeRegex(dependency)}(\\/.+)?$`, 'u'));
 
     // Determine plugins
     const plugins = {
@@ -536,13 +542,7 @@ export default function defineConfig(viteEnv: ViteConfigEnv): UserConfig {
                       forceBuildInstrument: true,
                   })
                 : undefined,
-        commonjsExternals: cjsExternals({
-            externals: [
-                ...external,
-                // Electron externals
-                ...pkg.electron.external,
-            ].map((dependency: string) => new RegExp(`^${escapeRegex(dependency)}(\\/.+)?$`, 'u')),
-        }),
+        commonjsExternals: cjsExternals({externals: externalRegExps}),
         tsconfigPaths: tsconfigPaths({
             projects: [
                 // Sources
@@ -596,17 +596,25 @@ export default function defineConfig(viteEnv: ViteConfigEnv): UserConfig {
                 : undefined,
     } as const;
 
-    // Determine rollup options
+    // Determine rolldown options
     let lib: LibraryOptions | undefined;
-    const rollupOptions: {
-        input?: Rollup.InputOption;
-        output?: Rollup.OutputOptions;
-    } = {};
+    //
+    // Note: The `commonjsExternals` plugin rewrites imports of external modules to `require()`
+    //       calls. Unlike Rollup, Rolldown also resolves and bundles `require()` calls, so the
+    //       external modules must be declared as such explicitly.
+    const rolldownOptions: {
+        external: Rolldown.ExternalOption;
+        input?: Rolldown.InputOption;
+        output?: Rolldown.OutputOptions;
+    } = {external: externalRegExps};
     switch (env.entry) {
         case 'app':
-            rollupOptions.input = {
-                index: './src/index.html',
-                screenshare: './src/screenshare.html',
+            // Note: The paths must be absolute. Vite's dev server dependency scanner resolves them
+            //       relative to `root`, while the build resolves them relative to the working
+            //       directory.
+            rolldownOptions.input = {
+                index: path.resolve('./src/index.html'),
+                screenshare: path.resolve('./src/screenshare.html'),
             };
             break;
         case 'cli':
@@ -614,7 +622,7 @@ export default function defineConfig(viteEnv: ViteConfigEnv): UserConfig {
                 entry: './cli/bin.ts',
                 formats: ['cjs'],
             };
-            rollupOptions.output = {
+            rolldownOptions.output = {
                 entryFileNames: '[name].cjs',
             };
             break;
@@ -625,20 +633,20 @@ export default function defineConfig(viteEnv: ViteConfigEnv): UserConfig {
                 entry: `./electron/${env.entry}.ts`,
                 formats: ['cjs'],
             };
-            rollupOptions.output = {
+            rolldownOptions.output = {
                 entryFileNames: '[name].cjs',
             };
             break;
         case 'karma-tests':
-            rollupOptions.input = './src/test/karma/run-specs.ts';
-            rollupOptions.output = {
+            rolldownOptions.input = './src/test/karma/run-specs.ts';
+            rolldownOptions.output = {
                 entryFileNames: '[name].js',
                 format: 'iife',
             };
             break;
         case 'mocha-tests':
-            rollupOptions.input = './src/test/mocha/run-specs.ts';
-            rollupOptions.output = {
+            rolldownOptions.input = './src/test/mocha/run-specs.ts';
+            rolldownOptions.output = {
                 entryFileNames: '[name].cjs',
                 format: 'iife',
             };
@@ -670,7 +678,7 @@ export default function defineConfig(viteEnv: ViteConfigEnv): UserConfig {
             // TODO(DESK-781): Use: minify: env.mode === 'production',
             minify: false,
             reportCompressedSize: false,
-            rollupOptions,
+            rolldownOptions,
             sourcemap:
                 env.entry === 'mocha-tests' || env.entry === 'karma-tests' ? 'inline' : false,
         },
@@ -711,6 +719,7 @@ export default function defineConfig(viteEnv: ViteConfigEnv): UserConfig {
         },
         worker: {
             format: 'iife',
+            rolldownOptions: {external: externalRegExps},
             plugins: () =>
                 Object.values(plugins)
                     .filter(

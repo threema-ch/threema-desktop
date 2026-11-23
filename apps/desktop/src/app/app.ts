@@ -453,14 +453,11 @@ async function main(): Promise<() => Promise<void>> {
 
     // Load the backend worker.
     //
-    // IMPORTANT: This MUST be a template literal and reference `BUILD_TARGET` as we otherwise
-    //            bundle incorrect variants.
+    // IMPORTANT: The path MUST be a plain string literal, as Vite only bundles workers whose URL it
+    //            can resolve statically (before `import.meta.env.*` is replaced). The app is only
+    //            built for the `electron` target.
     const worker = new Worker(
-        new URL(
-            // eslint-disable-next-line prefer-template
-            '../worker/backend/' + import.meta.env.BUILD_TARGET + '/backend-worker.ts',
-            import.meta.url,
-        ),
+        new URL('../worker/backend/electron/backend-worker.ts', import.meta.url),
         {
             name: 'Backend Worker',
             type: 'module',
