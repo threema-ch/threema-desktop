@@ -1243,8 +1243,8 @@ importers:
         specifier: ~1.7.0
         version: 1.7.0
       magic-string:
-        specifier: ~0.30.18
-        version: 0.30.18
+        specifier: ~0.30.21
+        version: 0.30.21
       vite:
         specifier: 'catalog:'
         version: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)
@@ -4845,9 +4845,6 @@ packages:
   macos-alias@0.2.12:
     resolution: {integrity: sha512-yiLHa7cfJcGRFq4FrR4tMlpNHb4Vy4mWnpajlSSIFM5k4Lv8/7BbbDLzCAVogWNl0LlLhizRp1drXv0hK9h0Yw==}
     os: [darwin]
-
-  magic-string@0.30.18:
-    resolution: {integrity: sha512-yi8swmWbO17qHhwIBNeeZxTceJMeBvWJaId6dyvTSOwTipqeHhMhOrz6513r1sOKnpvQ7zkhlG8tPrpilwTxHQ==}
 
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
@@ -10260,10 +10257,6 @@ snapshots:
     dependencies:
       nan: 2.30.0
     optional: true
-
-  magic-string@0.30.18:
-    dependencies:
-      '@jridgewell/sourcemap-codec': 1.5.5
 
   magic-string@0.30.21:
     dependencies:
