@@ -38,14 +38,14 @@ $grey-900: rgba(21, 21, 19, 1);
 
 // Base colors
 $light-background: #ffffff;
-$light-text-e1: mix($grey-800, $light-background, 100%);
-$light-text-e2: mix($grey-800, $light-background, 70%);
-$light-text-e3: mix($grey-800, $light-background, 46%);
+$light-text-e1: color.mix($grey-800, $light-background, 100%);
+$light-text-e2: color.mix($grey-800, $light-background, 70%);
+$light-text-e3: color.mix($grey-800, $light-background, 46%);
 
 $dark-background: #2a2a2a;
-$dark-text-e1: mix(#ffffff, $dark-background, 88%);
-$dark-text-e2: mix(#ffffff, $dark-background, 54%);
-$dark-text-e3: mix(#ffffff, $dark-background, 26%);
+$dark-text-e1: color.mix(#ffffff, $dark-background, 88%);
+$dark-text-e2: color.mix(#ffffff, $dark-background, 54%);
+$dark-text-e3: color.mix(#ffffff, $dark-background, 26%);
 
 $primary-text-e1: #ffffff;
 $primary-text-e2: rgba(#ffffff, 74%);

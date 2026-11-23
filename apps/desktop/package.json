@@ -172,7 +172,7 @@
     "mocha-junit-reporter": "~2.2.1",
     "nyc": "17.1.0",
     "playwright": "catalog:",
-    "sass": "~1.77.5",
+    "sass": "~1.108.2",
     "sinon": "~21.0.0",
     "sinon-chai": "~3.7.0",
     "svelte-check": "catalog:",

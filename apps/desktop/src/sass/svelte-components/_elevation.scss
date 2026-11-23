@@ -1,7 +1,7 @@
 @use './utils' as *;
 @use './conversion' as *;
-$-config: null !default;
-$-elevations: map-get-req($-config, elevations);
+$elevation-config: null !default;
+$-elevations: map-get-req($elevation-config, elevations);
 
 @mixin -elevation(
   $dp-identifier,

@@ -1,7 +1,11 @@
+@use 'sass:color';
+@use 'sass:list';
 @use 'sass:map';
+@use 'sass:math';
+@use 'sass:string';
 
 @use './utils' as *;
-$-config: null !default;
+$mixins-config: null !default;
 @use './conversion' as *;
 @use './css-var' as *;
 
@@ -27,7 +31,7 @@ $-config: null !default;
   text-overflow: ellipsis;
 }
 
-$-icon-button-sizes: map-get-req($-config, icon-button-sizes);
+$-icon-button-sizes: map-get-req($mixins-config, icon-button-sizes);
 
 @each $name, $padding, $icon-size in $-icon-button-sizes {
   %icon-button-#{$name} {
@@ -132,15 +136,15 @@ $-button-default-size: (
     100: 0 * $alphaMultiplier,
   );
 
-  $hue: hue($startColor);
-  $saturation: saturation($startColor);
-  $lightness: lightness($startColor);
+  $hue: color.channel($startColor, 'hue', $space: hsl);
+  $saturation: color.channel($startColor, 'saturation', $space: hsl);
+  $lightness: color.channel($startColor, 'lightness', $space: hsl);
   $stops: ();
 
   @each $colorStop, $alphaValue in $scrimCoordinates {
-    $stop: hsla($hue, $saturation, $lightness, $alphaValue) percentage(calc($colorStop / 100));
-    $stops: append($stops, $stop, comma);
+    $stop: hsla($hue, $saturation, $lightness, $alphaValue) math.percentage(calc($colorStop / 100));
+    $stops: list.append($stops, $stop, comma);
   }
 
-  background: linear-gradient(unquote($direction), $stops);
+  background: linear-gradient(string.unquote($direction), $stops);
 }

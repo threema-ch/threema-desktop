@@ -2,6 +2,6 @@
 @forward './svelte-components/component' with (
   $config: config.$config
 );
-@forward './mixins' with (
-  $-config: config.$config
+@forward './mixins' hide $mixins-config with (
+  $mixins-config: config.$config
 );

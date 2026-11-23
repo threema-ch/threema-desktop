@@ -1,8 +1,8 @@
 @use './utils' as *;
-$-config: null !default;
+$typography-config: null !default;
 @use './conversion' as *;
 
-$-weights: map-get-req($-config, font-weights);
+$-weights: map-get-req($typography-config, font-weights);
 
 @mixin -typography($name, $weights, $size-px, $line-height-px) {
   %-#{$name} {

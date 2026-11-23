@@ -1,21 +1,23 @@
+@use 'sass:list';
 @use 'sass:map';
+@use 'sass:meta';
 
 @use './utils' as *;
-$-config: null !default;
+$css-var-config: null !default;
 @use './theme';
 
-$-css-vars: flatten(map.values(map-get-req($-config, css-vars)));
+$-css-vars: flatten(map.values(map-get-req($css-var-config, css-vars)));
 
 @function -var($list, $name, $fallback-value: ()) {
-  @if index($list, $name) == null {
+  @if list.index($list, $name) == null {
     @error 'Unknown CSS var #{$name}';
   }
   @if $fallback-value == default {
     $fallback-value: map-get-req(theme.$default-theme, $name);
-  } @else if type-of($fallback-value) == map {
+  } @else if meta.type-of($fallback-value) == map {
     $fallback-value: map-get-req($fallback-value, $name);
   }
-  @return 'var(#{join($name, $fallback-value, $separator: comma)})';
+  @return 'var(#{list.join($name, $fallback-value, $separator: comma)})';
 }
 
 /// Reference a CSS variable.
@@ -34,7 +36,7 @@ $-css-vars: flatten(map.values(map-get-req($-config, css-vars)));
 /// This function wraps the normal CSS var accessor and ensures that the
 /// variable name exists.
 @function var($args...) {
-  $length: length($args);
+  $length: list.length($args);
   @if $length > 1 {
     // Ensure the following use cases work:
     //
@@ -45,9 +47,9 @@ $-css-vars: flatten(map.values(map-get-req($-config, css-vars)));
     //
     // The first argument is a string instead of a list, even though it
     // looks like a list.
-    $first: nth($args, 1);
-    $second: nth($args, 2);
-    @if $length > 2 or type-of($first) == list or $first == $second {
+    $first: list.nth($args, 1);
+    $second: list.nth($args, 2);
+    @if $length > 2 or meta.type-of($first) == list or $first == $second {
       // See: https://github.com/prettier/prettier/issues/15369
       // prettier-ignore
       @return #{-var($args...)};
@@ -59,10 +61,10 @@ $-css-vars: flatten(map.values(map-get-req($-config, css-vars)));
 }
 
 @mixin -def-var($list, $name, $value...) {
-  @if index($list, $name) == null {
+  @if list.index($list, $name) == null {
     @error 'Unknown CSS var #{$name}';
   }
-  @if length($value) == 0 {
+  @if list.length($value) == 0 {
     @error 'CSS var #{$name} value cannot be empty';
   }
   #{$name}: #{$value};
@@ -90,19 +92,19 @@ $-css-vars: flatten(map.values(map-get-req($-config, css-vars)));
 /// ensures that the variable name exists.
 @mixin def-var($args...) {
   $list: $-css-vars;
-  $length: length($args);
+  $length: list.length($args);
   @if $length == 1 {
     // Use case: def-var((--foo, --bar), <map>);
-    $list: nth($args, 1);
+    $list: list.nth($args, 1);
   } @else if $length == 2 {
     // Use case: def-var(--foo, #123456);
     @include -def-var($list, $args...);
   } @else if $length > 2 {
     // Use case: def-var((--foo, --bar), --foo, #123456);
-    $list: nth($args, 1);
+    $list: list.nth($args, 1);
     @include -def-var($args...);
   }
-  @each $name, $value in keywords($args) {
+  @each $name, $value in meta.keywords($args) {
     @include def-var($list, $name, $value);
   }
 }
@@ -136,7 +138,7 @@ $-css-vars: flatten(map.values(map-get-req($-config, css-vars)));
   @each $flavor in $flavors {
     [data-flavor='#{$flavor}'] {
       $-flavor-vars: format-each($vars, $prefix: #{$get-prefix}#{$flavor}-);
-      @each $t-var, $f-var in zip($-temp-vars, $-flavor-vars) {
+      @each $t-var, $f-var in list.zip($-temp-vars, $-flavor-vars) {
         @include def-var($list, $t-var, var($f-var, default));
       }
     }
@@ -172,7 +174,7 @@ $-css-vars: flatten(map.values(map-get-req($-config, css-vars)));
   @each $size in $sizes {
     [data-size='#{$size}'] {
       $-size-vars: format-each($vars, $prefix: #{$get-prefix}#{$size}-);
-      @each $t-var, $f-var in zip($-temp-vars, $-size-vars) {
+      @each $t-var, $f-var in list.zip($-temp-vars, $-size-vars) {
         @include def-var($list, $t-var, var($f-var, default));
       }
     }

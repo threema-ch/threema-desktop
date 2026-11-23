@@ -3,6 +3,8 @@ packages:
   - packages/*
 
 allowBuilds:
+  # Only needed for `sass --watch` (we use the JS API via Vite), so don't run its native build.
+  '@parcel/watcher': false
   '@swc/core': true
   '@threema/eslint-plugin-threema': true
   'argon2@https://codeload.github.com/threema-ch/node-argon2/tar.gz/d25269c471b3ece9831662fab366db531e9cfc90': true

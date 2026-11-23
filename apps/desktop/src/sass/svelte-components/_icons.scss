@@ -1,6 +1,6 @@
 @use 'sass:map';
 
-$-config: null !default;
+$icons-config: null !default;
 
 @mixin -icons($family, $src) {
   @font-face {
@@ -12,8 +12,8 @@ $-config: null !default;
 }
 
 @mixin threema-icons() {
-  $src-filled: map.get($-config, threema-icons, src-filled);
-  $src-outlined: map.get($-config, threema-icons, src-outlined);
+  $src-filled: map.get($icons-config, threema-icons, src-filled);
+  $src-outlined: map.get($icons-config, threema-icons, src-outlined);
 
   @if $src-filled != null {
     @include -icons('Threema Icons Filled', $src-filled);

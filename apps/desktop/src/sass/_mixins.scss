@@ -1,4 +1,4 @@
-$-config: null !default;
+$mixins-config: null !default;
 @use './svelte-components/conversion' as *;
 
 %markup-bold {

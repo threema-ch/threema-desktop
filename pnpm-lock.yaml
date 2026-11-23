@@ -394,10 +394,10 @@ importers:
         version: 1.56.1
       '@sveltejs/vite-plugin-svelte':
         specifier: 'catalog:'
-        version: 6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       '@tailwindcss/vite':
         specifier: 'catalog:'
-        version: 4.2.1(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 4.2.1(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       '@threema/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
@@ -412,7 +412,7 @@ importers:
         version: 24.19.2
       '@vitest/browser-playwright':
         specifier: 'catalog:'
-        version: 4.1.10(playwright@1.56.1)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))(vitest@4.1.10)
+        version: 4.1.10(playwright@1.56.1)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))(vitest@4.1.10)
       eslint:
         specifier: 'catalog:'
         version: 9.39.5(jiti@2.7.0)(supports-color@8.1.1)
@@ -436,10 +436,10 @@ importers:
         version: 5.9.3
       vite:
         specifier: 'catalog:'
-        version: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)
+        version: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)
       vitest:
         specifier: 'catalog:'
-        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       vitest-browser-svelte:
         specifier: 'catalog:'
         version: 2.0.2(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vitest@4.1.10)
@@ -587,10 +587,10 @@ importers:
         version: 3.4.2(prettier@3.6.2)
       '@sveltejs/vite-plugin-svelte':
         specifier: 'catalog:'
-        version: 6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       '@tailwindcss/vite':
         specifier: 'catalog:'
-        version: 4.2.1(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 4.2.1(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       '@threema/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
@@ -697,8 +697,8 @@ importers:
         specifier: 'catalog:'
         version: 1.56.1
       sass:
-        specifier: ~1.77.5
-        version: 1.77.8
+        specifier: ~1.108.2
+        version: 1.108.2
       sinon:
         specifier: ~21.0.0
         version: 21.0.0
@@ -713,7 +713,7 @@ importers:
         version: 1.10.1(svelte@5.57.3(@typescript-eslint/types@8.72.2))
       svelte-preprocess:
         specifier: 6.0.5
-        version: 6.0.5(@babel/core@7.29.7(supports-color@8.1.1))(postcss-load-config@3.1.4(postcss@8.5.33))(postcss@8.5.9)(sass@1.77.8)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(typescript@5.9.3)
+        version: 6.0.5(@babel/core@7.29.7(supports-color@8.1.1))(postcss-load-config@3.1.4(postcss@8.5.33))(postcss@8.5.9)(sass@1.108.2)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(typescript@5.9.3)
       svelte2tsx:
         specifier: 0.7.63
         version: 0.7.63(svelte@5.57.3(@typescript-eslint/types@8.72.2))(typescript@5.9.3)
@@ -734,13 +734,13 @@ importers:
         version: 0.9.0(@typescript-eslint/parser@8.72.2(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3))(svelte2tsx@0.7.63(svelte@5.57.3(@typescript-eslint/types@8.72.2))(typescript@5.9.3))(typescript@5.9.3)
       vite:
         specifier: 'catalog:'
-        version: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)
+        version: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)
       vite-plugin-istanbul:
         specifier: 'catalog:'
-        version: 7.1.0(supports-color@8.1.1)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 7.1.0(supports-color@8.1.1)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       vite-tsconfig-paths:
         specifier: 'catalog:'
-        version: 5.1.4(supports-color@8.1.1)(typescript@5.9.3)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 5.1.4(supports-color@8.1.1)(typescript@5.9.3)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
 
   packages/branding: {}
 
@@ -785,7 +785,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
 
   packages/crypto:
     dependencies:
@@ -819,7 +819,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
 
   packages/dom:
     dependencies:
@@ -844,7 +844,7 @@ importers:
         version: 24.19.2
       '@vitest/browser-playwright':
         specifier: 'catalog:'
-        version: 4.1.10(playwright@1.56.1)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))(vitest@4.1.10)
+        version: 4.1.10(playwright@1.56.1)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))(vitest@4.1.10)
       '@vitest/coverage-istanbul':
         specifier: 'catalog:'
         version: 4.1.10(supports-color@8.1.1)(vitest@4.1.10)
@@ -856,7 +856,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
 
   packages/domain:
     dependencies:
@@ -884,7 +884,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
 
   packages/electron:
     devDependencies:
@@ -1015,7 +1015,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
 
   packages/libthreema-wasm:
     devDependencies:
@@ -1095,7 +1095,7 @@ importers:
         version: 17.14.0
       vitest:
         specifier: 'catalog:'
-        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
 
   packages/test-utils:
     dependencies:
@@ -1144,7 +1144,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
 
   packages/ui:
     dependencies:
@@ -1169,19 +1169,19 @@ importers:
     devDependencies:
       '@storybook/addon-docs':
         specifier: 'catalog:'
-        version: 10.3.4(@types/react@19.2.15)(esbuild@0.25.9)(rollup@4.50.2)(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 10.3.4(@types/react@19.2.15)(esbuild@0.25.9)(rollup@4.50.2)(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       '@storybook/addon-svelte-csf':
         specifier: 'catalog:'
-        version: 5.1.2(@storybook/svelte@10.3.4(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(svelte@5.57.3(@typescript-eslint/types@8.72.2)))(@sveltejs/vite-plugin-svelte@6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)))(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 5.1.2(@storybook/svelte@10.3.4(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(svelte@5.57.3(@typescript-eslint/types@8.72.2)))(@sveltejs/vite-plugin-svelte@6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)))(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       '@storybook/svelte-vite':
         specifier: 'catalog:'
-        version: 10.3.4(@sveltejs/vite-plugin-svelte@6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)))(esbuild@0.25.9)(rollup@4.50.2)(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 10.3.4(@sveltejs/vite-plugin-svelte@6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)))(esbuild@0.25.9)(rollup@4.50.2)(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       '@sveltejs/vite-plugin-svelte':
         specifier: 'catalog:'
-        version: 6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       '@tailwindcss/vite':
         specifier: 'catalog:'
-        version: 4.2.1(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 4.2.1(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       '@threema/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -1193,7 +1193,7 @@ importers:
         version: 24.19.2
       '@vitest/browser-playwright':
         specifier: 'catalog:'
-        version: 4.1.10(playwright@1.56.1)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))(vitest@4.1.10)
+        version: 4.1.10(playwright@1.56.1)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))(vitest@4.1.10)
       '@vitest/coverage-istanbul':
         specifier: 'catalog:'
         version: 4.1.10(supports-color@8.1.1)(vitest@4.1.10)
@@ -1226,7 +1226,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       vitest-browser-svelte:
         specifier: 'catalog:'
         version: 2.0.2(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vitest@4.1.10)
@@ -1247,7 +1247,7 @@ importers:
         version: 0.30.21
       vite:
         specifier: 'catalog:'
-        version: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)
+        version: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)
     devDependencies:
       '@threema/ts-config':
         specifier: workspace:*
@@ -1278,7 +1278,7 @@ importers:
         version: 4.4.3(supports-color@8.1.1)
       vite:
         specifier: 'catalog:'
-        version: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)
+        version: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)
     devDependencies:
       '@threema/ts-config':
         specifier: workspace:*
@@ -1321,7 +1321,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 'catalog:'
-        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+        version: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
 
   packages/workers:
     devDependencies:
@@ -2013,6 +2013,88 @@ packages:
     peerDependencies:
       '@types/react': '>=16'
       react: '>=16'
+
+  '@parcel/watcher-android-arm64@2.6.0':
+    resolution: {integrity: sha512-trgpLSCKRC/huFjXX/Smh+0sWe4+YtKfktIToiMl59ghz7z+qkH6kMvNnUbLyRs9N11t8l4svSCs1+5B3rOAhA==}
+    engines: {node: '>= 10.0.0'}
+    cpu: [arm64]
+    os: [android]
+
+  '@parcel/watcher-darwin-arm64@2.6.0':
+    resolution: {integrity: sha512-Y3QV0gl7Q1zbfueunkWIERICbEojQFCgpyG7YqOGNFLsckXyI1xu9mAIUpKY9QBYzBtSkN8dBPwd3yiAO9ovMw==}
+    engines: {node: '>= 10.0.0'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@parcel/watcher-darwin-x64@2.6.0':
+    resolution: {integrity: sha512-Ohv6OpzhUfKYD7Beb8kDvG0jbIxORCYY1JRdZnaBtnjjkJxgD7ZVL0nw2sCYd0yTMKTvz3nnTnOF3cDifK+kvw==}
+    engines: {node: '>= 10.0.0'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@parcel/watcher-freebsd-x64@2.6.0':
+    resolution: {integrity: sha512-5HmXvDgs8VK+74jF9y9/2FE3/OnlcKmc56tjmSrEuZjpSZOGL+fvAu+HKJBdPs9uwoP2hE6TlSUpXZ/C5jUFmQ==}
+    engines: {node: '>= 10.0.0'}
+    cpu: [x64]
+    os: [freebsd]
+
+  '@parcel/watcher-linux-arm-glibc@2.6.0':
+    resolution: {integrity: sha512-Ps/hui3A+vMbjdqlqAowK2ZL8+BO8dBjxeWXj6npTBs3jx4wWmbPpaLuqwrQrSqIVMCnpWo238bJ1U37GhQOYg==}
+    engines: {node: '>= 10.0.0'}
+    cpu: [arm]
+    os: [linux]
+    libc: [glibc]
+
+  '@parcel/watcher-linux-arm-musl@2.6.0':
+    resolution: {integrity: sha512-9c6AUHgHoG+IY88MRIHupztQiQnrbqHYQjkM2btA+Bf/wQnQMuiD0Wfk1EVv3TlNT3x41uU71rn6E4xh/+zvkw==}
+    engines: {node: '>= 10.0.0'}
+    cpu: [arm]
+    os: [linux]
+    libc: [musl]
+
+  '@parcel/watcher-linux-arm64-glibc@2.6.0':
+    resolution: {integrity: sha512-yHRqS2owEXe6Hic9z6Mh1ECsCd+ODVOGvZDyciqRd21+v+o+DnXMOrw50DSpIG2sb8GPEaPPmfeCAWKPJdq46g==}
+    engines: {node: '>= 10.0.0'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@parcel/watcher-linux-arm64-musl@2.6.0':
+    resolution: {integrity: sha512-WhB2e/V7rqdHHWZusBSPuy5Ei8S6lSz6FE5TKKQz5h3a0O+C+mhY7vxU9b/stqvMb8beLnPY82ZrFTLKs+SrKA==}
+    engines: {node: '>= 10.0.0'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@parcel/watcher-linux-x64-glibc@2.6.0':
+    resolution: {integrity: sha512-ulGE6x6Oz6iAwg75T8YQSoguBWasniIbX+QWpaYPcCnDOpdWX3k+4xbEYPZVLxOuoJI+svJJPD3sEj8G7lrQ3A==}
+    engines: {node: '>= 10.0.0'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@parcel/watcher-linux-x64-musl@2.6.0':
+    resolution: {integrity: sha512-tkBYKt7YQrjIJWYDnto2YgO8MRkjlMTSNoRHzsXinBqbLdeOM3L32wPZJvIZxqaLMfSlS/4sUjH/6STVP/XDLw==}
+    engines: {node: '>= 10.0.0'}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@parcel/watcher-win32-arm64@2.6.0':
+    resolution: {integrity: sha512-gIZAP23jaHjGWasY/TY6yL7NHFClf0Ga7FN+iINvk+KN94rhm94lYZhFsbYFNcA04/onvGD9kKmiJLJB2HbNwQ==}
+    engines: {node: '>= 10.0.0'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@parcel/watcher-win32-x64@2.6.0':
+    resolution: {integrity: sha512-cA+/pXV2YkfxlIcXOQ5fSWqAzzPyD78/x5qbK/I0vUkrlYHA8TIz+MXjAbGouguKVSI4bOmkTSJ1/poVSsgt+A==}
+    engines: {node: '>= 10.0.0'}
+    cpu: [x64]
+    os: [win32]
+
+  '@parcel/watcher@2.6.0':
+    resolution: {integrity: sha512-7FNeNl8NCE7aINx7WXiKQrPYZWC/hvrTsmk6zmxbI7LTXE7hVek/n8AfVgpe2y82zl3w0HvCHN0bVKMBoJcC0w==}
+    engines: {node: '>= 10.0.0'}
 
   '@phc/format@1.0.0':
     resolution: {integrity: sha512-m7X9U6BG2+J+R1lSOdCiITLLrxm+cWlNI3HUFA92oLO77ObGNzaKdh8pMLqdZcshtkKuV84olNNXDfMc4FezBQ==}
@@ -4217,8 +4299,8 @@ packages:
     deprecated: Please migrate to image-size@2.x
     hasBin: true
 
-  immutable@4.3.7:
-    resolution: {integrity: sha512-1hqclzwYwjRDFLjcFxOM5AYkkG0rpFPpr1RLPMEuGczoS7YA8gLhy8SWXYRAA/XwfEHpfo3cw5JGioS32fnMRw==}
+  immutable@5.2.1:
+    resolution: {integrity: sha512-CgXNM1BhKqpMjFHTyqQSk09OWqzHNJ/U4BdeBgXoBdR2DdgBdOSv131cO1/YMgzopqnka3B/i949UaMLEKUxOA==}
 
   import-fresh@3.3.1:
     resolution: {integrity: sha512-TR3KfrTZTYLPB6jUjfx6MF9WcWrHL9su5TObK4ZkYgBdWKPOFoSoQIdEuTuR82pmtxH2spWG9h6etwfr1pLBqQ==}
@@ -4934,6 +5016,9 @@ packages:
     resolution: {integrity: sha512-ymk4aIzxdPopw2giv8Fs1Ec6vybGkjmyxUwVqhkI4MCy2tVfXdkOGGWieWVjL0THgH+7a8lRdevyupoYj3Js/Q==}
     engines: {node: '>=22.12.0'}
 
+  node-addon-api@7.1.1:
+    resolution: {integrity: sha512-5m3bsyrjFWE1xf7nz7YXdN4udnVtXK6/Yfgn5qnahL6bCkf2yKt4k3nuTKAtT4r3IG8JNR2ncsIMdZuAzJjHQQ==}
+
   node-addon-api@8.3.1:
     resolution: {integrity: sha512-lytcDEdxKjGJPTLEfW4mYMigRezMlyJY8W4wxJK8zE533Jlb8L8dRuObJFWg2P+AuOIxoCgKF+2Oq4d4Zd0OUA==}
     engines: {node: ^18 || ^20 || >= 21}
@@ -5510,9 +5595,9 @@ packages:
   safer-buffer@2.1.2:
     resolution: {integrity: sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==}
 
-  sass@1.77.8:
-    resolution: {integrity: sha512-4UHg6prsrycW20fqLGPShtEvo/WyHRVRHwOP4DzkUrObWoWI05QBSfzU71TVB7PFaL104TwNaHpjlWXAZbQiNQ==}
-    engines: {node: '>=14.0.0'}
+  sass@1.108.2:
+    resolution: {integrity: sha512-kugK8djotnG9HQRPTOf36asKYlxg8rWWsNLYHOgWDIVOiZQqlRfKBgF4XXM6kfw146kIDMvm57B4GIkvDSyTzA==}
+    engines: {node: '>=20.19.0'}
     hasBin: true
 
   scheduler@0.27.0:
@@ -7035,6 +7120,63 @@ snapshots:
       '@types/react': 19.2.15
       react: 19.2.6
 
+  '@parcel/watcher-android-arm64@2.6.0':
+    optional: true
+
+  '@parcel/watcher-darwin-arm64@2.6.0':
+    optional: true
+
+  '@parcel/watcher-darwin-x64@2.6.0':
+    optional: true
+
+  '@parcel/watcher-freebsd-x64@2.6.0':
+    optional: true
+
+  '@parcel/watcher-linux-arm-glibc@2.6.0':
+    optional: true
+
+  '@parcel/watcher-linux-arm-musl@2.6.0':
+    optional: true
+
+  '@parcel/watcher-linux-arm64-glibc@2.6.0':
+    optional: true
+
+  '@parcel/watcher-linux-arm64-musl@2.6.0':
+    optional: true
+
+  '@parcel/watcher-linux-x64-glibc@2.6.0':
+    optional: true
+
+  '@parcel/watcher-linux-x64-musl@2.6.0':
+    optional: true
+
+  '@parcel/watcher-win32-arm64@2.6.0':
+    optional: true
+
+  '@parcel/watcher-win32-x64@2.6.0':
+    optional: true
+
+  '@parcel/watcher@2.6.0':
+    dependencies:
+      detect-libc: 2.0.3
+      is-glob: 4.0.3
+      node-addon-api: 7.1.1
+      picomatch: 4.0.4
+    optionalDependencies:
+      '@parcel/watcher-android-arm64': 2.6.0
+      '@parcel/watcher-darwin-arm64': 2.6.0
+      '@parcel/watcher-darwin-x64': 2.6.0
+      '@parcel/watcher-freebsd-x64': 2.6.0
+      '@parcel/watcher-linux-arm-glibc': 2.6.0
+      '@parcel/watcher-linux-arm-musl': 2.6.0
+      '@parcel/watcher-linux-arm64-glibc': 2.6.0
+      '@parcel/watcher-linux-arm64-musl': 2.6.0
+      '@parcel/watcher-linux-x64-glibc': 2.6.0
+      '@parcel/watcher-linux-x64-musl': 2.6.0
+      '@parcel/watcher-win32-arm64': 2.6.0
+      '@parcel/watcher-win32-x64': 2.6.0
+    optional: true
+
   '@phc/format@1.0.0': {}
 
   '@pkgjs/parseargs@0.11.0':
@@ -7197,10 +7339,10 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
-  '@storybook/addon-docs@10.3.4(@types/react@19.2.15)(esbuild@0.25.9)(rollup@4.50.2)(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))':
+  '@storybook/addon-docs@10.3.4(@types/react@19.2.15)(esbuild@0.25.9)(rollup@4.50.2)(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))':
     dependencies:
       '@mdx-js/react': 3.1.1(@types/react@19.2.15)(react@19.2.6)
-      '@storybook/csf-plugin': 10.3.4(esbuild@0.25.9)(rollup@4.50.2)(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+      '@storybook/csf-plugin': 10.3.4(esbuild@0.25.9)(rollup@4.50.2)(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       '@storybook/icons': 2.0.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@storybook/react-dom-shim': 10.3.4(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))
       react: 19.2.6
@@ -7214,11 +7356,11 @@ snapshots:
       - vite
       - webpack
 
-  '@storybook/addon-svelte-csf@5.1.2(@storybook/svelte@10.3.4(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(svelte@5.57.3(@typescript-eslint/types@8.72.2)))(@sveltejs/vite-plugin-svelte@6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)))(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))':
+  '@storybook/addon-svelte-csf@5.1.2(@storybook/svelte@10.3.4(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(svelte@5.57.3(@typescript-eslint/types@8.72.2)))(@sveltejs/vite-plugin-svelte@6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)))(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))':
     dependencies:
       '@storybook/csf': 0.1.13
       '@storybook/svelte': 10.3.4(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(svelte@5.57.3(@typescript-eslint/types@8.72.2))
-      '@sveltejs/vite-plugin-svelte': 6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+      '@sveltejs/vite-plugin-svelte': 6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       dedent: 1.7.2
       es-toolkit: 1.46.1
       esrap: 1.4.9
@@ -7226,30 +7368,30 @@ snapshots:
       storybook: 10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       svelte: 5.57.3(@typescript-eslint/types@8.72.2)
       svelte-ast-print: 0.4.2(svelte@5.57.3(@typescript-eslint/types@8.72.2))
-      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)
+      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)
       zimmerframe: 1.1.4
     transitivePeerDependencies:
       - babel-plugin-macros
 
-  '@storybook/builder-vite@10.3.4(esbuild@0.25.9)(rollup@4.50.2)(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))':
+  '@storybook/builder-vite@10.3.4(esbuild@0.25.9)(rollup@4.50.2)(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))':
     dependencies:
-      '@storybook/csf-plugin': 10.3.4(esbuild@0.25.9)(rollup@4.50.2)(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+      '@storybook/csf-plugin': 10.3.4(esbuild@0.25.9)(rollup@4.50.2)(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       storybook: 10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       ts-dedent: 2.2.0
-      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)
+      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)
     transitivePeerDependencies:
       - esbuild
       - rollup
       - webpack
 
-  '@storybook/csf-plugin@10.3.4(esbuild@0.25.9)(rollup@4.50.2)(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))':
+  '@storybook/csf-plugin@10.3.4(esbuild@0.25.9)(rollup@4.50.2)(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))':
     dependencies:
       storybook: 10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       unplugin: 2.3.11
     optionalDependencies:
       esbuild: 0.25.9
       rollup: 4.50.2
-      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)
+      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)
 
   '@storybook/csf@0.1.13':
     dependencies:
@@ -7268,17 +7410,17 @@ snapshots:
       react-dom: 19.2.6(react@19.2.6)
       storybook: 10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
 
-  '@storybook/svelte-vite@10.3.4(@sveltejs/vite-plugin-svelte@6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)))(esbuild@0.25.9)(rollup@4.50.2)(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))':
+  '@storybook/svelte-vite@10.3.4(@sveltejs/vite-plugin-svelte@6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)))(esbuild@0.25.9)(rollup@4.50.2)(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))':
     dependencies:
-      '@storybook/builder-vite': 10.3.4(esbuild@0.25.9)(rollup@4.50.2)(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+      '@storybook/builder-vite': 10.3.4(esbuild@0.25.9)(rollup@4.50.2)(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       '@storybook/svelte': 10.3.4(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(svelte@5.57.3(@typescript-eslint/types@8.72.2))
-      '@sveltejs/vite-plugin-svelte': 6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+      '@sveltejs/vite-plugin-svelte': 6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       magic-string: 0.30.21
       storybook: 10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       svelte: 5.57.3(@typescript-eslint/types@8.72.2)
       svelte2tsx: 0.7.63(svelte@5.57.3(@typescript-eslint/types@8.72.2))(typescript@5.9.3)
       typescript: 5.9.3
-      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)
+      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)
     transitivePeerDependencies:
       - esbuild
       - rollup
@@ -7297,24 +7439,24 @@ snapshots:
 
   '@sveltejs/load-config@0.2.3': {}
 
-  '@sveltejs/vite-plugin-svelte-inspector@5.0.1(@sveltejs/vite-plugin-svelte@6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)))(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))':
+  '@sveltejs/vite-plugin-svelte-inspector@5.0.1(@sveltejs/vite-plugin-svelte@6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)))(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))':
     dependencies:
-      '@sveltejs/vite-plugin-svelte': 6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+      '@sveltejs/vite-plugin-svelte': 6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       debug: 4.4.3(supports-color@8.1.1)
       svelte: 5.57.3(@typescript-eslint/types@8.72.2)
-      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)
+      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)
     transitivePeerDependencies:
       - supports-color
 
-  '@sveltejs/vite-plugin-svelte@6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))':
+  '@sveltejs/vite-plugin-svelte@6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))':
     dependencies:
-      '@sveltejs/vite-plugin-svelte-inspector': 5.0.1(@sveltejs/vite-plugin-svelte@6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)))(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+      '@sveltejs/vite-plugin-svelte-inspector': 5.0.1(@sveltejs/vite-plugin-svelte@6.2.4(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)))(supports-color@8.1.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       deepmerge: 4.3.1
       magic-string: 0.30.21
       obug: 2.1.1
       svelte: 5.57.3(@typescript-eslint/types@8.72.2)
-      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)
-      vitefu: 1.1.1(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)
+      vitefu: 1.1.1(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
     transitivePeerDependencies:
       - supports-color
 
@@ -7439,12 +7581,12 @@ snapshots:
       '@tailwindcss/oxide-win32-arm64-msvc': 4.2.1
       '@tailwindcss/oxide-win32-x64-msvc': 4.2.1
 
-  '@tailwindcss/vite@4.2.1(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))':
+  '@tailwindcss/vite@4.2.1(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))':
     dependencies:
       '@tailwindcss/node': 4.2.1
       '@tailwindcss/oxide': 4.2.1
       tailwindcss: 4.2.1
-      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)
+      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)
 
   '@testing-library/dom@10.4.1':
     dependencies:
@@ -7801,29 +7943,29 @@ snapshots:
   '@unrs/resolver-binding-win32-x64-msvc@1.13.0':
     optional: true
 
-  '@vitest/browser-playwright@4.1.10(playwright@1.56.1)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))(vitest@4.1.10)':
+  '@vitest/browser-playwright@4.1.10(playwright@1.56.1)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))(vitest@4.1.10)':
     dependencies:
-      '@vitest/browser': 4.1.10(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))(vitest@4.1.10)
-      '@vitest/mocker': 4.1.10(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+      '@vitest/browser': 4.1.10(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))(vitest@4.1.10)
+      '@vitest/mocker': 4.1.10(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       playwright: 1.56.1
       tinyrainbow: 3.1.0
-      vitest: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+      vitest: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
     transitivePeerDependencies:
       - bufferutil
       - msw
       - utf-8-validate
       - vite
 
-  '@vitest/browser@4.1.10(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))(vitest@4.1.10)':
+  '@vitest/browser@4.1.10(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))(vitest@4.1.10)':
     dependencies:
       '@blazediff/core': 1.9.1
-      '@vitest/mocker': 4.1.10(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+      '@vitest/mocker': 4.1.10(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       '@vitest/utils': 4.1.10
       magic-string: 0.30.21
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.1.0
-      vitest: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+      vitest: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       ws: 8.20.1
     transitivePeerDependencies:
       - bufferutil
@@ -7843,7 +7985,7 @@ snapshots:
       magicast: 0.5.3
       obug: 2.1.1
       tinyrainbow: 3.1.0
-      vitest: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+      vitest: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
     transitivePeerDependencies:
       - supports-color
 
@@ -7864,13 +8006,13 @@ snapshots:
       chai: 6.2.2
       tinyrainbow: 3.1.0
 
-  '@vitest/mocker@4.1.10(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))':
+  '@vitest/mocker@4.1.10(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))':
     dependencies:
       '@vitest/spy': 4.1.10
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)
+      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)
 
   '@vitest/pretty-format@3.2.4':
     dependencies:
@@ -9396,7 +9538,7 @@ snapshots:
   image-size@0.7.5:
     optional: true
 
-  immutable@4.3.7: {}
+  immutable@5.2.1: {}
 
   import-fresh@3.3.1:
     dependencies:
@@ -10138,6 +10280,9 @@ snapshots:
     dependencies:
       semver: 7.8.6
 
+  node-addon-api@7.1.1:
+    optional: true
+
   node-addon-api@8.3.1: {}
 
   node-api-version@0.2.1:
@@ -10718,11 +10863,13 @@ snapshots:
 
   safer-buffer@2.1.2: {}
 
-  sass@1.77.8:
+  sass@1.108.2:
     dependencies:
-      chokidar: 3.6.0
-      immutable: 4.3.7
+      chokidar: 5.0.0
+      immutable: 5.2.1
       source-map-js: 1.2.2
+    optionalDependencies:
+      '@parcel/watcher': 2.6.0
 
   scheduler@0.27.0: {}
 
@@ -11058,14 +11205,14 @@ snapshots:
     optionalDependencies:
       svelte: 5.57.3(@typescript-eslint/types@8.72.2)
 
-  svelte-preprocess@6.0.5(@babel/core@7.29.7(supports-color@8.1.1))(postcss-load-config@3.1.4(postcss@8.5.33))(postcss@8.5.9)(sass@1.77.8)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(typescript@5.9.3):
+  svelte-preprocess@6.0.5(@babel/core@7.29.7(supports-color@8.1.1))(postcss-load-config@3.1.4(postcss@8.5.33))(postcss@8.5.9)(sass@1.108.2)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(typescript@5.9.3):
     dependencies:
       svelte: 5.57.3(@typescript-eslint/types@8.72.2)
     optionalDependencies:
       '@babel/core': 7.29.7(supports-color@8.1.1)
       postcss: 8.5.9
       postcss-load-config: 3.1.4(postcss@8.5.33)
-      sass: 1.77.8
+      sass: 1.108.2
       typescript: 5.9.3
 
   svelte2tsx@0.7.63(svelte@5.57.3(@typescript-eslint/types@8.72.2))(typescript@5.9.3):
@@ -11389,7 +11536,7 @@ snapshots:
 
   vary@1.1.2: {}
 
-  vite-plugin-istanbul@7.1.0(supports-color@8.1.1)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)):
+  vite-plugin-istanbul@7.1.0(supports-color@8.1.1)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)):
     dependencies:
       '@istanbuljs/load-nyc-config': 1.1.0
       espree: 10.4.0
@@ -11397,22 +11544,22 @@ snapshots:
       picocolors: 1.1.1
       source-map: 0.7.4
       test-exclude: 7.0.1
-      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)
+      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)
     transitivePeerDependencies:
       - supports-color
 
-  vite-tsconfig-paths@5.1.4(supports-color@8.1.1)(typescript@5.9.3)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)):
+  vite-tsconfig-paths@5.1.4(supports-color@8.1.1)(typescript@5.9.3)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)):
     dependencies:
       debug: 4.4.3(supports-color@8.1.1)
       globrex: 0.1.2
       tsconfck: 3.1.4(typescript@5.9.3)
     optionalDependencies:
-      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)
+      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)
     transitivePeerDependencies:
       - supports-color
       - typescript
 
-  vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1):
+  vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1):
     dependencies:
       esbuild: 0.28.1
       fdir: 6.5.0(picomatch@4.0.4)
@@ -11425,23 +11572,23 @@ snapshots:
       fsevents: 2.3.3
       jiti: 2.7.0
       lightningcss: 1.31.1
-      sass: 1.77.8
+      sass: 1.108.2
       yaml: 2.9.1
 
-  vitefu@1.1.1(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)):
+  vitefu@1.1.1(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)):
     optionalDependencies:
-      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)
+      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)
 
   vitest-browser-svelte@2.0.2(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vitest@4.1.10):
     dependencies:
       '@testing-library/svelte-core': 1.0.0(svelte@5.57.3(@typescript-eslint/types@8.72.2))
       svelte: 5.57.3(@typescript-eslint/types@8.72.2)
-      vitest: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+      vitest: 4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
 
-  vitest@4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)):
+  vitest@4.1.10(@types/node@24.19.2)(@vitest/browser-playwright@4.1.10)(@vitest/coverage-istanbul@4.1.10)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.10
-      '@vitest/mocker': 4.1.10(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))
+      '@vitest/mocker': 4.1.10(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))
       '@vitest/pretty-format': 4.1.10
       '@vitest/runner': 4.1.10
       '@vitest/snapshot': 4.1.10
@@ -11458,11 +11605,11 @@ snapshots:
       tinyexec: 1.1.2
       tinyglobby: 0.2.16
       tinyrainbow: 3.1.0
-      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1)
+      vite: 7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 24.19.2
-      '@vitest/browser-playwright': 4.1.10(playwright@1.56.1)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.77.8)(yaml@2.9.1))(vitest@4.1.10)
+      '@vitest/browser-playwright': 4.1.10(playwright@1.56.1)(vite@7.3.6(@types/node@24.19.2)(jiti@2.7.0)(lightningcss@1.31.1)(sass@1.108.2)(yaml@2.9.1))(vitest@4.1.10)
       '@vitest/coverage-istanbul': 4.1.10(supports-color@8.1.1)(vitest@4.1.10)
     transitivePeerDependencies:
       - msw

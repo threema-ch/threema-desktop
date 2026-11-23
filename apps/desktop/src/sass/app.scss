@@ -1,15 +1,15 @@
 @use './config' as *;
 @use './svelte-components/conversion' as * with (
-  $-config: $config
+  $conversion-config: $config
 );
 @use './svelte-components/css-var' as * with (
-  $-config: $config
+  $css-var-config: $config
 );
 @use './svelte-components/icons' with (
-  $-config: $config
+  $icons-config: $config
 );
 @use './svelte-components/typography' with (
-  $-config: $config
+  $typography-config: $config
 );
 @use './svelte-components/utils' as *;
 @use './theme';
