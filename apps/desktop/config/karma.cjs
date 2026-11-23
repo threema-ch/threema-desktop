@@ -6,7 +6,7 @@
 module.exports = (config) => {
     config.set({
         // Test execution frameworks
-        frameworks: ['mocha', 'chai'],
+        frameworks: ['mocha'],
 
         // Test spec files
         files: ['../build/electron/karma-tests/run-specs.js'],
@@ -64,7 +64,6 @@ module.exports = (config) => {
 
         // Plugins to load
         plugins: [
-            'karma-chai',
             'karma-chrome-launcher',
             'karma-firefox-launcher',
             'karma-coverage',

@@ -4,6 +4,7 @@ import type {DirectoryErrorType} from '@threema/domain';
 import {NonceScope} from '@threema/protocol/enum';
 import {u8aToBase64} from '@threema/ts-utils/conversion/u8a-to-base64';
 import type {u53} from '@threema/ts-utils/integer/u53';
+import * as chai from 'chai';
 import * as sinon from 'sinon';
 import sinonChai from 'sinon-chai';
 

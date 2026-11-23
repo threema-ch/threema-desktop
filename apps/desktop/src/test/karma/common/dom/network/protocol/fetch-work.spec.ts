@@ -1,5 +1,6 @@
 import {base64ToU8a} from '@threema/ts-utils/conversion/base64-to-u8a';
 import type {u53} from '@threema/ts-utils/integer/u53';
+import * as chai from 'chai';
 import * as sinon from 'sinon';
 import sinonChai from 'sinon-chai';
 
