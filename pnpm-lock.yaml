@@ -269,8 +269,8 @@ catalogs:
       specifier: 10.3.4
       version: 10.3.4
     eslint-plugin-svelte:
-      specifier: ~3.17.0
-      version: 3.17.0
+      specifier: ~3.24.1
+      version: 3.24.1
     globals:
       specifier: 16.3.0
       version: 16.3.0
@@ -418,7 +418,7 @@ importers:
         version: 9.34.0(jiti@2.7.0)(supports-color@8.1.1)
       eslint-plugin-svelte:
         specifier: 'catalog:'
-        version: 3.17.0(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))(svelte@5.57.3(@typescript-eslint/types@8.59.4))
+        version: 3.24.1(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))(svelte@5.57.3(@typescript-eslint/types@8.59.4))
       globals:
         specifier: 'catalog:'
         version: 16.3.0
@@ -650,7 +650,7 @@ importers:
         version: 9.34.0(jiti@2.7.0)(supports-color@8.1.1)
       eslint-plugin-svelte:
         specifier: 'catalog:'
-        version: 3.17.0(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))(svelte@5.57.3(@typescript-eslint/types@8.42.0))
+        version: 3.24.1(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))(svelte@5.57.3(@typescript-eslint/types@8.42.0))
       fs-extra:
         specifier: ~11.4.1
         version: 11.4.1
@@ -713,7 +713,7 @@ importers:
         version: 1.10.1(svelte@5.57.3(@typescript-eslint/types@8.42.0))
       svelte-preprocess:
         specifier: 6.0.5
-        version: 6.0.5(@babel/core@7.29.7(supports-color@8.1.1))(postcss-load-config@3.1.4(postcss@8.5.9))(postcss@8.5.9)(sass@1.77.8)(svelte@5.57.3(@typescript-eslint/types@8.42.0))(typescript@5.9.3)
+        version: 6.0.5(@babel/core@7.29.7(supports-color@8.1.1))(postcss-load-config@3.1.4(postcss@8.5.33))(postcss@8.5.9)(sass@1.77.8)(svelte@5.57.3(@typescript-eslint/types@8.42.0))(typescript@5.9.3)
       svelte2tsx:
         specifier: 0.7.63
         version: 0.7.63(svelte@5.57.3(@typescript-eslint/types@8.42.0))(typescript@5.9.3)
@@ -957,7 +957,7 @@ importers:
         version: 54.3.1(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)
       eslint-plugin-svelte:
         specifier: 'catalog:'
-        version: 3.17.0(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))(svelte@5.57.3(@typescript-eslint/types@8.42.0))
+        version: 3.24.1(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))(svelte@5.57.3(@typescript-eslint/types@8.42.0))
       globals:
         specifier: 'catalog:'
         version: 16.3.0
@@ -1205,7 +1205,7 @@ importers:
         version: 10.3.4(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))(storybook@10.3.4(@testing-library/dom@10.4.1)(prettier@3.6.2)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(supports-color@8.1.1)(typescript@5.9.3)
       eslint-plugin-svelte:
         specifier: 'catalog:'
-        version: 3.17.0(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))(svelte@5.57.3(@typescript-eslint/types@8.59.4))
+        version: 3.24.1(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))(svelte@5.57.3(@typescript-eslint/types@8.59.4))
       globals:
         specifier: 'catalog:'
         version: 16.3.0
@@ -1985,9 +1985,6 @@ packages:
   '@jridgewell/resolve-uri@3.1.2':
     resolution: {integrity: sha512-bRISgCIjP20/tbWSPWMEi54QVPRZExkuD9lJL+UIxUKtwVJA8wW1Trb1jMs1RFXo1CBTNZ/5hpC9QvmKWdopKw==}
     engines: {node: '>=6.0.0'}
-
-  '@jridgewell/sourcemap-codec@1.5.5':
-    resolution: {integrity: sha512-cYQ9310grqxueWbl+WuIUIaiUaDcj7WOq5fVhEljNVgRfOUhY9fy2zTvfoqWsnebh8Sl70VScFbICvJnLKB0Og==}
 
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
@@ -3714,8 +3711,8 @@ packages:
       eslint: '>=8'
       storybook: ^10.3.4
 
-  eslint-plugin-svelte@3.17.0:
-    resolution: {integrity: sha512-sF6wgd5FLS2P8CCaOy2HdYYYEcZ6TwL251dLHUkNmtLnWECk1Dwc+j6VeulmmnFxr7Xs0WNtjweOA+bJ0PnaFw==}
+  eslint-plugin-svelte@3.24.1:
+    resolution: {integrity: sha512-XYzp318u8UkDH4ZdRkdSomOYnwMTeJP2Zw9u6DuBj3mViFZD8zS+mhfTYq34plm3SH9eF7ZaiYJfQYq2xMhPHg==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       eslint: ^8.57.1 || ^9.0.0 || ^10.0.0
@@ -4867,6 +4864,11 @@ packages:
     engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
     hasBin: true
 
+  nanoid@3.3.20:
+    resolution: {integrity: sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==}
+    engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
+    hasBin: true
+
   natural-compare@1.4.0:
     resolution: {integrity: sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==}
 
@@ -5142,6 +5144,10 @@ packages:
   postcss-selector-parser@7.1.1:
     resolution: {integrity: sha512-orRsuYpJVw8LdAwqqLykBj9ecS5/cRHlI5+nvTo8LcCKmzDmqVORXtOIYEEQuL9D4BxtA1lm5isAqzQZCoQ6Eg==}
     engines: {node: '>=4'}
+
+  postcss@8.5.33:
+    resolution: {integrity: sha512-RVHEU9/Pp1Fnjr/MpAJsZoADukCKhfIi15OunEYiGktIkYLkPVvC1sioWolGDS7XByMTx9m/IGbro0Js13zhnQ==}
+    engines: {node: ^10 || ^12 || >=14}
 
   postcss@8.5.9:
     resolution: {integrity: sha512-7a70Nsot+EMX9fFU3064K/kdHWZqGVY+BADLyXc8Dfv+mTLLVl6JzJpPaCZ2kQL9gIJvKXSLMHhqdRRjwQeFtw==}
@@ -5577,6 +5583,10 @@ packages:
 
   source-map-js@1.2.1:
     resolution: {integrity: sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA==}
+    engines: {node: '>=0.10.0'}
+
+  source-map-js@1.2.2:
+    resolution: {integrity: sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw==}
     engines: {node: '>=0.10.0'}
 
   source-map@0.6.1:
@@ -6938,8 +6948,6 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
 
   '@jridgewell/resolve-uri@3.1.2': {}
-
-  '@jridgewell/sourcemap-codec@1.5.5': {}
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
@@ -8796,17 +8804,17 @@ snapshots:
       - supports-color
       - typescript
 
-  eslint-plugin-svelte@3.17.0(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))(svelte@5.57.3(@typescript-eslint/types@8.42.0)):
+  eslint-plugin-svelte@3.24.1(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))(svelte@5.57.3(@typescript-eslint/types@8.42.0)):
     dependencies:
       '@eslint-community/eslint-utils': 4.9.1(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))
-      '@jridgewell/sourcemap-codec': 1.5.5
+      '@jridgewell/sourcemap-codec': 1.6.0
       eslint: 9.34.0(jiti@2.7.0)(supports-color@8.1.1)
       esutils: 2.0.3
       globals: 16.3.0
       known-css-properties: 0.37.0
-      postcss: 8.5.9
-      postcss-load-config: 3.1.4(postcss@8.5.9)
-      postcss-safe-parser: 7.0.1(postcss@8.5.9)
+      postcss: 8.5.33
+      postcss-load-config: 3.1.4(postcss@8.5.33)
+      postcss-safe-parser: 7.0.1(postcss@8.5.33)
       semver: 7.8.1
       svelte-eslint-parser: 1.10.1(svelte@5.57.3(@typescript-eslint/types@8.42.0))
     optionalDependencies:
@@ -8814,17 +8822,17 @@ snapshots:
     transitivePeerDependencies:
       - ts-node
 
-  eslint-plugin-svelte@3.17.0(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))(svelte@5.57.3(@typescript-eslint/types@8.59.4)):
+  eslint-plugin-svelte@3.24.1(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))(svelte@5.57.3(@typescript-eslint/types@8.59.4)):
     dependencies:
       '@eslint-community/eslint-utils': 4.9.1(eslint@9.34.0(jiti@2.7.0)(supports-color@8.1.1))
-      '@jridgewell/sourcemap-codec': 1.5.5
+      '@jridgewell/sourcemap-codec': 1.6.0
       eslint: 9.34.0(jiti@2.7.0)(supports-color@8.1.1)
       esutils: 2.0.3
       globals: 16.3.0
       known-css-properties: 0.37.0
-      postcss: 8.5.9
-      postcss-load-config: 3.1.4(postcss@8.5.9)
-      postcss-safe-parser: 7.0.1(postcss@8.5.9)
+      postcss: 8.5.33
+      postcss-load-config: 3.1.4(postcss@8.5.33)
+      postcss-safe-parser: 7.0.1(postcss@8.5.33)
       semver: 7.8.1
       svelte-eslint-parser: 1.10.1(svelte@5.57.3(@typescript-eslint/types@8.59.4))
     optionalDependencies:
@@ -10083,6 +10091,8 @@ snapshots:
 
   nanoid@3.3.11: {}
 
+  nanoid@3.3.20: {}
+
   natural-compare@1.4.0: {}
 
   negotiator@0.6.3: {}
@@ -10354,16 +10364,16 @@ snapshots:
 
   possible-typed-array-names@1.0.0: {}
 
-  postcss-load-config@3.1.4(postcss@8.5.9):
+  postcss-load-config@3.1.4(postcss@8.5.33):
     dependencies:
       lilconfig: 2.1.0
       yaml: 1.10.3
     optionalDependencies:
-      postcss: 8.5.9
+      postcss: 8.5.33
 
-  postcss-safe-parser@7.0.1(postcss@8.5.9):
+  postcss-safe-parser@7.0.1(postcss@8.5.33):
     dependencies:
-      postcss: 8.5.9
+      postcss: 8.5.33
 
   postcss-scss@4.0.9(postcss@8.5.9):
     dependencies:
@@ -10373,6 +10383,12 @@ snapshots:
     dependencies:
       cssesc: 3.0.0
       util-deprecate: 1.0.2
+
+  postcss@8.5.33:
+    dependencies:
+      nanoid: 3.3.20
+      picocolors: 1.1.1
+      source-map-js: 1.2.2
 
   postcss@8.5.9:
     dependencies:
@@ -10831,6 +10847,8 @@ snapshots:
 
   source-map-js@1.2.1: {}
 
+  source-map-js@1.2.2: {}
+
   source-map@0.6.1: {}
 
   source-map@0.7.4: {}
@@ -11041,13 +11059,13 @@ snapshots:
     optionalDependencies:
       svelte: 5.57.3(@typescript-eslint/types@8.59.4)
 
-  svelte-preprocess@6.0.5(@babel/core@7.29.7(supports-color@8.1.1))(postcss-load-config@3.1.4(postcss@8.5.9))(postcss@8.5.9)(sass@1.77.8)(svelte@5.57.3(@typescript-eslint/types@8.42.0))(typescript@5.9.3):
+  svelte-preprocess@6.0.5(@babel/core@7.29.7(supports-color@8.1.1))(postcss-load-config@3.1.4(postcss@8.5.33))(postcss@8.5.9)(sass@1.77.8)(svelte@5.57.3(@typescript-eslint/types@8.42.0))(typescript@5.9.3):
     dependencies:
       svelte: 5.57.3(@typescript-eslint/types@8.42.0)
     optionalDependencies:
       '@babel/core': 7.29.7(supports-color@8.1.1)
       postcss: 8.5.9
-      postcss-load-config: 3.1.4(postcss@8.5.9)
+      postcss-load-config: 3.1.4(postcss@8.5.33)
       sass: 1.77.8
       typescript: 5.9.3
 

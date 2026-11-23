@@ -36,7 +36,7 @@ catalog:
   '@vitest/coverage-istanbul': 4.1.10
   'vitest-browser-svelte': ~2.0.2
   debug: ~4.4.1
-  eslint-plugin-svelte: ~3.17.0
+  eslint-plugin-svelte: ~3.24.1
   eslint-plugin-storybook: 10.3.4
   eslint: ~9.34.0
   globals: 16.3.0
