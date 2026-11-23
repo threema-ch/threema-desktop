@@ -102,7 +102,7 @@
     "prettier": "catalog:",
     "prettier-plugin-svelte": "catalog:",
     "prettier-plugin-tailwindcss": "catalog:",
-    "turbo": "2.9.18",
+    "turbo": "2.11.11",
     "typescript": "catalog:"
   }
 }
