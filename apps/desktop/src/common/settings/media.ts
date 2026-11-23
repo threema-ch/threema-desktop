@@ -30,7 +30,11 @@ const MEDIA_SETTINGS_SCHEMA = v
     .object({
         autoDownload: v
             .record()
-            .map(simplifyAutoDownload)
+            // Note: The value is a decoded protobuf message (with all fields set), so only
+            //       check that it is an object here.
+            .map((value) =>
+                simplifyAutoDownload(value as unknown as proto.MediaSettings_AutoDownload),
+            )
             .optional<AutoDownload>(() => ({on: false})),
         animatedImageMode: v
             .number()

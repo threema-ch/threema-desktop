@@ -68,7 +68,13 @@ const PROFILE_SETTINGS_SCHEMA = v
             .optional(),
         profilePictureShareWith: v
             .record()
-            .map(simplifyProfilePictureShareWith)
+            // Note: The value is a decoded protobuf message (with all fields set), so only
+            //       check that it is an object here.
+            .map((value) =>
+                simplifyProfilePictureShareWith(
+                    value as unknown as proto.ProfileSettings_ProfilePictureShareWith,
+                ),
+            )
             .optional<ProfilePictureShareWith>(() => ({group: 'everyone'})),
         workAvailabilityStatus: nullOptional(
             v.object({
