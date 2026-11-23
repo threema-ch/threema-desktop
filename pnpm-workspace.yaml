@@ -68,7 +68,6 @@ minimumReleaseAge: 10080
 
 minimumReleaseAgeExclude:
   - '@threema/*'
-  - electron@45.2.3
 
 minimumReleaseAgeStrict: true
 
