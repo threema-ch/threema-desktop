@@ -600,6 +600,7 @@ export function getConfig(
             rules: {
                 'camelcase': 'error',
                 'jsdoc/no-types': 'off',
+                'jsdoc/reject-any-type': 'off',
             },
         },
 
