@@ -177,7 +177,7 @@
     "sinon-chai": "~3.7.0",
     "svelte-check": "catalog:",
     "svelte-eslint-parser": "catalog:",
-    "svelte-preprocess": "6.0.3",
+    "svelte-preprocess": "6.0.5",
     "svelte2tsx": "0.7.53",
     "tailwindcss": "catalog:",
     "ts-proto": "~2.7.7",
