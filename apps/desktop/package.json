@@ -152,7 +152,7 @@
     "@types/sinon": "~21.0.1",
     "@types/sinon-chai": "~4.0.1",
     "@typescript-eslint/types": "catalog:",
-    "chai": "~5.3.3",
+    "chai": "~6.3.0",
     "electron": "45.3.3",
     "electron-installer-dmg": "~5.0.1",
     "eslint": "catalog:",

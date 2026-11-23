@@ -637,8 +637,8 @@ importers:
         specifier: 'catalog:'
         version: 8.72.2
       chai:
-        specifier: ~5.3.3
-        version: 5.3.3
+        specifier: ~6.3.0
+        version: 6.3.0
       electron:
         specifier: 45.3.3
         version: 45.3.3(supports-color@8.1.1)
@@ -701,7 +701,7 @@ importers:
         version: 21.1.2
       sinon-chai:
         specifier: ~4.0.1
-        version: 4.0.1(chai@5.3.3)(sinon@21.1.2)
+        version: 4.0.1(chai@6.3.0)(sinon@21.1.2)
       svelte-check:
         specifier: 'catalog:'
         version: 4.7.8(picomatch@4.0.4)(svelte@5.57.3(@typescript-eslint/types@8.72.2))(typescript@5.9.3)
@@ -3339,6 +3339,10 @@ packages:
 
   chai@6.2.2:
     resolution: {integrity: sha512-NUPRluOfOiTKBKvWPtSD4PhFvWCqOi0BGStNWs57X9js7XGTprSmFoz5F0tWhR4WPjNeR9jXqdC7/UpSJTnlRg==}
+    engines: {node: '>=18'}
+
+  chai@6.3.0:
+    resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
 
   chained-error@1.0.0:
@@ -8415,6 +8419,8 @@ snapshots:
 
   chai@6.2.2: {}
 
+  chai@6.3.0: {}
+
   chained-error@1.0.0: {}
 
   chalk@2.4.2:
@@ -11007,9 +11013,9 @@ snapshots:
 
   signal-exit@4.1.0: {}
 
-  sinon-chai@4.0.1(chai@5.3.3)(sinon@21.1.2):
+  sinon-chai@4.0.1(chai@6.3.0)(sinon@21.1.2):
     dependencies:
-      chai: 5.3.3
+      chai: 6.3.0
       sinon: 21.1.2
 
   sinon@21.1.2:
