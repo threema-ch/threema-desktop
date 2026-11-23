@@ -21,7 +21,7 @@ import type {CharmsRegistryContext} from './context';
  * Render a {@link CharmsProvider} of `48px` (i.e. `size-12`), and wrap the registry it shares with
  * its charms in a spy, so that a test can observe what they register with it.
  */
-function renderCharmsProvider(): {
+async function renderCharmsProvider(): Promise<{
     /** The context the provider shares with its charms. */
     readonly context: Map<symbol, CharmsRegistryContext>;
     /** The provider's container, i.e. the element its charms are placed in. */
@@ -31,10 +31,10 @@ function renderCharmsProvider(): {
     readonly registry: {
         readonly [Key in keyof CharmsRegistryContext]: MockedFunction<CharmsRegistryContext[Key]>;
     };
-} {
+}> {
     let context: Map<symbol, CharmsRegistryContext> | undefined;
 
-    const {container} = render(CharmsProvider, {
+    const {container} = await render(CharmsProvider, {
         class: 'size-12',
         children: createRawSnippet(() => ({
             render: () => '<span class="block size-full bg-grey-200"></span>',
@@ -95,9 +95,9 @@ function mountCharm({target, ...options}: MountOptions<CharmProps>): {
 
 describe('CharmsProvider.svelte', () => {
     describe('charms', () => {
-        it('registers a charm rendered inside it', () => {
+        it('registers a charm rendered inside it', async () => {
             // Arrange
-            const provider = renderCharmsProvider();
+            const provider = await renderCharmsProvider();
 
             // Act
             mountCharm({
@@ -122,7 +122,7 @@ describe('CharmsProvider.svelte', () => {
 
         it('unregisters a charm which is destroyed', async () => {
             // Arrange
-            const provider = renderCharmsProvider();
+            const provider = await renderCharmsProvider();
             const charm = mountCharm({
                 context: provider.context,
                 props: {position: {type: 'radial', degrees: 45}},
@@ -138,9 +138,9 @@ describe('CharmsProvider.svelte', () => {
             expect(provider.registry.unregister).toHaveBeenCalledWith(id);
         });
 
-        it('registers and renders multiple charms', () => {
+        it('registers and renders multiple charms', async () => {
             // Arrange
-            const provider = renderCharmsProvider();
+            const provider = await renderCharmsProvider();
             const children = createRawSnippet(() => ({
                 render: () => '<span class="block size-4"></span>',
             }));
@@ -163,21 +163,16 @@ describe('CharmsProvider.svelte', () => {
             expect(provider.element).toContainElement(second.element);
         });
 
-        it('throws if a charm is rendered outside of a `CharmsProvider`', () => {
-            // Act
-            function renderCharmWithoutProvider(): unknown {
-                return render(Charm, {position: {type: 'radial', degrees: 45}});
-            }
-
-            // Assert
-            expect(renderCharmWithoutProvider).toThrow(
+        it('throws if a charm is rendered outside of a `CharmsProvider`', async () => {
+            // Act & assert
+            await expect(render(Charm, {position: {type: 'radial', degrees: 45}})).rejects.toThrow(
                 'A `Charm` must be rendered as a child of a `CharmsProvider`',
             );
         });
 
-        it('places a charm at its requested position', () => {
+        it('places a charm at its requested position', async () => {
             // Arrange
-            const provider = renderCharmsProvider();
+            const provider = await renderCharmsProvider();
 
             // Act: A charm of `16px` at 75% / 25% of the `48px` provider, i.e. centered on (36,
             // 12).
@@ -203,7 +198,7 @@ describe('CharmsProvider.svelte', () => {
     describe('cutouts', () => {
         it('cuts out the content where the charm is placed', async () => {
             // Arrange
-            const provider = renderCharmsProvider();
+            const provider = await renderCharmsProvider();
 
             // Act: A charm of `16px` at 75% / 25% of the `48px` provider, i.e. centered on (36,
             // 12).
@@ -228,9 +223,9 @@ describe('CharmsProvider.svelte', () => {
             expect(alphaAt(12, 36)).toBe(255);
         });
 
-        it('sizes the cutout of a charm by the charm plus its gap on either side', () => {
+        it('sizes the cutout of a charm by the charm plus its gap on either side', async () => {
             // Arrange
-            const provider = renderCharmsProvider();
+            const provider = await renderCharmsProvider();
 
             // Act: A charm of `24px`, with a gap of `4px`.
             mountCharm({
@@ -251,9 +246,9 @@ describe('CharmsProvider.svelte', () => {
             );
         });
 
-        it('sizes the cutout of a charm which is not square by its larger side', () => {
+        it('sizes the cutout of a charm which is not square by its larger side', async () => {
             // Arrange
-            const provider = renderCharmsProvider();
+            const provider = await renderCharmsProvider();
 
             // Act: A charm of `32px` by `8px`, with the default gap of `2px`.
             mountCharm({
@@ -273,9 +268,9 @@ describe('CharmsProvider.svelte', () => {
             );
         });
 
-        it('does not cut out a charm without a gap', () => {
+        it('does not cut out a charm without a gap', async () => {
             // Arrange
-            const provider = renderCharmsProvider();
+            const provider = await renderCharmsProvider();
 
             // Act
             const charm = mountCharm({
@@ -295,9 +290,9 @@ describe('CharmsProvider.svelte', () => {
             expect(charm.element).toBeInTheDocument();
         });
 
-        it('does not cut out a charm without a size', () => {
+        it('does not cut out a charm without a size', async () => {
             // Arrange
-            const provider = renderCharmsProvider();
+            const provider = await renderCharmsProvider();
 
             // Act
             const charm = mountCharm({

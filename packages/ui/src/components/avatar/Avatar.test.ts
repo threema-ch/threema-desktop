@@ -35,7 +35,7 @@ describe('Avatar.svelte', () => {
     describe('content', () => {
         it('renders the fallback if no image source is given', async () => {
             // Act
-            render(Avatar, {initials: 'JD'});
+            await render(Avatar, {initials: 'JD'});
 
             // Assert
             await expect.element(page.getByText('JD')).toBeInTheDocument();
@@ -43,7 +43,7 @@ describe('Avatar.svelte', () => {
 
         it('renders the image instead of the fallback if an image source is given', async () => {
             // Act
-            const {container} = render(Avatar, {
+            const {container} = await render(Avatar, {
                 initials: 'JD',
                 image: await createTestImageBytes(),
             });
@@ -55,7 +55,7 @@ describe('Avatar.svelte', () => {
 
         it('renders the fallback if the image fails to load', async () => {
             // Act: Feed non-image bytes, so the `<img>` fires `error`.
-            render(Avatar, {initials: 'JD', image: CORRUPT_IMAGE_BYTES});
+            await render(Avatar, {initials: 'JD', image: CORRUPT_IMAGE_BYTES});
 
             // Assert
             await expect.element(page.getByText('JD')).toBeInTheDocument();
@@ -63,18 +63,18 @@ describe('Avatar.svelte', () => {
     });
 
     describe('colors', () => {
-        it('uses a neutral grey background for the fallback if no color is given', () => {
+        it('uses a neutral grey background for the fallback if no color is given', async () => {
             // Act
-            render(Avatar, {initials: 'JD'});
+            await render(Avatar, {initials: 'JD'});
 
             // Assert: `bg-grey-200`.
             const fallback = page.getByText('JD').element();
             expect(getComputedStyle(fallback).backgroundColor).toBe('rgb(229, 231, 235)');
         });
 
-        it('uses the profile color for the fallback if a color is given', () => {
+        it('uses the profile color for the fallback if a color is given', async () => {
             // Act
-            render(Avatar, {initials: 'JD', color: 'blue'});
+            await render(Avatar, {initials: 'JD', color: 'blue'});
 
             // Assert
             const classes = Array.from(page.getByText('JD').element().classList);
@@ -84,9 +84,9 @@ describe('Avatar.svelte', () => {
     });
 
     describe('sizing', () => {
-        it('fallback fills a square parent completely', () => {
+        it('fallback fills a square parent completely', async () => {
             // Act
-            const {container} = render(Avatar, {initials: 'JD'});
+            const {container} = await render(Avatar, {initials: 'JD'});
             container.style.width = '64px';
             container.style.height = '64px';
 
@@ -96,9 +96,9 @@ describe('Avatar.svelte', () => {
             expect(rect.height).toBe(64);
         });
 
-        it('fallback stays square and fits the height in a parent that is wider than tall', () => {
+        it('fallback stays square and fits the height in a parent that is wider than tall', async () => {
             // Act
-            const {container} = render(Avatar, {initials: 'JD'});
+            const {container} = await render(Avatar, {initials: 'JD'});
             container.style.width = '160px';
             container.style.height = '64px';
 
@@ -108,9 +108,9 @@ describe('Avatar.svelte', () => {
             expect(rect.height).toBe(64);
         });
 
-        it('fallback stays square and fits the width in a parent that is taller than wide', () => {
+        it('fallback stays square and fits the width in a parent that is taller than wide', async () => {
             // Act
-            const {container} = render(Avatar, {initials: 'JD'});
+            const {container} = await render(Avatar, {initials: 'JD'});
             container.style.width = '64px';
             container.style.height = '160px';
 
@@ -122,7 +122,7 @@ describe('Avatar.svelte', () => {
 
         it('image fills a square parent completely', async () => {
             // Act
-            const {container} = render(Avatar, {
+            const {container} = await render(Avatar, {
                 initials: 'JD',
                 image: await createTestImageBytes({width: 480, height: 240}),
             });
@@ -140,7 +140,7 @@ describe('Avatar.svelte', () => {
 
         it('image stays square and fits the height in a parent that is wider than tall', async () => {
             // Act
-            const {container} = render(Avatar, {
+            const {container} = await render(Avatar, {
                 initials: 'JD',
                 image: await createTestImageBytes({width: 480, height: 240}),
             });
@@ -158,7 +158,7 @@ describe('Avatar.svelte', () => {
 
         it('image stays square and fits the width in a parent that is taller than wide', async () => {
             // Act
-            const {container} = render(Avatar, {
+            const {container} = await render(Avatar, {
                 initials: 'JD',
                 image: await createTestImageBytes({width: 480, height: 240}),
             });
@@ -174,9 +174,9 @@ describe('Avatar.svelte', () => {
             expect(getComputedStyle(image).objectFit).toBe('cover');
         });
 
-        it('can be sized arbitrarily via the class prop', () => {
+        it('can be sized arbitrarily via the class prop', async () => {
             // Act
-            const {container} = render(Avatar, {initials: 'JD', class: 'size-6'});
+            const {container} = await render(Avatar, {initials: 'JD', class: 'size-6'});
             container.style.width = '64px';
             container.style.height = '64px';
 

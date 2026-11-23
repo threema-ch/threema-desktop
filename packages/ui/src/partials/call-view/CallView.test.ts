@@ -53,7 +53,7 @@ function feed(
 /**
  * Render the fixture in a box of the given size, because the layout follows the space available.
  */
-function renderCallView(
+async function renderCallView(
     props: {
         readonly feeds: readonly TestFeed[];
         readonly hasControls?: boolean;
@@ -62,11 +62,14 @@ function renderCallView(
         readonly onclickfeedexpand?: (event: MouseEvent, feed: TestFeed) => void;
     },
     sizePx: {readonly height: u53; readonly width: u53} = {height: 800, width: 1200},
-): {
+): Promise<{
     readonly container: HTMLElement;
     readonly rerender: (props: {readonly feeds: readonly TestFeed[]}) => Promise<void>;
-} {
-    const {container, rerender} = render(CallViewFixture, {log: createTestLogger(), ...props});
+}> {
+    const {container, rerender} = await render(CallViewFixture, {
+        log: createTestLogger(),
+        ...props,
+    });
     container.style.height = `${sizePx.height}px`;
     container.style.width = `${sizePx.width}px`;
 
@@ -92,7 +95,7 @@ function getExpandedFeedAlts(container: HTMLElement): string[] {
 describe('CallView.svelte', () => {
     it('forwards extra props to the underlying element', async () => {
         // Arrange
-        const {getByTestId} = render(CallViewFixture, {
+        const {getByTestId} = await render(CallViewFixture, {
             'data-testid': 'call-view',
             'feeds': [feed('jane')],
             'log': createTestLogger(),
@@ -104,7 +107,9 @@ describe('CallView.svelte', () => {
 
     it('renders one feed per item, in the order they are given', async () => {
         // Arrange
-        const {container} = renderCallView({feeds: [feed('jane'), feed('john'), feed('jill')]});
+        const {container} = await renderCallView({
+            feeds: [feed('jane'), feed('john'), feed('jill')],
+        });
 
         // Assert
         const alts = Array.from(container.querySelectorAll('[aria-label^="Video of"]')).map(
@@ -116,7 +121,7 @@ describe('CallView.svelte', () => {
 
     it('expands a feed when it is clicked, and collapses it when it is clicked again', async () => {
         // Arrange
-        const {container} = renderCallView({feeds: [feed('jane'), feed('john')]});
+        const {container} = await renderCallView({feeds: [feed('jane'), feed('john')]});
 
         // Act
         await userEvent.click(page.getByRole('button', {name: 'Video of jane'}));
@@ -133,7 +138,7 @@ describe('CallView.svelte', () => {
 
     it('expands a feed when its expand action is clicked', async () => {
         // Arrange
-        const {container} = renderCallView({feeds: [feed('jane'), feed('john')]});
+        const {container} = await renderCallView({feeds: [feed('jane'), feed('john')]});
         const wrapper = getFeedWrapper(container, 'Video of jane');
         const expand = wrapper.querySelector('button[aria-label="Expand"]');
         assert(expand instanceof HTMLElement, 'Expected an expand action');
@@ -153,7 +158,7 @@ describe('CallView.svelte', () => {
         // Arrange
         const onclickfeed = vi.fn();
         const onclickfeedexpand = vi.fn();
-        renderCallView({feeds: [feed('jane')], onclickfeed, onclickfeedexpand});
+        await renderCallView({feeds: [feed('jane')], onclickfeed, onclickfeedexpand});
 
         // Act
         await userEvent.click(page.getByRole('button', {name: 'Video of jane'}));
@@ -173,7 +178,7 @@ describe('CallView.svelte', () => {
 
     it('expands a screen share when it appears, and the newer one when a second appears', async () => {
         // Arrange
-        const {container, rerender} = renderCallView({feeds: [feed('jane'), feed('john')]});
+        const {container, rerender} = await renderCallView({feeds: [feed('jane'), feed('john')]});
         expect(getExpandedFeedAlts(container)).toStrictEqual([]);
 
         // Act
@@ -201,7 +206,7 @@ describe('CallView.svelte', () => {
     // Once the user arranged the layout, the call stops rearranging it behind their back.
     it('leaves the layout alone once the user manipulated it manually at least once', async () => {
         // Arrange
-        const {container, rerender} = renderCallView({feeds: [feed('jane'), feed('john')]});
+        const {container, rerender} = await renderCallView({feeds: [feed('jane'), feed('john')]});
         await userEvent.click(page.getByRole('button', {name: 'Video of john'}));
 
         // Act
@@ -215,7 +220,7 @@ describe('CallView.svelte', () => {
 
     it('gives up the expansion when the expanded feed is gone', async () => {
         // Arrange
-        const {container, rerender} = renderCallView({feeds: [feed('jane'), feed('john')]});
+        const {container, rerender} = await renderCallView({feeds: [feed('jane'), feed('john')]});
         await userEvent.click(page.getByRole('button', {name: 'Video of john'}));
         expect(getExpandedFeedAlts(container)).toStrictEqual(['Video of john']);
 
@@ -229,7 +234,7 @@ describe('CallView.svelte', () => {
     it('does not expand a feed if the view is too small to display expanded feeds', async () => {
         // Arrange
         const onclickfeedexpand = vi.fn();
-        const {container} = renderCallView({
+        const {container} = await renderCallView({
             feeds: [feed('jane'), feed('john')],
             onclickfeedexpand,
         });
@@ -261,7 +266,7 @@ describe('CallView.svelte', () => {
         // Arrange
         const onchangepresentationJane = vi.fn();
         const onchangepresentationJohn = vi.fn();
-        renderCallView({
+        await renderCallView({
             feeds: [
                 feed('jane', {onchangepresentation: onchangepresentationJane}),
                 feed('john', {onchangepresentation: onchangepresentationJohn}),
@@ -295,7 +300,7 @@ describe('CallView.svelte', () => {
             ...Array.from({length: 11}, (_, index): TestFeed => feed(`participant-${index}`)),
             feed('last', {onchangepresentation}),
         ];
-        const {container} = renderCallView({feeds}, {height: 300, width: 500});
+        const {container} = await renderCallView({feeds}, {height: 300, width: 500});
 
         const stage = container.querySelector('.stage');
         assert(stage instanceof HTMLElement, 'Expected the stage');
@@ -326,7 +331,7 @@ describe('CallView.svelte', () => {
     it('reports a feed which the view expanded as expanded', async () => {
         // Arrange
         const onchangepresentation = vi.fn();
-        renderCallView({
+        await renderCallView({
             feeds: [feed('jane', {onchangepresentation}), feed('john')],
         });
         await vi.waitFor(() => {
@@ -349,7 +354,7 @@ describe('CallView.svelte', () => {
 
     it('gives every feed a cell of the same size, and leaves a trailing cell empty', async () => {
         // Arrange
-        const {container} = renderCallView({
+        const {container} = await renderCallView({
             feeds: [feed('jane'), feed('john'), feed('jill')],
         });
         await new Promise((resolve) => {
@@ -377,7 +382,7 @@ describe('CallView.svelte', () => {
         // Arrange
         const onclickcontrol = vi.fn();
         const onclickfeed = vi.fn();
-        renderCallView({
+        await renderCallView({
             feeds: [feed('jane', {withStream: true})],
             hasControls: true,
             onclickcontrol,
@@ -404,7 +409,7 @@ describe('CallView.svelte', () => {
             [4, 200, 700],
         ] as const) {
             // Arrange
-            const {container} = renderCallView(
+            const {container} = await renderCallView(
                 {feeds: Array.from({length: count}, (_, index): TestFeed => feed(`p${index}`))},
                 {height, width},
             );
@@ -436,7 +441,7 @@ describe('CallView.svelte', () => {
 
     it('shows the video in front of the avatar', async () => {
         // Arrange
-        const {container} = renderCallView({
+        const {container} = await renderCallView({
             feeds: [
                 {...feed('jane', {withStream: true})},
                 {...feed('john', {withStream: true}), isMirrored: true},
@@ -457,7 +462,7 @@ describe('CallView.svelte', () => {
 
     it('lets the feeds outgrow the stage rather than squeezing them', async () => {
         // Arrange: Four feeds in two columns, in a stage too short for two rows of them.
-        const {container} = renderCallView(
+        const {container} = await renderCallView(
             {feeds: Array.from({length: 4}, (_, index): TestFeed => feed(`p${index}`))},
             {height: 600, width: 1200},
         );
@@ -479,7 +484,7 @@ describe('CallView.svelte', () => {
     it('fills the stage instead where the layout says so', async () => {
         // Arrange: The same four feeds, in a stage tall enough for the rule which makes them fill
         // the entire height.
-        const {container} = renderCallView(
+        const {container} = await renderCallView(
             {feeds: Array.from({length: 4}, (_, index): TestFeed => feed(`p${index}`))},
             {height: 800, width: 1200},
         );
@@ -500,7 +505,7 @@ describe('CallView.svelte', () => {
 
     it('gives the expanded feed the full visible height and gives every cell of the sidebar the same height', async () => {
         // Arrange
-        const {container} = renderCallView({
+        const {container} = await renderCallView({
             feeds: Array.from({length: 5}, (_, index): TestFeed => feed(`p${index}`)),
         });
         await new Promise((resolve) => {
@@ -541,7 +546,7 @@ describe('CallView.svelte', () => {
 
     it('keeps the expanded feed in place while the sidebar is scrolled', async () => {
         // Arrange: More feeds than the strip can show at once.
-        const {container} = renderCallView(
+        const {container} = await renderCallView(
             {feeds: Array.from({length: 12}, (_, index): TestFeed => feed(`p${index}`))},
             {height: 600, width: 1000},
         );
@@ -575,7 +580,7 @@ describe('CallView.svelte', () => {
     // The controls become vertical at the same point at which a feed becomes a circle.
     it('stacks the controls where the feeds become circular', async () => {
         // Arrange
-        const {container} = renderCallView(
+        const {container} = await renderCallView(
             {feeds: [feed('jane')], hasControls: true},
             {height: 600, width: 400},
         );

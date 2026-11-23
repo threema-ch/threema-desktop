@@ -15,7 +15,7 @@ const FONTS = [
 describe('Icon.svelte', () => {
     it('forwards extra props to the underlying element', async () => {
         // Arrange
-        const {getByTestId} = render(Icon, {'data-testid': 'icon', 'glyph': 'chat_bubble'});
+        const {getByTestId} = await render(Icon, {'data-testid': 'icon', 'glyph': 'chat_bubble'});
 
         // Assert
         await expect.element(getByTestId('icon')).toBeInTheDocument();
@@ -23,7 +23,7 @@ describe('Icon.svelte', () => {
 
     it('renders the glyph as its text content', async () => {
         // Arrange
-        const {getByTestId} = render(Icon, {'data-testid': 'icon', 'glyph': 'chat_bubble'});
+        const {getByTestId} = await render(Icon, {'data-testid': 'icon', 'glyph': 'chat_bubble'});
 
         // Assert: The icon fonts resolve the text content as a ligature, so it must be the exact
         // glyph name.
@@ -31,9 +31,12 @@ describe('Icon.svelte', () => {
     });
 
     describe('fonts', () => {
-        it('uses the outlined Material Symbols font by default', () => {
+        it('uses the outlined Material Symbols font by default', async () => {
             // Arrange
-            const {getByTestId} = render(Icon, {'data-testid': 'icon', 'glyph': 'chat_bubble'});
+            const {getByTestId} = await render(Icon, {
+                'data-testid': 'icon',
+                'glyph': 'chat_bubble',
+            });
 
             // Assert
             expect(getComputedStyle(getByTestId('icon').element()).fontFamily).toContain(
@@ -41,9 +44,9 @@ describe('Icon.svelte', () => {
             );
         });
 
-        it('defaults the font style to outlined if only a family is given', () => {
+        it('defaults the font style to outlined if only a family is given', async () => {
             // Arrange
-            const {getByTestId} = render(Icon, {
+            const {getByTestId} = await render(Icon, {
                 'data-testid': 'icon',
                 'font': {family: 'threema'},
                 'glyph': 'star',
@@ -55,9 +58,9 @@ describe('Icon.svelte', () => {
             );
         });
 
-        it('defaults the font family to Material Symbols if only a style is given', () => {
+        it('defaults the font family to Material Symbols if only a style is given', async () => {
             // Arrange
-            const {getByTestId} = render(Icon, {
+            const {getByTestId} = await render(Icon, {
                 'data-testid': 'icon',
                 'font': {style: 'filled'},
                 'glyph': 'chat_bubble',
@@ -70,9 +73,9 @@ describe('Icon.svelte', () => {
         });
 
         for (const {font: iconFont, expected} of FONTS) {
-            it(`resolves the '${iconFont.family}' family in '${iconFont.style}' style to '${expected}'`, () => {
+            it(`resolves the '${iconFont.family}' family in '${iconFont.style}' style to '${expected}'`, async () => {
                 // Arrange
-                const {getByTestId} = render(Icon, {
+                const {getByTestId} = await render(Icon, {
                     'data-testid': 'icon',
                     'font': iconFont,
                     'glyph': 'chat_bubble',
@@ -85,9 +88,9 @@ describe('Icon.svelte', () => {
             });
         }
 
-        it('fills the glyph via the variable font axis for the filled Material Symbols font', () => {
+        it('fills the glyph via the variable font axis for the filled Material Symbols font', async () => {
             // Arrange
-            const {getByTestId} = render(Icon, {
+            const {getByTestId} = await render(Icon, {
                 'data-testid': 'icon',
                 'font': {family: 'material', style: 'filled'},
                 'glyph': 'chat_bubble',
@@ -100,9 +103,9 @@ describe('Icon.svelte', () => {
             );
         });
 
-        it('does not set a variable font axis for the outlined Material Symbols font', () => {
+        it('does not set a variable font axis for the outlined Material Symbols font', async () => {
             // Arrange
-            const {getByTestId} = render(Icon, {
+            const {getByTestId} = await render(Icon, {
                 'data-testid': 'icon',
                 'font': {family: 'material', style: 'outlined'},
                 'glyph': 'chat_bubble',
@@ -118,7 +121,10 @@ describe('Icon.svelte', () => {
     describe('accessibility', () => {
         it('is hidden from assistive technology if no label is given', async () => {
             // Arrange
-            const {getByTestId} = render(Icon, {'data-testid': 'icon', 'glyph': 'chat_bubble'});
+            const {getByTestId} = await render(Icon, {
+                'data-testid': 'icon',
+                'glyph': 'chat_bubble',
+            });
 
             // Assert
             await expect.element(getByTestId('icon')).toHaveAttribute('aria-hidden', 'true');
@@ -127,7 +133,7 @@ describe('Icon.svelte', () => {
 
         it('is exposed as an image with the given label', async () => {
             // Arrange
-            render(Icon, {glyph: 'mic_off', label: 'Microphone is muted'});
+            await render(Icon, {glyph: 'mic_off', label: 'Microphone is muted'});
 
             // Assert
             await expect
@@ -137,9 +143,9 @@ describe('Icon.svelte', () => {
     });
 
     describe('sizing', () => {
-        it('matches the line height of its surrounding text by default', () => {
+        it('matches the line height of its surrounding text by default', async () => {
             // Arrange
-            const {container, getByTestId} = render(Icon, {
+            const {container, getByTestId} = await render(Icon, {
                 'data-testid': 'icon',
                 'glyph': 'chat_bubble',
             });
@@ -152,9 +158,9 @@ describe('Icon.svelte', () => {
             expect(getComputedStyle(getByTestId('icon').element()).fontSize).toBe('40px');
         });
 
-        it('can be sized arbitrarily via the class prop', () => {
+        it('can be sized arbitrarily via the class prop', async () => {
             // Arrange
-            const {container, getByTestId} = render(Icon, {
+            const {container, getByTestId} = await render(Icon, {
                 'class': 'text-2xl',
                 'data-testid': 'icon',
                 'glyph': 'chat_bubble',
@@ -171,9 +177,9 @@ describe('Icon.svelte', () => {
         // `tailwind-merge` treats the `font-size` group as conflicting with the `leading` group, so
         // a font size passed via the class prop would drop the component's own line height if the
         // line height was not applied after the class prop.
-        it('keeps its line height when it is resized via the class prop', () => {
+        it('keeps its line height when it is resized via the class prop', async () => {
             // Arrange
-            const {container, getByTestId} = render(Icon, {
+            const {container, getByTestId} = await render(Icon, {
                 'class': 'text-2xl',
                 'data-testid': 'icon',
                 'glyph': 'chat_bubble',

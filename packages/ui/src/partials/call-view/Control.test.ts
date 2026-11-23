@@ -29,7 +29,7 @@ function getChevron(): ReturnType<typeof page.getByRole> {
 describe('Control.svelte', () => {
     it('forwards extra props to the underlying element', async () => {
         // Arrange
-        const {getByTestId} = render(ControlFixture, {
+        const {getByTestId} = await render(ControlFixture, {
             'data-testid': 'control',
             'log': createTestLogger(),
             'type': 'button',
@@ -42,9 +42,9 @@ describe('Control.svelte', () => {
 
     // The size is explicit rather than derived from the glyph, so that a row of controls keeps its
     // geometry even if the icon font is slow to load or missing.
-    it('renders a button of a fixed size', () => {
+    it('renders a button of a fixed size', async () => {
         // Arrange
-        render(ControlFixture, {log: createTestLogger(), type: 'button', variant: 'neutral'});
+        await render(ControlFixture, {log: createTestLogger(), type: 'button', variant: 'neutral'});
 
         // Assert
         const {height, width} = getToggle().element().getBoundingClientRect();
@@ -53,7 +53,7 @@ describe('Control.svelte', () => {
 
     it('names the control by its label, and has no chevron without a menu', async () => {
         // Arrange
-        render(ControlFixture, {log: createTestLogger(), type: 'button', variant: 'neutral'});
+        await render(ControlFixture, {log: createTestLogger(), type: 'button', variant: 'neutral'});
 
         // Assert
         await expect.element(getToggle()).toBeInTheDocument();
@@ -62,7 +62,7 @@ describe('Control.svelte', () => {
 
     it('reports whether it is on, so that its state is announced', async () => {
         // Arrange
-        const {rerender} = render(ControlFixture, {
+        const {rerender} = await render(ControlFixture, {
             isActive: true,
             log: createTestLogger(),
             type: 'toggle',
@@ -80,7 +80,7 @@ describe('Control.svelte', () => {
 
     it('reports no state if it does not toggle anything', async () => {
         // Arrange
-        render(ControlFixture, {log: createTestLogger(), type: 'button', variant: 'neutral'});
+        await render(ControlFixture, {log: createTestLogger(), type: 'button', variant: 'neutral'});
 
         // Assert
         await expect.element(getToggle()).not.toHaveAttribute('aria-pressed');
@@ -89,7 +89,7 @@ describe('Control.svelte', () => {
     it('reports a click on the control', async () => {
         // Arrange
         const onclick = vi.fn();
-        render(ControlFixture, {
+        await render(ControlFixture, {
             log: createTestLogger(),
             onclick,
             type: 'button',
@@ -105,7 +105,7 @@ describe('Control.svelte', () => {
 
     it('shows the menu when the chevron is clicked', async () => {
         // Arrange
-        const {container} = render(ControlFixture, {
+        const {container} = await render(ControlFixture, {
             hasMenu: true,
             log: createTestLogger(),
             type: 'button',
@@ -123,7 +123,7 @@ describe('Control.svelte', () => {
 
     it('hides the menu when the chevron is clicked again', async () => {
         // Arrange
-        const {container} = render(ControlFixture, {
+        const {container} = await render(ControlFixture, {
             hasMenu: true,
             log: createTestLogger(),
             type: 'button',
@@ -142,7 +142,7 @@ describe('Control.svelte', () => {
     // open until it is dismissed deliberately.
     it('keeps the menu open when one of its items is selected', async () => {
         // Arrange
-        const {container} = render(ControlFixture, {
+        const {container} = await render(ControlFixture, {
             hasMenu: true,
             log: createTestLogger(),
             type: 'button',
@@ -159,7 +159,7 @@ describe('Control.svelte', () => {
 
     it('hides the menu when a click lands outside of it', async () => {
         // Arrange
-        const {container} = render(ControlFixture, {
+        const {container} = await render(ControlFixture, {
             hasMenu: true,
             log: createTestLogger(),
             type: 'button',
@@ -176,7 +176,7 @@ describe('Control.svelte', () => {
 
     it('disables the chevron along with the control', async () => {
         // Arrange
-        render(ControlFixture, {
+        await render(ControlFixture, {
             disabled: true,
             hasMenu: true,
             log: createTestLogger(),

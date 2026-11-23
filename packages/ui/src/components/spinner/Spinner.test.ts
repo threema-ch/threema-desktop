@@ -6,16 +6,16 @@ import Spinner from './Spinner.svelte';
 describe('Spinner.svelte', () => {
     it('forwards extra props to the underlying element', async () => {
         // Arrange
-        const {getByTestId} = render(Spinner, {'data-testid': 'spinner'});
+        const {getByTestId} = await render(Spinner, {'data-testid': 'spinner'});
 
         // Assert: If an element with the given `data-testid` attribute is in the document, it means
         // that the prop was correctly forwarded to the element.
         await expect.element(getByTestId('spinner')).toBeInTheDocument();
     });
 
-    it('inherits the stroke color from its parent', () => {
+    it('inherits the stroke color from its parent', async () => {
         // Arrange: Render the spinner inside a parent container.
-        const {container, getByTestId} = render(Spinner, {'data-testid': 'spinner'});
+        const {container, getByTestId} = await render(Spinner, {'data-testid': 'spinner'});
         const spinner = getByTestId('spinner');
         const circle = spinner.element().querySelector('circle');
         assert(circle !== null);
@@ -27,9 +27,9 @@ describe('Spinner.svelte', () => {
         expect(getComputedStyle(circle).stroke).toBe('rgb(255, 0, 0)');
     });
 
-    it('fills the space made available to it by its parent by default', () => {
+    it('fills the space made available to it by its parent by default', async () => {
         // Arrange: Render the spinner inside a parent container.
-        const {container, getByTestId} = render(Spinner, {'data-testid': 'spinner'});
+        const {container, getByTestId} = await render(Spinner, {'data-testid': 'spinner'});
         const spinner = getByTestId('spinner');
 
         // Act: Set container dimensions.
@@ -42,9 +42,9 @@ describe('Spinner.svelte', () => {
         expect(rect.height).toBe(64);
     });
 
-    it('can be sized arbitrarily via the class prop', () => {
+    it('can be sized arbitrarily via the class prop', async () => {
         // Arrange: Render the spinner inside a parent container.
-        const {container, getByTestId} = render(Spinner, {
+        const {container, getByTestId} = await render(Spinner, {
             'class': 'size-6',
             'data-testid': 'spinner',
         });

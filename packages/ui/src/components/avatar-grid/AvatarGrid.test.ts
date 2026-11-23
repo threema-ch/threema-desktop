@@ -23,9 +23,9 @@ function createItem(label: string): {
 }
 
 describe('AvatarGrid.svelte', () => {
-    it('forwards extra props to the underlying element', () => {
+    it('forwards extra props to the underlying element', async () => {
         // Arrange
-        const {container} = render(AvatarGrid, {
+        const {container} = await render(AvatarGrid, {
             'items': [createItem('Jane Doe').item],
             'data-testid': 'summary',
         });
@@ -39,7 +39,7 @@ describe('AvatarGrid.svelte', () => {
         const items = [createItem('Jane Doe').item, createItem('John Doe').item];
 
         // Act
-        render(AvatarGrid, {items});
+        await render(AvatarGrid, {items});
 
         // Assert
         await expect.element(page.getByRole('listitem').first()).toBeInTheDocument();
@@ -50,7 +50,7 @@ describe('AvatarGrid.svelte', () => {
 
     it('renders the initials of an item without a profile picture', async () => {
         // Act
-        render(AvatarGrid, {items: [createItem('Jane Doe').item]});
+        await render(AvatarGrid, {items: [createItem('Jane Doe').item]});
 
         // Assert: An exact match, as the label below the avatar starts with the initials.
         await expect.element(page.getByText('Ja', {exact: true})).toBeInTheDocument();
@@ -58,7 +58,7 @@ describe('AvatarGrid.svelte', () => {
 
     it('displays the heading if one is given', async () => {
         // Act
-        render(AvatarGrid, {
+        await render(AvatarGrid, {
             heading: '1 of 256 members',
             items: [createItem('Jane Doe').item],
         });

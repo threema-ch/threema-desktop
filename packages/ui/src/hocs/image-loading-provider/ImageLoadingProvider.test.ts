@@ -43,7 +43,7 @@ describe('ImageLoadingProvider.svelte', () => {
             const createObjectUrl = vi.spyOn(URL, 'createObjectURL');
 
             // Act
-            render(ImageLoadingProvider, {
+            await render(ImageLoadingProvider, {
                 source: dataUrl,
                 imageSnippet,
                 fallbackSnippet,
@@ -60,7 +60,7 @@ describe('ImageLoadingProvider.svelte', () => {
             const createObjectUrl = vi.spyOn(URL, 'createObjectURL');
 
             // Act
-            render(ImageLoadingProvider, {
+            await render(ImageLoadingProvider, {
                 source: url,
                 imageSnippet,
                 fallbackSnippet,
@@ -77,7 +77,7 @@ describe('ImageLoadingProvider.svelte', () => {
             const createObjectUrl = vi.spyOn(URL, 'createObjectURL');
 
             // Act
-            render(ImageLoadingProvider, {
+            await render(ImageLoadingProvider, {
                 source: blob,
                 imageSnippet,
                 fallbackSnippet,
@@ -96,7 +96,7 @@ describe('ImageLoadingProvider.svelte', () => {
             );
 
             // Act
-            render(ImageLoadingProvider, {
+            await render(ImageLoadingProvider, {
                 source: bytes,
                 imageSnippet,
                 fallbackSnippet,
@@ -119,7 +119,7 @@ describe('ImageLoadingProvider.svelte', () => {
             const createObjectUrl = vi.spyOn(URL, 'createObjectURL');
 
             // Act
-            render(ImageLoadingProvider, {
+            await render(ImageLoadingProvider, {
                 source: mediaSource,
                 imageSnippet,
                 fallbackSnippet,
@@ -134,7 +134,7 @@ describe('ImageLoadingProvider.svelte', () => {
     describe('failed snippet', () => {
         it('renders the failed snippet when the source is undefined', async () => {
             // Act
-            render(ImageLoadingProvider, {
+            await render(ImageLoadingProvider, {
                 source: undefined,
                 imageSnippet,
                 fallbackSnippet,
@@ -146,7 +146,7 @@ describe('ImageLoadingProvider.svelte', () => {
 
         it('renders the failed snippet when the source is an empty string', async () => {
             // Act
-            render(ImageLoadingProvider, {
+            await render(ImageLoadingProvider, {
                 source: '',
                 imageSnippet,
                 fallbackSnippet,
@@ -158,7 +158,7 @@ describe('ImageLoadingProvider.svelte', () => {
 
         it('renders the failed snippet when the source is a whitespace-only string', async () => {
             // Act
-            render(ImageLoadingProvider, {
+            await render(ImageLoadingProvider, {
                 source: '   ',
                 imageSnippet,
                 fallbackSnippet,
@@ -170,7 +170,7 @@ describe('ImageLoadingProvider.svelte', () => {
 
         it('renders the failed snippet when the source is an unparseable string', async () => {
             // Act
-            render(ImageLoadingProvider, {
+            await render(ImageLoadingProvider, {
                 source: 'https://host:port',
                 imageSnippet,
                 fallbackSnippet,
@@ -187,7 +187,7 @@ describe('ImageLoadingProvider.svelte', () => {
             });
 
             // Act
-            render(ImageLoadingProvider, {
+            await render(ImageLoadingProvider, {
                 source: await createTestImageBytes(),
                 imageSnippet,
                 fallbackSnippet,
@@ -199,7 +199,7 @@ describe('ImageLoadingProvider.svelte', () => {
 
         it('renders the failed snippet when the image fails to load', async () => {
             // Act: Feed non-image bytes so the `<img>` created from the object URL fires `error`.
-            render(ImageLoadingProvider, {
+            await render(ImageLoadingProvider, {
                 source: CORRUPT_IMAGE_BYTES,
                 imageSnippet,
                 fallbackSnippet,
@@ -211,7 +211,7 @@ describe('ImageLoadingProvider.svelte', () => {
 
         it('recovers to the success snippet when a valid source follows a failed one', async () => {
             // Arrange: Start with a source that fails to load.
-            const {rerender} = render(ImageLoadingProvider, {
+            const {rerender} = await render(ImageLoadingProvider, {
                 source: CORRUPT_IMAGE_BYTES,
                 imageSnippet,
                 fallbackSnippet,
@@ -235,7 +235,7 @@ describe('ImageLoadingProvider.svelte', () => {
         it('revokes the created object URL when the component unmounts', async () => {
             // Arrange
             const revokeObjectUrl = vi.spyOn(URL, 'revokeObjectURL');
-            const {unmount} = render(ImageLoadingProvider, {
+            const {unmount} = await render(ImageLoadingProvider, {
                 source: await createTestImageBytes(),
                 imageSnippet,
                 fallbackSnippet,
@@ -245,7 +245,7 @@ describe('ImageLoadingProvider.svelte', () => {
             const img = page.getByTestId('image').element() as HTMLImageElement;
             await vi.waitFor(() => expect(img.src).toMatch(/^blob:/u));
             const createdUrl = img.src;
-            unmount();
+            await unmount();
 
             // Assert: The captured URL is revoked on teardown.
             expect(revokeObjectUrl).toHaveBeenCalledWith(createdUrl);
@@ -255,7 +255,7 @@ describe('ImageLoadingProvider.svelte', () => {
             // Arrange
             const createObjectUrl = vi.spyOn(URL, 'createObjectURL');
             const revokeObjectUrl = vi.spyOn(URL, 'revokeObjectURL');
-            const {rerender} = render(ImageLoadingProvider, {
+            const {rerender} = await render(ImageLoadingProvider, {
                 source: await createTestImageBytes(),
                 imageSnippet,
                 fallbackSnippet,

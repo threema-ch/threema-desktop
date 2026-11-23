@@ -7,7 +7,7 @@ import Switch from './Switch.svelte';
 describe('Switch.svelte', () => {
     it('forwards extra props to the underlying input', async () => {
         // Arrange
-        const {getByRole} = render(Switch, {'data-testid': 'switch'});
+        const {getByRole} = await render(Switch, {'data-testid': 'switch'});
 
         // Assert: If the element exposing the `switch` role carries the forwarded attribute, the
         // rest props were correctly applied to the underlying input.
@@ -16,7 +16,7 @@ describe('Switch.svelte', () => {
 
     it('renders an input with the switch role', async () => {
         // Arrange
-        const {getByRole} = render(Switch);
+        const {getByRole} = await render(Switch);
 
         // Assert
         await expect.element(getByRole('switch')).toBeInTheDocument();
@@ -24,7 +24,7 @@ describe('Switch.svelte', () => {
 
     it('is unchecked by default', async () => {
         // Arrange
-        const {getByRole} = render(Switch);
+        const {getByRole} = await render(Switch);
 
         // Assert
         const element = getByRole('switch');
@@ -34,7 +34,7 @@ describe('Switch.svelte', () => {
 
     it('reflects the checked prop', async () => {
         // Arrange
-        const {getByRole} = render(Switch, {checked: true});
+        const {getByRole} = await render(Switch, {checked: true});
 
         // Assert
         const element = getByRole('switch');
@@ -44,7 +44,7 @@ describe('Switch.svelte', () => {
 
     it('toggles its checked state when clicked', async () => {
         // Arrange
-        const {getByRole} = render(Switch);
+        const {getByRole} = await render(Switch);
         const element = getByRole('switch');
 
         // Act
@@ -66,7 +66,7 @@ describe('Switch.svelte', () => {
         function onclick(): void {
             callCount++;
         }
-        const {getByRole} = render(Switch, {onclick});
+        const {getByRole} = await render(Switch, {onclick});
 
         // Act
         await userEvent.click(getByRole('switch'));
@@ -77,7 +77,7 @@ describe('Switch.svelte', () => {
 
     it('can be disabled via the disabled attribute', async () => {
         // Arrange
-        const {getByRole} = render(Switch, {disabled: true});
+        const {getByRole} = await render(Switch, {disabled: true});
 
         // Assert
         await expect.element(getByRole('switch')).toBeDisabled();
@@ -85,7 +85,7 @@ describe('Switch.svelte', () => {
 
     it('does not toggle while disabled', async () => {
         // Arrange
-        const {getByRole} = render(Switch, {checked: false, disabled: true});
+        const {getByRole} = await render(Switch, {checked: false, disabled: true});
         const element = getByRole('switch');
 
         // Act: A disabled control swallows the native toggle.

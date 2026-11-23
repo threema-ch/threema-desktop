@@ -6,7 +6,7 @@ import VerticalNavigationStrip from './VerticalNavigationStrip.svelte';
 
 describe('VerticalNavigationStrip.svelte', () => {
     it('renders start and end items as buttons labelled by their text', async () => {
-        render(VerticalNavigationStrip, {
+        await render(VerticalNavigationStrip, {
             startItems: [
                 {icon: {glyph: 'chat_bubble'}, label: 'Chats', active: true},
                 {icon: {glyph: 'person'}, label: 'Contacts'},
@@ -20,7 +20,7 @@ describe('VerticalNavigationStrip.svelte', () => {
     });
 
     it('marks the active item with `aria-current="page"`', async () => {
-        render(VerticalNavigationStrip, {
+        await render(VerticalNavigationStrip, {
             startItems: [
                 {icon: {glyph: 'chat_bubble'}, label: 'Chats', active: true},
                 {icon: {glyph: 'person'}, label: 'Contacts'},
@@ -37,7 +37,7 @@ describe('VerticalNavigationStrip.svelte', () => {
 
     it('invokes the `onclick` handler when an item is clicked', async () => {
         const onclick = vi.fn();
-        render(VerticalNavigationStrip, {
+        await render(VerticalNavigationStrip, {
             startItems: [{icon: {glyph: 'chat_bubble'}, label: 'Chats', onclick}],
         });
 
@@ -47,7 +47,7 @@ describe('VerticalNavigationStrip.svelte', () => {
 
     it('does not invoke the `onclick` handler when the active item is clicked', async () => {
         const onclick = vi.fn();
-        render(VerticalNavigationStrip, {
+        await render(VerticalNavigationStrip, {
             startItems: [{icon: {glyph: 'chat_bubble'}, label: 'Chats', active: true, onclick}],
         });
 
@@ -56,7 +56,7 @@ describe('VerticalNavigationStrip.svelte', () => {
     });
 
     it('renders the avatar button with its label as accessible name', async () => {
-        render(VerticalNavigationStrip, {
+        await render(VerticalNavigationStrip, {
             startItems: [{icon: {glyph: 'chat_bubble'}, label: 'Chats'}],
             avatar: {initials: 'JD', label: 'Jane Doe'},
         });

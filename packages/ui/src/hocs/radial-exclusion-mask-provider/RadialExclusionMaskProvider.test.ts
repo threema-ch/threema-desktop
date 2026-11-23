@@ -54,11 +54,11 @@ interface MaskMeasurement {
  * @param cutouts The cutouts to apply initially.
  * @returns The masked container, and a way to change the cutouts applied to it.
  */
-function renderWithOpaqueContent(cutouts: Cutouts): {
+async function renderWithOpaqueContent(cutouts: Cutouts): Promise<{
     readonly element: HTMLElement;
     readonly rerenderCutouts: (cutouts: Cutouts) => Promise<void>;
-} {
-    const {container, rerender} = render(RadialExclusionMaskProvider, {
+}> {
+    const {container, rerender} = await render(RadialExclusionMaskProvider, {
         children: contentSnippet,
         cutouts,
     });
@@ -121,7 +121,7 @@ describe('RadialExclusionMaskProvider.svelte', () => {
     describe('content', () => {
         it('renders its children inside the masked container', async () => {
             // Act
-            const {container} = render(RadialExclusionMaskProvider, {
+            const {container} = await render(RadialExclusionMaskProvider, {
                 children: createRawTextSnippet('content'),
                 cutouts: [{diameter: 12, position: {x: 20, y: 30}}],
             });
@@ -131,9 +131,9 @@ describe('RadialExclusionMaskProvider.svelte', () => {
             expect(container.firstElementChild).toHaveTextContent('content');
         });
 
-        it('renders nothing but an empty container if no children are given', () => {
+        it('renders nothing but an empty container if no children are given', async () => {
             // Act
-            const {container} = render(RadialExclusionMaskProvider, {cutouts: []});
+            const {container} = await render(RadialExclusionMaskProvider, {cutouts: []});
 
             // Assert
             expect(container.firstElementChild?.children.length).toBe(0);
@@ -143,7 +143,7 @@ describe('RadialExclusionMaskProvider.svelte', () => {
     describe('cutouts', () => {
         it('leaves the content fully visible if there are no cutouts', async () => {
             // Act
-            const {element} = renderWithOpaqueContent([]);
+            const {element} = await renderWithOpaqueContent([]);
 
             // Assert
             const mask = await measureMask(element);
@@ -153,7 +153,9 @@ describe('RadialExclusionMaskProvider.svelte', () => {
 
         it('cuts out a circle of the given diameter', async () => {
             // Act
-            const {element} = renderWithOpaqueContent([{diameter: 40, position: {x: 50, y: 50}}]);
+            const {element} = await renderWithOpaqueContent([
+                {diameter: 40, position: {x: 50, y: 50}},
+            ]);
 
             // Assert
             const mask = await measureMask(element);
@@ -163,7 +165,9 @@ describe('RadialExclusionMaskProvider.svelte', () => {
 
         it('scales the cutout with the given diameter', async () => {
             // Act
-            const {element} = renderWithOpaqueContent([{diameter: 100, position: {x: 50, y: 50}}]);
+            const {element} = await renderWithOpaqueContent([
+                {diameter: 100, position: {x: 50, y: 50}},
+            ]);
 
             // Assert
             const mask = await measureMask(element);
@@ -172,7 +176,7 @@ describe('RadialExclusionMaskProvider.svelte', () => {
 
         it('supports fractional diameters and positions', async () => {
             // Act: A diameter of 15px amounts to a radius of 7.5px.
-            const {element} = renderWithOpaqueContent([
+            const {element} = await renderWithOpaqueContent([
                 {diameter: 15, position: {x: 12.5, y: 87.5}},
             ]);
 
@@ -184,7 +188,9 @@ describe('RadialExclusionMaskProvider.svelte', () => {
 
         it('cuts out the circle at the given position', async () => {
             // Act
-            const {element} = renderWithOpaqueContent([{diameter: 40, position: {x: 25, y: 75}}]);
+            const {element} = await renderWithOpaqueContent([
+                {diameter: 40, position: {x: 25, y: 75}},
+            ]);
 
             // Assert: Cut out at 25% from the left and 75% from the top, and nowhere else.
             const mask = await measureMask(element);
@@ -195,7 +201,9 @@ describe('RadialExclusionMaskProvider.svelte', () => {
 
         it('cuts out only the part of a circle which lies within the container', async () => {
             // Act: Center the cutout on the container's top right corner.
-            const {element} = renderWithOpaqueContent([{diameter: 40, position: {x: 100, y: 0}}]);
+            const {element} = await renderWithOpaqueContent([
+                {diameter: 40, position: {x: 100, y: 0}},
+            ]);
 
             // Assert: Only the corner is cut out, i.e. a quarter of the circle.
             const mask = await measureMask(element);
@@ -207,7 +215,7 @@ describe('RadialExclusionMaskProvider.svelte', () => {
 
         it('cuts out one circle per cutout', async () => {
             // Act
-            const {element} = renderWithOpaqueContent([
+            const {element} = await renderWithOpaqueContent([
                 {diameter: 40, position: {x: 25, y: 25}},
                 {diameter: 60, position: {x: 75, y: 75}},
             ]);
@@ -225,7 +233,7 @@ describe('RadialExclusionMaskProvider.svelte', () => {
 
         it('moves the cutout by the given offset in pixels', async () => {
             // Act: Center the cutout, then nudge it by 40px to the right and 20px up.
-            const {element} = renderWithOpaqueContent([
+            const {element} = await renderWithOpaqueContent([
                 {diameter: 40, offsetPx: {x: 40, y: -20}, position: {x: 50, y: 50}},
             ]);
 
@@ -238,7 +246,7 @@ describe('RadialExclusionMaskProvider.svelte', () => {
 
         it('cuts out overlapping cutouts only once', async () => {
             // Act: Two concentric cutouts, i.e. the smaller one lies within the larger one.
-            const {element} = renderWithOpaqueContent([
+            const {element} = await renderWithOpaqueContent([
                 {diameter: 40, position: {x: 50, y: 50}},
                 {diameter: 55, position: {x: 50, y: 50}},
             ]);
@@ -252,7 +260,7 @@ describe('RadialExclusionMaskProvider.svelte', () => {
     describe('reactivity', () => {
         it('moves the cutout when its position changes', async () => {
             // Arrange
-            const {element, rerenderCutouts} = renderWithOpaqueContent([
+            const {element, rerenderCutouts} = await renderWithOpaqueContent([
                 {diameter: 40, position: {x: 25, y: 25}},
             ]);
 
@@ -268,7 +276,7 @@ describe('RadialExclusionMaskProvider.svelte', () => {
 
         it('resizes the cutout when its diameter changes', async () => {
             // Arrange
-            const {element, rerenderCutouts} = renderWithOpaqueContent([
+            const {element, rerenderCutouts} = await renderWithOpaqueContent([
                 {diameter: 40, position: {x: 50, y: 50}},
             ]);
 
@@ -282,7 +290,7 @@ describe('RadialExclusionMaskProvider.svelte', () => {
 
         it('closes the cutouts when they are removed', async () => {
             // Arrange
-            const {element, rerenderCutouts} = renderWithOpaqueContent([
+            const {element, rerenderCutouts} = await renderWithOpaqueContent([
                 {diameter: 40, position: {x: 50, y: 50}},
             ]);
 
@@ -296,7 +304,7 @@ describe('RadialExclusionMaskProvider.svelte', () => {
 
         it('cuts out the content when cutouts are added', async () => {
             // Arrange
-            const {element, rerenderCutouts} = renderWithOpaqueContent([]);
+            const {element, rerenderCutouts} = await renderWithOpaqueContent([]);
 
             // Act
             await rerenderCutouts([{diameter: 40, position: {x: 50, y: 50}}]);

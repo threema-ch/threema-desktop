@@ -34,9 +34,9 @@ describe('PopoverProvider.svelte', () => {
     describe('open state', () => {
         // The popover API throws if the popover is already in the requested state, which is why the
         // component checks before calling it.
-        it('stays closed without failing if it is rendered closed', () => {
+        it('stays closed without failing if it is rendered closed', async () => {
             // Act
-            const {container} = render(PopoverProviderFixture, {
+            const {container} = await render(PopoverProviderFixture, {
                 'data-testid': 'popover',
                 'isOpen': false,
             });
@@ -47,7 +47,7 @@ describe('PopoverProvider.svelte', () => {
 
         it('opens and closes as the requested state changes', async () => {
             // Arrange
-            const {container, rerender} = render(PopoverProviderFixture, {
+            const {container, rerender} = await render(PopoverProviderFixture, {
                 'data-testid': 'popover',
                 'isOpen': false,
             });
@@ -68,7 +68,7 @@ describe('PopoverProvider.svelte', () => {
         it('reports a click on the trigger', async () => {
             // Arrange
             const onclicktrigger = vi.fn();
-            render(PopoverProviderFixture, {isOpen: false, onclicktrigger});
+            await render(PopoverProviderFixture, {isOpen: false, onclicktrigger});
 
             // Act
             await userEvent.click(getTrigger());
@@ -82,7 +82,7 @@ describe('PopoverProvider.svelte', () => {
         it('reports a click which landed outside of the trigger and the popover', async () => {
             // Arrange
             const onclickoutside = vi.fn();
-            render(PopoverProviderFixture, {isOpen: true, onclickoutside});
+            await render(PopoverProviderFixture, {isOpen: true, onclickoutside});
 
             // Act
             await userEvent.click(page.getByRole('button', {name: 'Outside'}));
@@ -96,7 +96,7 @@ describe('PopoverProvider.svelte', () => {
         it('does not report a click inside the popover', async () => {
             // Arrange
             const onclickoutside = vi.fn();
-            render(PopoverProviderFixture, {isOpen: true, onclickoutside});
+            await render(PopoverProviderFixture, {isOpen: true, onclickoutside});
 
             // Act
             await userEvent.click(page.getByRole('button', {name: 'Inside'}));
@@ -108,7 +108,7 @@ describe('PopoverProvider.svelte', () => {
         it('does not report a click on the trigger', async () => {
             // Arrange
             const onclickoutside = vi.fn();
-            render(PopoverProviderFixture, {isOpen: true, onclickoutside});
+            await render(PopoverProviderFixture, {isOpen: true, onclickoutside});
 
             // Act
             await userEvent.click(getTrigger());
@@ -120,7 +120,7 @@ describe('PopoverProvider.svelte', () => {
         it('does not report clicks while the popover is closed', async () => {
             // Arrange
             const onclickoutside = vi.fn();
-            render(PopoverProviderFixture, {isOpen: false, onclickoutside});
+            await render(PopoverProviderFixture, {isOpen: false, onclickoutside});
 
             // Act
             await userEvent.click(page.getByRole('button', {name: 'Outside'}));
@@ -135,7 +135,7 @@ describe('PopoverProvider.svelte', () => {
             // Arrange
             const handleClickOutside = vi.fn();
             let open: (() => void) | undefined = undefined;
-            const {container, rerender} = render(PopoverProviderFixture, {
+            const {container, rerender} = await render(PopoverProviderFixture, {
                 'data-testid': 'popover',
                 'isOpen': false,
                 'onclickoutside': handleClickOutside,
@@ -162,7 +162,7 @@ describe('PopoverProvider.svelte', () => {
         it('still recognizes the trigger after the props changed', async () => {
             // Arrange
             const onclickoutside = vi.fn();
-            const {rerender} = render(PopoverProviderFixture, {
+            const {rerender} = await render(PopoverProviderFixture, {
                 align: 'center',
                 isOpen: true,
                 onclickoutside,
@@ -176,13 +176,13 @@ describe('PopoverProvider.svelte', () => {
             expect(onclickoutside).not.toHaveBeenCalled();
         });
 
-        it('does not report anything after it was destroyed', () => {
+        it('does not report anything after it was destroyed', async () => {
             // Arrange
             const onclickoutside = vi.fn();
-            const {unmount} = render(PopoverProviderFixture, {isOpen: true, onclickoutside});
+            const {unmount} = await render(PopoverProviderFixture, {isOpen: true, onclickoutside});
 
             // Act
-            unmount();
+            await unmount();
             document.body.dispatchEvent(new MouseEvent('click', {bubbles: true}));
 
             // Assert
@@ -194,7 +194,7 @@ describe('PopoverProvider.svelte', () => {
         it('reports the start of a hover on the trigger', async () => {
             // Arrange
             const onhoverstart = vi.fn();
-            render(PopoverProviderFixture, {isOpen: false, onhoverstart});
+            await render(PopoverProviderFixture, {isOpen: false, onhoverstart});
 
             // Act
             await userEvent.hover(getTrigger());
@@ -209,7 +209,7 @@ describe('PopoverProvider.svelte', () => {
             // Arrange
             const onhoverend = vi.fn();
             const onhoverstart = vi.fn();
-            render(PopoverProviderFixture, {isOpen: true, onhoverend, onhoverstart});
+            await render(PopoverProviderFixture, {isOpen: true, onhoverend, onhoverstart});
 
             // Act
             await userEvent.hover(getTrigger());
@@ -225,7 +225,7 @@ describe('PopoverProvider.svelte', () => {
         it('ends the hover once the pointer left both the trigger and the popover', async () => {
             // Arrange
             const onhoverend = vi.fn();
-            render(PopoverProviderFixture, {isOpen: true, onhoverend});
+            await render(PopoverProviderFixture, {isOpen: true, onhoverend});
 
             // Act
             await userEvent.hover(getTrigger());
@@ -240,9 +240,9 @@ describe('PopoverProvider.svelte', () => {
     });
 
     describe('accessibility', () => {
-        it('marks the trigger as the control of the popover', () => {
+        it('marks the trigger as the control of the popover', async () => {
             // Arrange
-            const {container} = render(PopoverProviderFixture, {
+            const {container} = await render(PopoverProviderFixture, {
                 'data-testid': 'popover',
                 'isOpen': false,
             });
@@ -256,9 +256,9 @@ describe('PopoverProvider.svelte', () => {
 
         // A trigger which is described by its popover, e.g. a tooltip, neither controls it nor is
         // expandable.
-        it('describes the trigger by the popover instead if it is requested', () => {
+        it('describes the trigger by the popover instead if it is requested', async () => {
             // Arrange
-            const {container} = render(PopoverProviderFixture, {
+            const {container} = await render(PopoverProviderFixture, {
                 'data-testid': 'popover',
                 'isOpen': false,
                 'semantics': 'description',
@@ -274,7 +274,7 @@ describe('PopoverProvider.svelte', () => {
 
         it('reports on the trigger whether the popover is expanded', async () => {
             // Arrange
-            const {rerender} = render(PopoverProviderFixture, {isOpen: false});
+            const {rerender} = await render(PopoverProviderFixture, {isOpen: false});
 
             // Assert
             await expect.element(getTrigger()).toHaveAttribute('aria-expanded', 'false');

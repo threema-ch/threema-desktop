@@ -25,7 +25,7 @@ function getTrigger(): ReturnType<typeof page.getByRole> {
 describe('TooltipProvider.svelte', () => {
     it('shows the tooltip while its trigger has focus', async () => {
         // Arrange
-        render(TooltipProviderFixture, {text: 'Copy conference link'});
+        await render(TooltipProviderFixture, {text: 'Copy conference link'});
 
         // Assert
         expect(getTooltips()).toHaveLength(0);
@@ -49,7 +49,7 @@ describe('TooltipProvider.svelte', () => {
     // other persists must not hide the tooltip.
     it('stays open when the pointer leaves while its trigger has focus', async () => {
         // Arrange
-        render(TooltipProviderFixture, {text: 'Copy conference link'});
+        await render(TooltipProviderFixture, {text: 'Copy conference link'});
         getTrigger().element().focus();
         await userEvent.hover(getTrigger());
         await expect.element(page.getByRole('tooltip')).toBeVisible();
@@ -67,7 +67,7 @@ describe('TooltipProvider.svelte', () => {
     // over, so the tooltip must not depend on it to stop showing the focus a click leaves behind.
     it('hides the tooltip once the pointer leaves a trigger which handles its own click', async () => {
         // Arrange
-        render(TooltipProviderFixture, {
+        await render(TooltipProviderFixture, {
             hasOwnClickHandler: true,
             text: 'Copy conference link',
         });
@@ -89,7 +89,7 @@ describe('TooltipProvider.svelte', () => {
 
     it('hides the tooltip when its trigger is clicked', async () => {
         // Arrange
-        render(TooltipProviderFixture, {text: 'Copy conference link'});
+        await render(TooltipProviderFixture, {text: 'Copy conference link'});
         await userEvent.hover(getTrigger());
         await expect.element(page.getByRole('tooltip')).toBeVisible();
 

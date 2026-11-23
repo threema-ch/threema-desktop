@@ -21,7 +21,7 @@ function dispatchKeyDownOnMenu(menu: Element, key: string): void {
 describe('ContextMenu.svelte', () => {
     it('forwards extra props to the underlying element', async () => {
         // Arrange
-        const {getByRole} = render(ContextMenuFixture, {
+        const {getByRole} = await render(ContextMenuFixture, {
             'data-testid': 'menu',
             'items': [{label: 'Copy'}],
             'log': createTestLogger(),
@@ -33,7 +33,7 @@ describe('ContextMenu.svelte', () => {
 
     it('renders one menu item per item', async () => {
         // Arrange
-        const {getByRole} = render(ContextMenuFixture, {
+        const {getByRole} = await render(ContextMenuFixture, {
             items: [{label: 'Copy'}, {label: 'Forward'}],
             log: createTestLogger(),
         });
@@ -45,7 +45,7 @@ describe('ContextMenu.svelte', () => {
 
     it('marks an item which is a choice as a radio item', async () => {
         // Arrange
-        const {getByRole} = render(ContextMenuFixture, {
+        const {getByRole} = await render(ContextMenuFixture, {
             items: [
                 {checked: true, label: 'Built-in speakers'},
                 {checked: false, label: 'Headset'},
@@ -66,7 +66,7 @@ describe('ContextMenu.svelte', () => {
         // Arrange
         const onclickcopy = vi.fn();
         const onclickforward = vi.fn();
-        const {getByRole} = render(ContextMenuFixture, {
+        const {getByRole} = await render(ContextMenuFixture, {
             items: [
                 {label: 'Copy', onclick: onclickcopy},
                 {label: 'Forward', onclick: onclickforward},
@@ -84,7 +84,7 @@ describe('ContextMenu.svelte', () => {
 
     it('does not allow a disabled item to be selected', async () => {
         // Arrange
-        const {getByRole} = render(ContextMenuFixture, {
+        const {getByRole} = await render(ContextMenuFixture, {
             items: [{disabled: true, label: 'Rename'}],
             log: createTestLogger(),
         });
@@ -97,7 +97,7 @@ describe('ContextMenu.svelte', () => {
         // Arrange
         const error = new Error('failed');
         const log = createTestLogger();
-        const {getByRole} = render(ContextMenuFixture, {
+        const {getByRole} = await render(ContextMenuFixture, {
             items: [{label: 'Copy', onclick: async () => await Promise.reject(error)}],
             log,
         });
@@ -111,21 +111,16 @@ describe('ContextMenu.svelte', () => {
         });
     });
 
-    it('throws if an item is rendered outside of a menu', () => {
-        // Act
-        function renderItemWithoutMenu(): unknown {
-            return render(ContextMenuItem, {children: createRawTextSnippet('Copy')});
-        }
-
-        // Assert
-        expect(renderItemWithoutMenu).toThrow(
-            'A `ContextMenu.Item` must be rendered as a child of a `ContextMenu`',
-        );
+    it('throws if an item is rendered outside of a menu', async () => {
+        // Act & assert
+        await expect(
+            render(ContextMenuItem, {children: createRawTextSnippet('Copy')}),
+        ).rejects.toThrow('A `ContextMenu.Item` must be rendered as a child of a `ContextMenu`');
     });
 
-    it('reserves the leading cell of a choice which is not selected', () => {
+    it('reserves the leading cell of a choice which is not selected', async () => {
         // Arrange: Selecting an item must not widen the leading column and shift every label.
-        const {getByRole} = render(ContextMenuFixture, {
+        const {getByRole} = await render(ContextMenuFixture, {
             items: [{checked: false, label: 'Headset'}],
             log: createTestLogger(),
         });
@@ -141,7 +136,7 @@ describe('ContextMenu.svelte', () => {
         it('replaces the check mark of a choice with a spinner while it runs', async () => {
             // Arrange
             const selection = new ResolvablePromise<void>({uncaught: 'discard'});
-            const {getByRole} = render(ContextMenuFixture, {
+            const {getByRole} = await render(ContextMenuFixture, {
                 items: [{checked: true, label: 'Headset', onclick: async () => await selection}],
                 log: createTestLogger(),
             });
@@ -170,7 +165,7 @@ describe('ContextMenu.svelte', () => {
         // which has neither an icon nor a check mark would widen it and shift every label.
         it('shows no spinner for an item which occupies no leading cell', async () => {
             // Arrange
-            const {getByRole} = render(ContextMenuFixture, {
+            const {getByRole} = await render(ContextMenuFixture, {
                 items: [
                     {
                         label: 'Copy',
@@ -194,7 +189,7 @@ describe('ContextMenu.svelte', () => {
             // Arrange
             const pending = new ResolvablePromise<void>({uncaught: 'discard'});
             const onclick = vi.fn(async () => await pending);
-            const {getByRole} = render(ContextMenuFixture, {
+            const {getByRole} = await render(ContextMenuFixture, {
                 items: [{checked: false, label: 'Headset', onclick}],
                 log: createTestLogger(),
             });
@@ -212,7 +207,7 @@ describe('ContextMenu.svelte', () => {
     describe('sections', () => {
         it('labels a section by its heading', async () => {
             // Arrange
-            const {getByRole} = render(ContextMenuFixture, {
+            const {getByRole} = await render(ContextMenuFixture, {
                 groups: [{heading: 'Speakers', items: [{label: 'Built-in speakers'}]}],
                 log: createTestLogger(),
             });
@@ -223,7 +218,7 @@ describe('ContextMenu.svelte', () => {
 
         it('does not label a section without a heading', async () => {
             // Arrange
-            const {getByRole} = render(ContextMenuFixture, {
+            const {getByRole} = await render(ContextMenuFixture, {
                 groups: [{items: [{label: 'Delete'}]}],
                 log: createTestLogger(),
             });
@@ -234,7 +229,7 @@ describe('ContextMenu.svelte', () => {
 
         it('renders the items of a section as items of the menu', async () => {
             // Arrange
-            const {getByRole} = render(ContextMenuFixture, {
+            const {getByRole} = await render(ContextMenuFixture, {
                 groups: [
                     {heading: 'Speakers', items: [{label: 'Built-in speakers'}]},
                     {heading: 'Microphone', items: [{label: 'Built-in microphone'}]},
@@ -264,11 +259,11 @@ describe('ContextMenu.svelte', () => {
         /**
          * Render a menu of three items, of which the second one is disabled.
          */
-        function renderMenu(): {
+        async function renderMenu(): Promise<{
             readonly items: () => readonly (HTMLElement | SVGElement)[];
             readonly menu: () => Element;
-        } {
-            const {getByRole} = render(ContextMenuFixture, {
+        }> {
+            const {getByRole} = await render(ContextMenuFixture, {
                 items: [{label: 'First'}, {disabled: true, label: 'Disabled'}, {label: 'Third'}],
                 log: createTestLogger(),
             });
@@ -281,7 +276,7 @@ describe('ContextMenu.svelte', () => {
 
         it('makes a single item the tab stop of the menu', async () => {
             // Arrange
-            const {items, menu} = renderMenu();
+            const {items, menu} = await renderMenu();
             await expect.element(page.getByRole('menu')).toBeInTheDocument();
 
             // Assert: The first item can be tabbed to, and the third one is only reachable with the
@@ -292,7 +287,7 @@ describe('ContextMenu.svelte', () => {
 
         it('moves the tab stop to the item which has focus', async () => {
             // Arrange
-            const {items} = renderMenu();
+            const {items} = await renderMenu();
             await expect.element(page.getByRole('menu')).toBeInTheDocument();
 
             // Act
@@ -306,7 +301,7 @@ describe('ContextMenu.svelte', () => {
 
         it('moves the tab stop back to the first item if the items change', async () => {
             // Arrange
-            const {getByRole, rerender} = render(ContextMenuFixture, {
+            const {getByRole, rerender} = await render(ContextMenuFixture, {
                 items: [{label: 'First'}, {label: 'Second'}],
                 log: createTestLogger(),
             });
@@ -324,7 +319,7 @@ describe('ContextMenu.svelte', () => {
 
         it('moves focus to the next and previous item, skipping disabled ones', async () => {
             // Arrange
-            renderMenu();
+            await renderMenu();
             page.getByRole('menuitem', {name: 'First'}).element().focus();
 
             // Act
@@ -342,7 +337,7 @@ describe('ContextMenu.svelte', () => {
 
         it('wraps around at both ends', async () => {
             // Arrange
-            renderMenu();
+            await renderMenu();
             page.getByRole('menuitem', {name: 'First'}).element().focus();
 
             // Act
@@ -360,7 +355,7 @@ describe('ContextMenu.svelte', () => {
 
         it('moves focus to the first and the last item', async () => {
             // Arrange
-            renderMenu();
+            await renderMenu();
             page.getByRole('menuitem', {name: 'First'}).element().focus();
 
             // Act
@@ -378,7 +373,7 @@ describe('ContextMenu.svelte', () => {
 
         it('enters the menu from either end if none of its items has focus', async () => {
             // Arrange
-            const {menu} = renderMenu();
+            const {menu} = await renderMenu();
 
             // Act
             dispatchKeyDownOnMenu(menu(), 'ArrowDown');
@@ -394,10 +389,10 @@ describe('ContextMenu.svelte', () => {
             await expect.element(page.getByRole('menuitem', {name: 'Third'})).toHaveFocus();
         });
 
-        it('calls the keydown handler of the consumer', () => {
+        it('calls the keydown handler of the consumer', async () => {
             // Arrange
             const onkeydown = vi.fn();
-            const {getByRole} = render(ContextMenuFixture, {
+            const {getByRole} = await render(ContextMenuFixture, {
                 items: [{label: 'Copy'}],
                 log: createTestLogger(),
                 onkeydown,

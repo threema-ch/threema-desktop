@@ -10,7 +10,7 @@ import Button from './Button.svelte';
 describe('Button.svelte', () => {
     it('forwards extra props to the underlying element', async () => {
         // Arrange
-        const {getByRole} = render(Button, {
+        const {getByRole} = await render(Button, {
             'children': createRawTextSnippet('Button'),
             'data-testid': 'button',
             'log': createTestLogger(),
@@ -22,7 +22,7 @@ describe('Button.svelte', () => {
 
     it('renders as a <button> element by default', async () => {
         // Arrange
-        const {getByRole} = render(Button, {
+        const {getByRole} = await render(Button, {
             children: createRawTextSnippet('Button'),
             log: createTestLogger(),
         });
@@ -33,7 +33,7 @@ describe('Button.svelte', () => {
 
     it('renders as an <a> element when href is provided', async () => {
         // Arrange
-        const {getByRole} = render(Button, {
+        const {getByRole} = await render(Button, {
             children: createRawTextSnippet('Button'),
             href: '/target',
             log: createTestLogger(),
@@ -47,7 +47,7 @@ describe('Button.svelte', () => {
 
     it('renders child content', async () => {
         // Arrange
-        const {getByRole} = render(Button, {
+        const {getByRole} = await render(Button, {
             children: createRawTextSnippet('Button'),
             log: createTestLogger(),
         });
@@ -58,7 +58,7 @@ describe('Button.svelte', () => {
 
     it('can be disabled via the disabled attribute (<button>)', async () => {
         // Arrange
-        const {getByRole} = render(Button, {
+        const {getByRole} = await render(Button, {
             children: createRawTextSnippet('Button'),
             disabled: true,
             log: createTestLogger(),
@@ -70,7 +70,7 @@ describe('Button.svelte', () => {
 
     it('can be disabled via the disabled attribute (<a>)', async () => {
         // Arrange
-        const {getByRole} = render(Button, {
+        const {getByRole} = await render(Button, {
             children: createRawTextSnippet('Button'),
             disabled: true,
             href: '/target',
@@ -85,13 +85,13 @@ describe('Button.svelte', () => {
 
     it('is skipped when trying to focus it via tabbing in disabled state (<button>)', async () => {
         // Arrange: Render three buttons, of which the second one is disabled.
-        render(Button, {children: createRawTextSnippet('First'), log: createTestLogger()});
-        render(Button, {
+        await render(Button, {children: createRawTextSnippet('First'), log: createTestLogger()});
+        await render(Button, {
             children: createRawTextSnippet('Disabled'),
             disabled: true,
             log: createTestLogger(),
         });
-        render(Button, {children: createRawTextSnippet('Third'), log: createTestLogger()});
+        await render(Button, {children: createRawTextSnippet('Third'), log: createTestLogger()});
 
         // Act: Focus the first button, then tab once.
         page.getByRole('button', {name: 'First'}).element().focus();
@@ -103,18 +103,18 @@ describe('Button.svelte', () => {
 
     it('is skipped when trying to focus it via tabbing in disabled state (<a>)', async () => {
         // Arrange: Render three links, of which the second one is disabled.
-        render(Button, {
+        await render(Button, {
             children: createRawTextSnippet('First'),
             href: '/target',
             log: createTestLogger(),
         });
-        render(Button, {
+        await render(Button, {
             children: createRawTextSnippet('Disabled'),
             disabled: true,
             href: '/target',
             log: createTestLogger(),
         });
-        render(Button, {
+        await render(Button, {
             children: createRawTextSnippet('Third'),
             href: '/target',
             log: createTestLogger(),
@@ -132,7 +132,7 @@ describe('Button.svelte', () => {
     // explicitly to keep the element announced as a link by screen readers.
     it('preserves the link role if it is disabled (<a>)', async () => {
         // Arrange
-        const {getByRole} = render(Button, {
+        const {getByRole} = await render(Button, {
             children: createRawTextSnippet('Button'),
             disabled: true,
             href: '/target',
@@ -148,7 +148,7 @@ describe('Button.svelte', () => {
     // Property `type` is only valid for `<button>`s.
     it('does not forward the type attribute (<a>)', async () => {
         // Arrange
-        const {getByRole} = render(Button, {
+        const {getByRole} = await render(Button, {
             children: createRawTextSnippet('Button'),
             href: '/target',
             log: createTestLogger(),
@@ -165,7 +165,7 @@ describe('Button.svelte', () => {
         function onclick(): void {
             callCount++;
         }
-        const {getByRole} = render(Button, {
+        const {getByRole} = await render(Button, {
             children: createRawTextSnippet('Button'),
             log: createTestLogger(),
             onclick,
@@ -188,7 +188,7 @@ describe('Button.svelte', () => {
                 resolveClick = resolve;
             });
         }
-        const {getByRole} = render(Button, {
+        const {getByRole} = await render(Button, {
             children: createRawTextSnippet('Button'),
             log: createTestLogger(),
             onclick,
@@ -217,7 +217,7 @@ describe('Button.svelte', () => {
             });
         }
         const log = createTestLogger();
-        const {getByRole} = render(Button, {
+        const {getByRole} = await render(Button, {
             children: createRawTextSnippet('Button'),
             log,
             onclick,
@@ -248,7 +248,7 @@ describe('Button.svelte', () => {
                 resolveClick = resolve;
             });
         }
-        const {getByRole} = render(Button, {
+        const {getByRole} = await render(Button, {
             children: createRawTextSnippet('Button'),
             log: createTestLogger(),
             onclick,
