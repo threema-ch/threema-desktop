@@ -63,10 +63,9 @@ export function getConfig(
                     '@typescript-eslint/parser': ['.ts'],
                 },
                 'import/resolver': {
-                    typescript: {
-                        alwaysTryTypes: true,
-                        project: true, // \_(ツ)_/¯
-                    },
+                    // Note: Uses the `tsconfig.json` of the linted package and always tries to
+                    // resolve types (both are the defaults).
+                    typescript: {},
                 },
 
                 'jsdoc': {},
