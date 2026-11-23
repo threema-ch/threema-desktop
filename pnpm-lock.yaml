@@ -1240,8 +1240,8 @@ importers:
         specifier: ~3.0.5
         version: 3.0.5
       magic-string:
-        specifier: ~0.30.21
-        version: 0.30.21
+        specifier: ~1.4.5
+        version: 1.4.5
       vite:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@24.19.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.2)(yaml@2.9.1)
