@@ -4,5 +4,5 @@ debug-storybook.log
 
 # Testing & code coverage
 __screenshots__
-.vitest-attachments
+.vitest
 /coverage/

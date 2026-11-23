@@ -21,19 +21,46 @@ export async function captureElementScreenshot(
     element: Element | Locator,
     options: {readonly includeBackground?: boolean} = {},
 ): Promise<ImageData> {
-    const base64 = await page.screenshot({
-        element,
-        // Freeze CSS animations and transitions, so repeated captures are deterministic.
-        animations: 'disabled',
-        omitBackground: !(options.includeBackground ?? false),
-        // Return the screenshot base64-encoded, instead of writing it to the file system.
-        save: false,
-        // Capture one pixel per CSS pixel of the page, so that the result does not depend on the
-        // display's device pixel ratio.
-        scale: 'css',
-        // Required for a transparent background, and lossless (unlike `jpeg`).
-        type: 'png',
-    });
+    const includeBackground = options.includeBackground ?? false;
+
+    // Note: `omitBackground` only removes the default background of the page. Vitest renders the
+    // tests in an `<iframe>` with an explicit (white) inline background color, which therefore has
+    // to be made transparent as well while capturing.
+    //
+    // Note: The `<iframe>` belongs to the parent window, so it is not an instance of this window's
+    // `HTMLElement`.
+    const parentWindow = window.frameElement?.ownerDocument.defaultView ?? undefined;
+    const frame =
+        !includeBackground &&
+        parentWindow !== undefined &&
+        window.frameElement instanceof parentWindow.HTMLElement
+            ? window.frameElement
+            : undefined;
+    const frameBackgroundColor = frame?.style.backgroundColor;
+    if (frame !== undefined) {
+        frame.style.backgroundColor = 'transparent';
+    }
+
+    let base64: string;
+    try {
+        base64 = await page.screenshot({
+            element,
+            // Freeze CSS animations and transitions, so repeated captures are deterministic.
+            animations: 'disabled',
+            omitBackground: !includeBackground,
+            // Return the screenshot base64-encoded, instead of writing it to the file system.
+            save: false,
+            // Capture one pixel per CSS pixel of the page, so that the result does not depend on
+            // the display's device pixel ratio.
+            scale: 'css',
+            // Required for a transparent background, and lossless (unlike `jpeg`).
+            type: 'png',
+        });
+    } finally {
+        if (frame !== undefined && frameBackgroundColor !== undefined) {
+            frame.style.backgroundColor = frameBackgroundColor;
+        }
+    }
 
     const bitmap = await createImageBitmap(
         new Blob([ensureArrayBufferBackedView(base64ToU8a(base64))], {type: 'image/png'}),
