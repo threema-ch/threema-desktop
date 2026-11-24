@@ -1,5 +1,5 @@
 //! Backup creation task.
-use core::{mem, ops::RangeFrom};
+use core::mem;
 
 use educe::Educe;
 use libthreema_macros::{DebugVariantNames, Name, VariantNames};
@@ -8,6 +8,7 @@ use tracing::debug;
 use crate::{
     common::{
         ConversationType, HashedNonce, StreamOffset,
+        config::FlavorType,
         keys::{DataBackupLayoutKey, DataBackupRootKey, DataBackupSalt},
         task::TaskLoop,
     },
@@ -26,7 +27,7 @@ use crate::{
     },
     model::{
         contact::ContactWithProfilePictures, distribution_list::DistributionList,
-        group::GroupWithProfilePicture, user_profile::IdentityData,
+        group::GroupWithProfilePicture, message::MessageState, poll::Poll, user_profile::IdentityData,
     },
     provider::BatchIterator,
     utils::debug::{Name as _, debug_slice_length},
@@ -133,11 +134,15 @@ pub struct DataBackupCreateInit {
     /// The user's identity data.
     pub identity_data: IdentityData,
 
+    /// The flavor of the application creating the backup.
+    pub flavor: FlavorType,
+
     /// Data providers.
     pub providers: DataBackupProviders,
 }
 
 struct DataBackupCreateContext {
+    flavor: FlavorType,
     providers: DataBackupProviders,
 }
 
@@ -234,7 +239,7 @@ struct D2dNoncesState {
 struct PollsState {
     layout_tracker: LayoutTracker,
     accountant: BackupAccountant,
-    batch_index: RangeFrom<usize>,
+    poll_iterator: Box<dyn BatchIterator<Poll> + Send + Sync>,
     page_writer: PageWriter,
 }
 
@@ -242,7 +247,7 @@ struct MessagesState {
     layout_tracker: LayoutTracker,
     accountant: BackupAccountant,
     conversation_type: ConversationType,
-    batch_index: RangeFrom<usize>,
+    message_iterator: Box<dyn BatchIterator<MessageState> + Send + Sync>,
     page_writer: PageWriter,
 }
 
@@ -263,7 +268,10 @@ enum State {
     Polls(PollsState),
     Messages(MessagesState),
     Finalize(FinalizeState),
-    Dissolve,
+    /// Intermediate state, allows the clients to receive all [`DataBackupCreateWriteInstruction`] uniformly
+    /// via [`DataBackupCreateLoop::Instruction`], instead of the last one being part of
+    /// [`DataBackupCreateLoop::Done`].
+    Finish,
     Done,
     Error(DataBackupCreateError),
 }
@@ -307,6 +315,7 @@ impl State {
                 identity_data: state.identity_data,
                 user_profile: context.providers.user_profile.lock()?.get()?,
                 settings,
+                flavor: context.flavor,
             };
             state.page_writer.add_data(&user_data.encode_u32_le_delimited()?);
         };
@@ -516,7 +525,6 @@ impl State {
         ))
     }
 
-    #[expect(unused_variables, reason = "LIB-233: iterator for polls will need it")]
     #[tracing::instrument(skip_all)]
     fn poll_d2d_nonces(
         context: &DataBackupCreateContext,
@@ -548,7 +556,7 @@ impl State {
             Self::Polls(PollsState {
                 layout_tracker: state.layout_tracker,
                 accountant: state.accountant,
-                batch_index: 0..,
+                poll_iterator: context.providers.polls.lock()?.get_iterator()?,
                 page_writer,
             }),
             DataBackupCreateLoop::Instruction(DataBackupCreateInstruction {
@@ -565,19 +573,8 @@ impl State {
         context: &DataBackupCreateContext,
         mut state: PollsState,
     ) -> Result<(Self, DataBackupCreateLoop), DataBackupCreateError> {
-        // Add polls, one batch per instruction.
-        let polls = {
-            let batch_index = state
-                .batch_index
-                .next()
-                .ok_or(DataBackupCreateInternalErrorCause::Other(
-                    "Reached maximum poll batch index".to_owned(),
-                ))?;
-            context.providers.polls.lock()?.get_many(batch_index)?
-        };
-
-        // Write and drain until all polls have been written.
-        if !polls.is_empty() {
+        // Write all polls of the next batch and drain all complete pages afterwards.
+        if let Some(polls) = state.poll_iterator.next()? {
             for poll in polls {
                 if state.accountant.check_and_add_poll(&poll) {
                     state.page_writer.add_data(&poll.encode_u32_le_delimited()?);
@@ -605,7 +602,11 @@ impl State {
                 layout_tracker: state.layout_tracker,
                 accountant: state.accountant,
                 conversation_type: ConversationType::Contact,
-                batch_index: 0..,
+                message_iterator: context
+                    .providers
+                    .conversations
+                    .lock()?
+                    .get_iterator(ConversationType::Contact)?,
                 page_writer,
             }),
             DataBackupCreateLoop::Instruction(DataBackupCreateInstruction {
@@ -622,23 +623,8 @@ impl State {
         context: &DataBackupCreateContext,
         mut state: MessagesState,
     ) -> Result<(Self, DataBackupCreateLoop), DataBackupCreateError> {
-        // Add messages of the current conversation type, one batch per instruction.
-        let messages = {
-            let batch_index = state
-                .batch_index
-                .next()
-                .ok_or(DataBackupCreateInternalErrorCause::Other(
-                    "Reached maximum message batch index".to_owned(),
-                ))?;
-            context
-                .providers
-                .conversations
-                .lock()?
-                .get_many_messages(state.conversation_type, batch_index)?
-        };
-
-        // Write and drain until all messages of all conversation types have been written.
-        if !messages.is_empty() {
+        // Add all messages of the current batch.
+        if let Some(messages) = state.message_iterator.next()? {
             for message in messages {
                 if let Some(message) = state.accountant.sanitize_and_add_message(message) {
                     state.page_writer.add_data(&message.encode_u32_le_delimited()?);
@@ -668,7 +654,11 @@ impl State {
                     layout_tracker: state.layout_tracker,
                     accountant: state.accountant,
                     conversation_type,
-                    batch_index: 0..,
+                    message_iterator: context
+                        .providers
+                        .conversations
+                        .lock()?
+                        .get_iterator(conversation_type)?,
                     page_writer: state.page_writer,
                 }),
                 DataBackupCreateLoop::Instruction(DataBackupCreateInstruction {
@@ -711,7 +701,7 @@ impl State {
 
         // Advance to the next state.
         Ok((
-            Self::Dissolve,
+            Self::Finish,
             DataBackupCreateLoop::Instruction(DataBackupCreateInstruction {
                 write_instruction: Some(DataBackupCreateWriteInstruction::Local(instruction)),
                 state_update: None,
@@ -720,7 +710,7 @@ impl State {
     }
 
     #[tracing::instrument(skip_all)]
-    fn poll_dissolve() -> (Self, DataBackupCreateLoop) {
+    fn poll_finish() -> (Self, DataBackupCreateLoop) {
         (Self::Done, DataBackupCreateLoop::Done(()))
     }
 }
@@ -745,14 +735,20 @@ impl DataBackupCreateTask {
         let salt = DataBackupSalt::random();
         let key = DataBackupRootKey::from_password(init.password, &salt);
         let filename = format!(
-            "{}-threema.backup",
-            chrono::Utc::now().format("%Y-%m-%dT%H-%M-%S")
+            "{}-{}-threema.backup",
+            jiff::Timestamp::now().strftime("%Y-%m-%dT%H-%M-%S"),
+            match init.flavor {
+                FlavorType::Consumer => "private",
+                FlavorType::Work => "work",
+                FlavorType::OnPrem => "onprem",
+            }
         );
 
         // Create initial state.
         (
             Self {
                 context: DataBackupCreateContext {
+                    flavor: init.flavor,
                     providers: init.providers,
                 },
                 state: State::Init(InitState {
@@ -797,7 +793,7 @@ impl DataBackupCreateTask {
             State::Polls(state) => State::poll_polls(&self.context, state),
             State::Messages(state) => State::poll_messages(&self.context, state),
             State::Finalize(state) => State::poll_finalize(state),
-            State::Dissolve => Ok(State::poll_dissolve()),
+            State::Finish => Ok(State::poll_finish()),
             State::Done => Err(DataBackupCreateError::ContractViolation(format!(
                 "{} already done",
                 Self::NAME
@@ -841,6 +837,7 @@ mod tests {
             poll::Poll,
         },
         protobuf,
+        utils::sync::MutexPoisonPanic as _,
     };
 
     #[rstest]
@@ -912,7 +909,7 @@ mod tests {
 
     struct Context {
         identity_data: IdentityData,
-        providers: DataBackupProviders,
+        create_context: DataBackupCreateContext,
         key: DataBackupRootKey,
         layout_tracker: LayoutTracker,
         page_writer_checkpoint: PageWriterCheckpoint,
@@ -948,7 +945,10 @@ mod tests {
             };
             Self {
                 identity_data,
-                providers: database.data_backup_providers(),
+                create_context: DataBackupCreateContext {
+                    flavor: init.user_data.flavor,
+                    providers: database.data_backup_providers(),
+                },
                 key,
                 layout_tracker,
                 page_writer_checkpoint: PageWriterCheckpoint {
@@ -1009,12 +1009,7 @@ mod tests {
             layout_tracker: context.layout_tracker,
             page_writer,
         };
-        let (state, instruction) = State::poll_user_data(
-            &DataBackupCreateContext {
-                providers: context.providers,
-            },
-            state,
-        )?;
+        let (state, instruction) = State::poll_user_data(&context.create_context, state)?;
         assert_matches!(state, State::Contacts(_));
         assert_matches!(instruction,
             DataBackupCreateLoop::Instruction(
@@ -1037,15 +1032,16 @@ mod tests {
         let state = ContactsState {
             layout_tracker: context.layout_tracker,
             accountant: BackupAccountant::new(context.identity_data.user_identity),
-            contact_iterator: context.providers.contacts.lock().unwrap().get_iterator()?,
+            contact_iterator: context
+                .create_context
+                .providers
+                .contacts
+                .lock()
+                .unwrap()
+                .get_iterator()?,
             page_writer,
         };
-        let (state, instruction) = State::poll_contacts(
-            &DataBackupCreateContext {
-                providers: context.providers,
-            },
-            state,
-        )?;
+        let (state, instruction) = State::poll_contacts(&context.create_context, state)?;
         assert_matches!(state, State::DistributionLists(_));
         // Advance state and process no data.
         assert_matches!(instruction, DataBackupCreateLoop::Instruction(
@@ -1078,15 +1074,16 @@ mod tests {
         let state = ContactsState {
             layout_tracker: context.layout_tracker,
             accountant,
-            contact_iterator: context.providers.contacts.lock().unwrap().get_iterator()?,
+            contact_iterator: context
+                .create_context
+                .providers
+                .contacts
+                .lock()
+                .unwrap()
+                .get_iterator()?,
             page_writer,
         };
-        let (state, instruction) = State::poll_contacts(
-            &DataBackupCreateContext {
-                providers: context.providers,
-            },
-            state,
-        )?;
+        let (state, instruction) = State::poll_contacts(&context.create_context, state)?;
         // Assert that no data was added and that no data should be written.
         let state = assert_matches!(state, State::Contacts(state) => state);
         assert_eq!(state.page_writer.buffered_length(), 0);
@@ -1117,12 +1114,16 @@ mod tests {
         let state = ContactsState {
             layout_tracker: context.layout_tracker,
             accountant: BackupAccountant::new(context.identity_data.user_identity),
-            contact_iterator: context.providers.contacts.lock().unwrap().get_iterator()?,
+            contact_iterator: context
+                .create_context
+                .providers
+                .contacts
+                .lock()
+                .unwrap()
+                .get_iterator()?,
             page_writer,
         };
-        let context = &DataBackupCreateContext {
-            providers: context.providers,
-        };
+        let context = &context.create_context;
 
         // Poll once and land in same state.
         let (state, instruction) = State::poll_contacts(context, state)?;
@@ -1161,6 +1162,7 @@ mod tests {
             layout_tracker: context.layout_tracker,
             accountant: BackupAccountant::new(context.identity_data.user_identity),
             distribution_list_iterator: context
+                .create_context
                 .providers
                 .distribution_lists
                 .lock()
@@ -1168,12 +1170,7 @@ mod tests {
                 .get_iterator()?,
             page_writer,
         };
-        let (state, instruction) = State::poll_distribution_lists(
-            &DataBackupCreateContext {
-                providers: context.providers,
-            },
-            state,
-        )?;
+        let (state, instruction) = State::poll_distribution_lists(&context.create_context, state)?;
         // Advance state and process no data.
         assert_matches!(state, State::Groups(_));
         assert_matches!(instruction, DataBackupCreateLoop::Instruction(
@@ -1208,6 +1205,7 @@ mod tests {
             layout_tracker: context.layout_tracker,
             accountant: BackupAccountant::new(context.identity_data.user_identity),
             distribution_list_iterator: context
+                .create_context
                 .providers
                 .distribution_lists
                 .lock()
@@ -1215,12 +1213,7 @@ mod tests {
                 .get_iterator()?,
             page_writer,
         };
-        let (state, instruction) = State::poll_distribution_lists(
-            &DataBackupCreateContext {
-                providers: context.providers,
-            },
-            state,
-        )?;
+        let (state, instruction) = State::poll_distribution_lists(&context.create_context, state)?;
         // Assert that no data was added and that no data should be written.
         let state = assert_matches!(state, State::DistributionLists(state) => state);
         assert_eq!(state.page_writer.buffered_length(), 0);
@@ -1267,6 +1260,7 @@ mod tests {
             layout_tracker: context.layout_tracker,
             accountant,
             distribution_list_iterator: context
+                .create_context
                 .providers
                 .distribution_lists
                 .lock()
@@ -1274,9 +1268,7 @@ mod tests {
                 .get_iterator()?,
             page_writer,
         };
-        let context = &DataBackupCreateContext {
-            providers: context.providers,
-        };
+        let context = &context.create_context;
 
         // Poll once and land in same state.
         let (state, instruction) = State::poll_distribution_lists(context, state)?;
@@ -1314,15 +1306,16 @@ mod tests {
         let state = GroupsState {
             layout_tracker: context.layout_tracker,
             accountant: BackupAccountant::new(context.identity_data.user_identity),
-            group_iterator: context.providers.groups.lock().unwrap().get_iterator()?,
+            group_iterator: context
+                .create_context
+                .providers
+                .groups
+                .lock()
+                .unwrap()
+                .get_iterator()?,
             page_writer,
         };
-        let (state, instruction) = State::poll_groups(
-            &DataBackupCreateContext {
-                providers: context.providers,
-            },
-            state,
-        )?;
+        let (state, instruction) = State::poll_groups(&context.create_context, state)?;
         assert_matches!(state, State::CspNonces(_));
 
         assert_matches!(instruction, DataBackupCreateLoop::Instruction(
@@ -1348,15 +1341,16 @@ mod tests {
         let state = GroupsState {
             layout_tracker: context.layout_tracker,
             accountant: BackupAccountant::new(context.identity_data.user_identity),
-            group_iterator: context.providers.groups.lock().unwrap().get_iterator()?,
+            group_iterator: context
+                .create_context
+                .providers
+                .groups
+                .lock()
+                .unwrap()
+                .get_iterator()?,
             page_writer,
         };
-        let (state, instruction) = State::poll_groups(
-            &DataBackupCreateContext {
-                providers: context.providers,
-            },
-            state,
-        )?;
+        let (state, instruction) = State::poll_groups(&context.create_context, state)?;
         // Assert that no data was added and that no data should be written.
         let state = assert_matches!(state, State::Groups(state) => state);
         assert_eq!(state.page_writer.buffered_length(), 0);
@@ -1396,13 +1390,17 @@ mod tests {
         let state = GroupsState {
             layout_tracker: context.layout_tracker,
             accountant,
-            group_iterator: context.providers.groups.lock().unwrap().get_iterator()?,
+            group_iterator: context
+                .create_context
+                .providers
+                .groups
+                .lock()
+                .unwrap()
+                .get_iterator()?,
             page_writer,
         };
 
-        let context = &DataBackupCreateContext {
-            providers: context.providers,
-        };
+        let context = &context.create_context;
 
         // Poll once and land in same state.
         let (state, instruction) = State::poll_groups(context, state)?;
@@ -1440,15 +1438,16 @@ mod tests {
         let state = CspNoncesState {
             layout_tracker: context.layout_tracker,
             accountant: BackupAccountant::new(context.identity_data.user_identity),
-            nonce_iterator: context.providers.csp_nonces.lock().unwrap().get_iterator()?,
+            nonce_iterator: context
+                .create_context
+                .providers
+                .csp_nonces
+                .lock()
+                .unwrap()
+                .get_iterator()?,
             page_writer,
         };
-        let (state, instruction) = State::poll_csp_nonces(
-            &DataBackupCreateContext {
-                providers: context.providers,
-            },
-            state,
-        )?;
+        let (state, instruction) = State::poll_csp_nonces(&context.create_context, state)?;
         // Advance state and process no data.
         assert_matches!(state, State::D2dNonces(_));
         assert_matches!(instruction, DataBackupCreateLoop::Instruction(
@@ -1476,13 +1475,17 @@ mod tests {
         let state = CspNoncesState {
             layout_tracker: context.layout_tracker,
             accountant: BackupAccountant::new(context.identity_data.user_identity),
-            nonce_iterator: context.providers.csp_nonces.lock().unwrap().get_iterator()?,
+            nonce_iterator: context
+                .create_context
+                .providers
+                .csp_nonces
+                .lock()
+                .unwrap()
+                .get_iterator()?,
             page_writer,
         };
 
-        let context = &DataBackupCreateContext {
-            providers: context.providers,
-        };
+        let context = &context.create_context;
         let (state, instruction) = State::poll_csp_nonces(context, state)?;
         // There will be no data yet.
         let state = assert_matches!(state, State::CspNonces(state) => state);
@@ -1519,15 +1522,16 @@ mod tests {
         let state = D2dNoncesState {
             layout_tracker: context.layout_tracker,
             accountant: BackupAccountant::new(context.identity_data.user_identity),
-            nonce_iterator: context.providers.d2d_nonces.lock().unwrap().get_iterator()?,
+            nonce_iterator: context
+                .create_context
+                .providers
+                .d2d_nonces
+                .lock()
+                .unwrap()
+                .get_iterator()?,
             page_writer,
         };
-        let (state, instruction) = State::poll_d2d_nonces(
-            &DataBackupCreateContext {
-                providers: context.providers,
-            },
-            state,
-        )?;
+        let (state, instruction) = State::poll_d2d_nonces(&context.create_context, state)?;
         // Advance state and process no data.
         assert_matches!(state, State::Polls(_));
         assert_matches!(instruction, DataBackupCreateLoop::Instruction(
@@ -1555,13 +1559,17 @@ mod tests {
         let state = D2dNoncesState {
             layout_tracker: context.layout_tracker,
             accountant: BackupAccountant::new(context.identity_data.user_identity),
-            nonce_iterator: context.providers.d2d_nonces.lock().unwrap().get_iterator()?,
+            nonce_iterator: context
+                .create_context
+                .providers
+                .d2d_nonces
+                .lock()
+                .unwrap()
+                .get_iterator()?,
             page_writer,
         };
 
-        let context = &DataBackupCreateContext {
-            providers: context.providers,
-        };
+        let context = &context.create_context;
         let (state, instruction) = State::poll_d2d_nonces(context, state)?;
         // There will be no data yet.
         let state = assert_matches!(state, State::D2dNonces(state) => state);
@@ -1599,15 +1607,15 @@ mod tests {
         let state = PollsState {
             layout_tracker: context.layout_tracker,
             accountant: BackupAccountant::new(context.identity_data.user_identity),
-            batch_index: 0..,
+            poll_iterator: context
+                .create_context
+                .providers
+                .polls
+                .lock_unwrap()
+                .get_iterator()?,
             page_writer,
         };
-        let (state, instruction) = State::poll_polls(
-            &DataBackupCreateContext {
-                providers: context.providers,
-            },
-            state,
-        )?;
+        let (state, instruction) = State::poll_polls(&context.create_context, state)?;
         // Advance state and process no data.
         assert_matches!(state, State::Messages(_));
         assert_matches!(instruction, DataBackupCreateLoop::Instruction(
@@ -1641,13 +1649,16 @@ mod tests {
         let state = PollsState {
             layout_tracker: context.layout_tracker,
             accountant,
-            batch_index: 0..,
+            poll_iterator: context
+                .create_context
+                .providers
+                .polls
+                .lock_unwrap()
+                .get_iterator()?,
             page_writer,
         };
 
-        let context = &DataBackupCreateContext {
-            providers: context.providers,
-        };
+        let context = &context.create_context;
         let (state, instruction) = State::poll_polls(context, state)?;
         // There will be no data yet.
         let state = assert_matches!(state, State::Polls(state) => state);
@@ -1690,15 +1701,15 @@ mod tests {
             layout_tracker: context.layout_tracker,
             accountant: BackupAccountant::new(context.identity_data.user_identity),
             conversation_type,
-            batch_index: 0..,
+            message_iterator: context
+                .create_context
+                .providers
+                .conversations
+                .lock_unwrap()
+                .get_iterator(conversation_type)?,
             page_writer,
         };
-        let (state, instruction) = State::poll_messages(
-            &DataBackupCreateContext {
-                providers: context.providers,
-            },
-            state,
-        )?;
+        let (state, instruction) = State::poll_messages(&context.create_context, state)?;
         // Advance state and process no data.
         let state = assert_matches!(state, State::Messages(state) => state);
         assert_eq!(state.conversation_type, next_conversation_type);
@@ -1768,12 +1779,15 @@ mod tests {
             layout_tracker: context.layout_tracker,
             accountant,
             conversation_type,
-            batch_index: 0..,
+            message_iterator: context
+                .create_context
+                .providers
+                .conversations
+                .lock_unwrap()
+                .get_iterator(conversation_type)?,
             page_writer,
         };
-        let context = &DataBackupCreateContext {
-            providers: context.providers,
-        };
+        let context = &context.create_context;
         let (state, instruction) = State::poll_messages(context, state)?;
         let state = assert_matches!(state, State::Messages(state) => state);
         assert_eq!(state.conversation_type, conversation_type);
@@ -1826,15 +1840,15 @@ mod tests {
             layout_tracker: context.layout_tracker,
             accountant: BackupAccountant::new(context.identity_data.user_identity),
             conversation_type: ConversationType::Group,
-            batch_index: 0..,
+            message_iterator: context
+                .create_context
+                .providers
+                .conversations
+                .lock_unwrap()
+                .get_iterator(ConversationType::Group)?,
             page_writer,
         };
-        let (state, instruction) = State::poll_messages(
-            &DataBackupCreateContext {
-                providers: context.providers,
-            },
-            state,
-        )?;
+        let (state, instruction) = State::poll_messages(&context.create_context, state)?;
         // Advance state and process no data.
         assert_matches!(state, State::Finalize(_));
         assert_matches!(instruction, DataBackupCreateLoop::Instruction(
@@ -1936,7 +1950,7 @@ mod tests {
         };
 
         let (state, instruction) = State::poll_finalize(state)?;
-        assert_matches!(state, State::Dissolve);
+        assert_matches!(state, State::Finish);
         let (offset, data) = assert_matches!(instruction, DataBackupCreateLoop::Instruction(
             DataBackupCreateInstruction { state_update, write_instruction }) => {
                 assert_matches!(state_update, None);
@@ -1978,9 +1992,7 @@ mod tests {
         let context = Context::from(ContextInitBuilder::default().build()?);
 
         let mut task = DataBackupCreateTask {
-            context: DataBackupCreateContext {
-                providers: context.providers,
-            },
+            context: context.create_context,
             state: State::Error(DataBackupCreateError::ConversionError("Some Error".to_owned())),
         };
 
@@ -2001,9 +2013,7 @@ mod tests {
         let context = Context::from(ContextInitBuilder::default().build()?);
 
         let mut task = DataBackupCreateTask {
-            context: DataBackupCreateContext {
-                providers: context.providers,
-            },
+            context: context.create_context,
             state: State::Done,
         };
 

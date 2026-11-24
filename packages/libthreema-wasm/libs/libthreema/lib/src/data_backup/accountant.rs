@@ -48,21 +48,21 @@ impl EncounteredPolls {
 
     fn check_and_add(&mut self, poll: &Poll) -> bool {
         // Bail if the poll has been encountered before.
-        if self.0.contains_key(&(poll.conversation, poll.id)) {
+        if self.0.contains_key(&(poll.conversation_id, poll.id)) {
             return false;
         }
 
         // Add the poll.
         let _ = self
             .0
-            .insert((poll.conversation, poll.id), EncounteredPoll::default());
+            .insert((poll.conversation_id, poll.id), EncounteredPoll::default());
         true
     }
 
     #[must_use]
-    fn check_open(&mut self, conversation: ConversationId, poll_open: &PollOpen) -> EncounteredPollCheck {
+    fn check_open(&mut self, conversation_id: ConversationId, poll_open: &PollOpen) -> EncounteredPollCheck {
         // Bail if the referenced poll has not been encountered before.
-        let Some(poll) = self.0.get_mut(&(conversation, poll_open.id)) else {
+        let Some(poll) = self.0.get_mut(&(conversation_id, poll_open.id)) else {
             return EncounteredPollCheck::Unknown;
         };
 
@@ -77,9 +77,13 @@ impl EncounteredPolls {
     }
 
     #[must_use]
-    fn check_close(&mut self, conversation: ConversationId, poll_close: &PollClose) -> EncounteredPollCheck {
+    fn check_close(
+        &mut self,
+        conversation_id: ConversationId,
+        poll_close: &PollClose,
+    ) -> EncounteredPollCheck {
         // Bail if the referenced poll has not been encountered before.
-        let Some(poll) = self.0.get_mut(&(conversation, poll_close.id)) else {
+        let Some(poll) = self.0.get_mut(&(conversation_id, poll_close.id)) else {
             return EncounteredPollCheck::Unknown;
         };
 
@@ -292,15 +296,15 @@ impl BackupAccountant {
     /// Check if the poll should be added.
     pub(super) fn check_and_add_poll(&mut self, poll: &Poll) -> bool {
         let poll_id = poll.id;
-        let conversation = poll.conversation;
+        let conversation_id = poll.conversation_id;
 
         // Bail if the conversation is unknown.
-        match conversation {
+        match conversation_id {
             ConversationId::Contact(contact) => {
                 if !self.contact_acquaintance_levels.contains_key(&contact) {
                     warn!(
                         ?poll_id,
-                        ?conversation,
+                        ?conversation_id,
                         "Skipping poll in unknown 1:1 conversation"
                     );
                     return false;
@@ -309,7 +313,7 @@ impl BackupAccountant {
             ConversationId::DistributionList(_) => {
                 warn!(
                     ?poll_id,
-                    ?conversation,
+                    ?conversation_id,
                     "Skipping poll in distribution list (this is not supported)"
                 );
                 return false;
@@ -318,7 +322,7 @@ impl BackupAccountant {
                 if !self.groups.contains_key(&group_identity) {
                     warn!(
                         ?poll_id,
-                        ?conversation,
+                        ?conversation_id,
                         "Skipping poll in unknown group conversation"
                     );
                     return false;
@@ -334,7 +338,7 @@ impl BackupAccountant {
         {
             warn!(
                 ?poll_id,
-                ?conversation,
+                ?conversation_id,
                 creator = ?&poll.creator_identity,
                 "Skipping poll with unknown creator"
             );
@@ -349,7 +353,7 @@ impl BackupAccountant {
                 {
                     warn!(
                         ?poll_id,
-                        ?conversation,
+                        ?conversation_id,
                         ?participant,
                         "Skipping poll with unknown participant"
                     );
@@ -360,11 +364,11 @@ impl BackupAccountant {
 
         // Bail if the poll has been encountered before.
         if !self.polls.check_and_add(poll) {
-            warn!(?poll_id, ?conversation, "Skipping previously encountered poll");
+            warn!(?poll_id, ?conversation_id, "Skipping previously encountered poll");
             return false;
         }
 
-        trace!(?poll_id, ?conversation, "Poll passed all sanity checks");
+        trace!(?poll_id, ?conversation_id, "Poll passed all sanity checks");
         true
     }
 
@@ -808,7 +812,7 @@ mod tests {
     #[case::contact(ConversationId::Contact(CONTACT_A), CONTACT_A)]
     #[case::group(ConversationId::Group(GroupIdentity { group_id: 1, creator_identity: USER_ID }), USER_ID)]
     fn check_and_add_poll_accepts_valid_conversation(
-        #[case] conversation: ConversationId,
+        #[case] conversation_id: ConversationId,
         #[case] creator: ThreemaId,
     ) {
         let mut accountant = BackupAccountant::new(USER_ID);
@@ -816,7 +820,7 @@ mod tests {
             accountant.check_and_add_contact(&TestContactBuilder::default().identity(CONTACT_A).build(),)
         );
 
-        match &conversation {
+        match &conversation_id {
             ConversationId::Contact(_) => {},
             ConversationId::Group(group_identity) => {
                 assert_matches!(
@@ -835,7 +839,7 @@ mod tests {
         assert!(
             accountant.check_and_add_poll(
                 &TestPollBuilder::default()
-                    .conversation(conversation)
+                    .conversation_id(conversation_id)
                     .creator_identity(creator)
                     .build()
             )
@@ -859,7 +863,7 @@ mod tests {
         assert!(
             accountant.check_and_add_poll(
                 &TestPollBuilder::default()
-                    .conversation(ConversationId::Contact(CONTACT_A))
+                    .conversation_id(ConversationId::Contact(CONTACT_A))
                     .creator_identity(CONTACT_A)
                     .votes(PollVotes::Votes(HashMap::from([(
                         voter,
@@ -878,11 +882,11 @@ mod tests {
     #[case::distribution_list(ConversationId::DistributionList(DistributionListId(1)))]
     #[case::unknown_group(ConversationId::Group(GroupIdentity { group_id: 1, creator_identity: USER_ID }))]
     #[case::unknown_contact(ConversationId::Contact(CONTACT_A))]
-    fn check_and_add_poll_rejects_unknown_conversation(#[case] conversation: ConversationId) {
+    fn check_and_add_poll_rejects_unknown_conversation(#[case] conversation_id: ConversationId) {
         assert!(
             !BackupAccountant::new(USER_ID).check_and_add_poll(
                 &TestPollBuilder::default()
-                    .conversation(conversation)
+                    .conversation_id(conversation_id)
                     .creator_identity(USER_ID)
                     .build()
             )
@@ -901,7 +905,7 @@ mod tests {
         assert!(
             !accountant.check_and_add_poll(
                 &TestPollBuilder::default()
-                    .conversation(ConversationId::Contact(CONTACT_A))
+                    .conversation_id(ConversationId::Contact(CONTACT_A))
                     .creator_identity(creator)
                     .votes(PollVotes::Votes(HashMap::from([(
                         participant,
@@ -924,7 +928,7 @@ mod tests {
         );
 
         let poll = TestPollBuilder::default()
-            .conversation(ConversationId::Contact(CONTACT_A))
+            .conversation_id(ConversationId::Contact(CONTACT_A))
             .creator_identity(CONTACT_A)
             .build();
 
@@ -1139,7 +1143,7 @@ mod tests {
     #[case::poll_open_with_poll(
         vec![TestPollBuilder::default()
             .id(PollId(1))
-            .conversation(ConversationId::Contact(CONTACT_A))
+            .conversation_id(ConversationId::Contact(CONTACT_A))
             .creator_identity(CONTACT_A)
             .build()],
             MessageStateBody::PollOpen(PollOpen { id: PollId(1) }),
@@ -1153,7 +1157,7 @@ mod tests {
     #[case::poll_close_with_poll(
         vec![TestPollBuilder::default()
             .id(PollId(1))
-            .conversation(ConversationId::Contact(CONTACT_A))
+            .conversation_id(ConversationId::Contact(CONTACT_A))
             .creator_identity(CONTACT_A)
             .build()],
             MessageStateBody::PollClose(PollClose { id: PollId(1) }),
@@ -1200,7 +1204,7 @@ mod tests {
         );
 
         let poll = TestPollBuilder::default()
-            .conversation(ConversationId::Contact(CONTACT_A))
+            .conversation_id(ConversationId::Contact(CONTACT_A))
             .creator_identity(CONTACT_A)
             .build();
         assert!(accountant.check_and_add_poll(&poll));

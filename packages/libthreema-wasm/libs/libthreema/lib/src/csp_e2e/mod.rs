@@ -190,7 +190,7 @@ pub struct CspE2eContext {
     /// Client key.
     pub client_key: ClientKey,
 
-    /// Application flavour.
+    /// Application flavor.
     pub flavor: Flavor,
 }
 

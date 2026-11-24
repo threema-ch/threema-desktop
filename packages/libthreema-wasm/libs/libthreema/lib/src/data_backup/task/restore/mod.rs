@@ -9,6 +9,7 @@ use tracing::{debug, trace};
 use crate::{
     common::{
         HashedNonce, StreamOffset,
+        config::FlavorType,
         keys::{DataBackupRootKey, DataBackupSalt},
         task::TaskLoop,
     },
@@ -151,7 +152,7 @@ pub enum DataBackupRestoreStateUpdate {
 ///
 /// 1. If `identity_data` is present:
 ///    1. Add `identity_data` to the application storage.
-///    2. If the app is built for the _OnPrem_ flavour and the MDM parameters indicate that remote secret is
+///    2. If the app is built for the _OnPrem_ flavor and the MDM parameters indicate that remote secret is
 ///       enabled, create and run a [`crate::remote_secret::setup::create::RemoteSecretCreateTask`].
 ///    3. Provide the [`DataBackupProviders`] as a response to the task.
 /// 2. If `state_update` is present, handle it according to the steps defined in
@@ -198,11 +199,13 @@ impl LayoutTracker {
 
 struct HeaderAndLayoutState {
     password: String,
+    flavor: FlavorType,
     decoder: HeaderAndLayoutDecoder,
 }
 
 #[derive(Name)]
 struct ReadUserDataState {
+    flavor: FlavorType,
     layout_tracker: LayoutTracker,
     page_reader: PageReader<VariableLengthFrameDecoderU32LittleEndianDelimited>,
 }
@@ -336,6 +339,7 @@ impl State {
         )?;
         Ok((
             Self::ReadUserData(ReadUserDataState {
+                flavor: state.flavor,
                 layout_tracker,
                 page_reader,
             }),
@@ -371,6 +375,14 @@ impl State {
             ));
         };
         let page_reader_checkpoint = state.page_reader.expect_consumed()?;
+
+        // Ensure the backup was created by an application of the same flavor.
+        if user_data.flavor != state.flavor {
+            return Err(DataBackupRestoreError::FlavorMismatch {
+                expected: state.flavor,
+                actual: user_data.flavor,
+            });
+        }
 
         // Sanitize settings.
         let accountant = BackupAccountant::new(user_data.identity_data.user_identity);
@@ -547,6 +559,7 @@ impl State {
         ))
     }
 
+    #[tracing::instrument(skip_all)]
     fn poll_groups(mut state: GroupsState) -> Result<(Self, DataBackupRestoreLoop), DataBackupRestoreError> {
         // Read groups.
         let groups = iter::from_fn(|| {
@@ -689,6 +702,7 @@ impl State {
         ))
     }
 
+    #[tracing::instrument(skip_all)]
     fn poll_polls(mut state: PollsState) -> Result<(Self, DataBackupRestoreLoop), DataBackupRestoreError> {
         // Read polls.
         let polls = iter::from_fn(|| state.page_reader.buffer().next_frame_and_then(Poll::decode))
@@ -776,10 +790,11 @@ impl DataBackupRestoreTask {
     /// Create a new task for restoring a data backup.
     #[must_use]
     #[tracing::instrument(skip_all)]
-    pub fn new(password: String) -> Self {
+    pub fn new(password: String, flavor: FlavorType) -> Self {
         Self {
             state: State::HeaderAndLayout(HeaderAndLayoutState {
                 password,
+                flavor,
                 decoder: FixedLengthFrameDecoder::new(),
             }),
         }
@@ -925,6 +940,7 @@ mod tests {
     use crate::{
         common::{
             ConversationId, ConversationType, GroupIdentity, HashedNonce, StreamOffset, ThreemaId,
+            config::FlavorType,
             keys::{DataBackupRootKey, DataBackupSalt},
         },
         data_backup::{
@@ -1203,6 +1219,9 @@ mod tests {
         #[builder(default = [1_u8; DataBackupSalt::LENGTH])]
         salt: [u8; DataBackupSalt::LENGTH],
 
+        #[builder(default = FlavorType::Consumer)]
+        flavor: FlavorType,
+
         #[builder(setter(custom), default = minimal_layout())]
         layout: LayoutBuilder,
     }
@@ -1218,6 +1237,7 @@ mod tests {
 
     struct Context {
         password: String,
+        flavor: FlavorType,
         salt: DataBackupSalt,
         key: DataBackupRootKey,
         layout: Layout,
@@ -1237,6 +1257,7 @@ mod tests {
             let key = DataBackupRootKey::from_password(init.password.to_owned(), &salt);
             Self {
                 password: init.password.to_owned(),
+                flavor: init.flavor,
                 salt,
                 key,
                 layout: init.layout.build().unwrap(),
@@ -1255,6 +1276,7 @@ mod tests {
 
         let state = HeaderAndLayoutState {
             password: context.password.clone(),
+            flavor: context.flavor,
             decoder: FixedLengthFrameDecoder::new_with_data(header_and_layout),
         };
 
@@ -1279,6 +1301,7 @@ mod tests {
         header_and_layout.truncate(header_and_layout_length - 1);
         let state = HeaderAndLayoutState {
             password: context.password.clone(),
+            flavor: context.flavor,
             decoder: FixedLengthFrameDecoder::new_with_data(header_and_layout),
         };
 
@@ -1310,6 +1333,7 @@ mod tests {
         header_and_layout.extend_from_slice(b"hihi");
         let state = HeaderAndLayoutState {
             password: context.password.clone(),
+            flavor: context.flavor,
             decoder: FixedLengthFrameDecoder::new_with_data(header_and_layout),
         };
 
@@ -1336,6 +1360,7 @@ mod tests {
         header_and_layout[16..18].copy_from_slice(&version.to_le_bytes());
         let state = HeaderAndLayoutState {
             password: context.password.clone(),
+            flavor: context.flavor,
             decoder: FixedLengthFrameDecoder::new_with_data(header_and_layout),
         };
 
@@ -1361,6 +1386,7 @@ mod tests {
         header_and_layout[16..18].copy_from_slice(&version.to_le_bytes());
         let state = HeaderAndLayoutState {
             password: context.password.clone(),
+            flavor: context.flavor,
             decoder: FixedLengthFrameDecoder::new_with_data(header_and_layout),
         };
 
@@ -1383,6 +1409,7 @@ mod tests {
         let context = Context::from(ContextInitBuilder::default().build()?);
         let state = HeaderAndLayoutState {
             password: context.password.clone(),
+            flavor: context.flavor,
             decoder: FixedLengthFrameDecoder::new_with_data(HeaderAndLayout::stub().to_vec()),
         };
 
@@ -1399,6 +1426,7 @@ mod tests {
         let context = Context::from(ContextInitBuilder::default().build()?);
         let state = HeaderAndLayoutState {
             password: "WrongPassword".to_owned(),
+            flavor: context.flavor,
             decoder: FixedLengthFrameDecoder::new_with_data(
                 context.encode_and_encrypt_header_and_layout().to_vec(),
             ),
@@ -1426,6 +1454,7 @@ mod tests {
         );
         let state = HeaderAndLayoutState {
             password: context.password.clone(),
+            flavor: context.flavor,
             decoder: FixedLengthFrameDecoder::new_with_data(
                 context.encode_and_encrypt_header_and_layout().to_vec(),
             ),
@@ -1446,6 +1475,7 @@ mod tests {
         let context = Context::from(ContextInitBuilder::default().build()?);
         let state = HeaderAndLayoutState {
             password: context.password.clone(),
+            flavor: context.flavor,
             decoder: FixedLengthFrameDecoder::new_with_data(
                 context.encode_and_encrypt_header_and_layout().to_vec(),
             ),
@@ -1476,6 +1506,7 @@ mod tests {
         let (layout_tracker, page_reader) =
             category_reader(context, Category::UserData, VariableLengthFrameDecoder::new());
         ReadUserDataState {
+            flavor: context.flavor,
             layout_tracker,
             page_reader,
         }
@@ -1618,6 +1649,40 @@ mod tests {
             state,
             State::AddUserData(AddUserDataState { settings, .. }) => {
                 assert_eq!(settings.blocked_identities, []);
+            }
+        );
+
+        Ok(())
+    }
+
+    #[rstest]
+    #[case(FlavorType::Consumer, FlavorType::Work)]
+    #[case(FlavorType::Work, FlavorType::OnPrem)]
+    #[case(FlavorType::OnPrem, FlavorType::Consumer)]
+    fn read_user_data_flavor_mismatch(
+        #[case] restoring_flavor: FlavorType,
+        #[case] backup_flavor: FlavorType,
+    ) -> anyhow::Result<()> {
+        let context = Context::from(ContextInitBuilder::default().flavor(restoring_flavor).build()?);
+
+        let mut state = read_user_data_state(&context);
+        let user_data = UserData {
+            flavor: backup_flavor,
+            ..UserData::test_default()
+        };
+        add_page(
+            &context,
+            &mut state.page_reader,
+            Category::UserData,
+            Offset(0),
+            &user_data.encode_u32_le_delimited()?,
+        )?;
+
+        assert_matches!(
+            State::poll_read_user_data(state).unwrap_err(),
+            DataBackupRestoreError::FlavorMismatch { expected, actual } => {
+                assert_eq!(expected, restoring_flavor);
+                assert_eq!(actual, backup_flavor);
             }
         );
 
@@ -2553,7 +2618,7 @@ mod tests {
         let context = Context::from(ContextInitBuilder::default().build()?);
         let mut state = polls_state(&context, in_memory_providers(USER_ID));
         let poll = TestPollBuilder::default()
-            .conversation(ConversationId::Contact(UNKNOWN_ID))
+            .conversation_id(ConversationId::Contact(UNKNOWN_ID))
             .creator_identity(USER_ID)
             .build();
         state
@@ -2563,7 +2628,7 @@ mod tests {
 
         let (state, _result) = State::poll_polls(state)?;
         assert_matches!(state, State::Messages(MessagesState{providers,..}) => {
-            assert_eq!(providers.polls.lock_unwrap().get_many(0)?, Vec::new());
+            assert!(providers.polls.lock_unwrap().get_iterator()?.next()?.is_none());
         });
 
         Ok(())
@@ -2600,7 +2665,7 @@ mod tests {
         state.providers.contacts.lock_unwrap().add(vec![contact])?;
 
         let poll = TestPollBuilder::default()
-            .conversation(ConversationId::Contact(CONTACT_A))
+            .conversation_id(ConversationId::Contact(CONTACT_A))
             .creator_identity(CONTACT_A)
             .build();
         let frame = poll.clone().encode_u32_le_delimited()?;
@@ -2614,7 +2679,10 @@ mod tests {
 
         let (state, _result) = State::poll_polls(state)?;
         assert_matches!(state, State::Messages(MessagesState{providers,..}) => {
-            assert_eq!(providers.polls.lock_unwrap().get_many(0)?, vec![poll]);
+            assert_eq!(
+                providers.polls.lock_unwrap().get_iterator()?.next()?,
+                Some(vec![poll])
+            );
         });
 
         Ok(())
@@ -2719,11 +2787,12 @@ mod tests {
 
         let (state, _result) = State::poll_messages(state)?;
         assert_matches!(state, State::Done);
-        assert_eq!(
+        assert!(
             conversations
                 .lock_unwrap()
-                .get_many_messages(ConversationType::Contact, 0)?,
-            Vec::new()
+                .get_iterator(ConversationType::Contact)?
+                .next()?
+                .is_none()
         );
 
         Ok(())
@@ -2767,8 +2836,9 @@ mod tests {
         assert_eq!(
             conversations
                 .lock_unwrap()
-                .get_many_messages(ConversationType::Contact, 0)?,
-            vec![message]
+                .get_iterator(ConversationType::Contact)?
+                .next()?,
+            Some(vec![message])
         );
 
         Ok(())
@@ -2822,7 +2892,7 @@ mod tests {
     #[test]
     fn new_starts_in_header_and_layout_state() -> anyhow::Result<()> {
         let password = "pw".to_owned();
-        let mut task = DataBackupRestoreTask::new(password.clone());
+        let mut task = DataBackupRestoreTask::new(password.clone(), FlavorType::Consumer);
 
         let result = task.poll()?;
         assert_matches!(
@@ -2897,6 +2967,7 @@ mod tests {
         // Two equivalent states, one inside the task and one to invoke the state handler directly on.
         let fresh_state = || HeaderAndLayoutState {
             password: "pw".to_owned(),
+            flavor: FlavorType::Consumer,
             decoder: FixedLengthFrameDecoder::new(),
         };
         let mut task = DataBackupRestoreTask {
@@ -2956,6 +3027,7 @@ mod tests {
     #[rstest]
     #[case::header_and_layout(State::HeaderAndLayout(HeaderAndLayoutState {
         password: "pw".to_owned(),
+        flavor: FlavorType::Consumer,
         decoder: FixedLengthFrameDecoder::new(),
     }))]
     #[case::done(State::Done)]

@@ -2,7 +2,7 @@
 use std::sync::PoisonError;
 
 use crate::{
-    common::{StreamOffset, ThreemaIdError},
+    common::{StreamOffset, ThreemaIdError, config::FlavorType},
     data_backup::{common::HeaderAndLayout, task::restore::DataBackupRestoreTask},
     provider::ProviderError,
     utils::{
@@ -299,6 +299,16 @@ pub enum DataBackupRestoreError {
     DecryptionFailed {
         /// Name of the struct.
         name: &'static str,
+    },
+
+    /// The data backup was created by an application of a different flavor.
+    #[error("Data backup of flavor {actual:?} cannot be restored by an application of flavor {expected:?}")]
+    FlavorMismatch {
+        /// Flavor of the restoring application.
+        expected: FlavorType,
+
+        /// Flavor of the application that created the data backup.
+        actual: FlavorType,
     },
 
     /// A foreign function considered infallible returned an error.

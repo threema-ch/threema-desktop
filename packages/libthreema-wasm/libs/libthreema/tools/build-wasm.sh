@@ -76,8 +76,7 @@ wasm-opt \
     "./build/wasm/${_build_dir}/libthreema_bg.wasm" \
     -o "./build/wasm/${_build_dir}/libthreema_bg.wasm" \
     -O3 \
-    --inline-functions-with-loops \
-    --strip-toolchain-annotations
+    --inline-functions-with-loops
 
 # Unload dev container if it was started
 if [[ -z ${_no_container+x} ]] ; then

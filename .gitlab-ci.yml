@@ -25,11 +25,11 @@ variables:
   NODE_VERSION: '24.22.1'
   NVM_VERSION: '0.40.3'
   # Major.minor channel form of RUST_VERSION (e.g. 1.94). Used for rustup and Dockerfiles.
-  RUST_CHANNEL: '1.97'
+  RUST_CHANNEL: '1.99'
   # Keep in sync with `apps/desktop/src/rust/{common, helper, launcher}/rust-toolchain.toml` and
   # `libthreema`. Must be the full semver (e.g. 1.94.0). Used for distribution archive downloads.
-  RUST_VERSION: '1.97.0'
-  WASM_BINDGEN_VERSION: '0.2.127'
+  RUST_VERSION: '1.99.0'
+  WASM_BINDGEN_VERSION: '0.2.129'
   # Repositories used by the protocol drift checks. They are cloned via `CI_JOB_TOKEN`, which
   # requires this project to be on each repository's job token allowlist.
   STRUCTBUF_TYPESCRIPT_REPO: '${CI_SERVER_HOST}/technology-org/libraries/protocols/structbuf-typescript.git'

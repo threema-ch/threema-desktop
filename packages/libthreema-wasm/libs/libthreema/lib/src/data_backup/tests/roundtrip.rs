@@ -17,6 +17,7 @@ use crate::{
     common::{
         ChatServerGroup, ConversationId, DistributionListId, GroupIdentity, HashedNonce, MessageId,
         MessageOverrides, MessageOverridesDeliveryReceiptPolicy, ThreemaId,
+        config::FlavorType,
         keys::{ClientKey, PublicKey},
     },
     data_backup::{
@@ -29,7 +30,7 @@ use crate::{
                 DataBackupRestoreStateUpdate, DataBackupRestoreTask,
             },
         },
-        tests::{create_backup, restore_backup},
+        tests::{RestoreInit, create_backup, restore_backup},
     },
     model::{
         contact::Contact,
@@ -108,6 +109,9 @@ struct TestInit {
     #[builder(default = "\"test-pass\".to_owned()")]
     password: String,
 
+    #[builder(default = "FlavorType::Consumer")]
+    flavor: FlavorType,
+
     #[builder(default = "UserProfile::default()")]
     user_profile: UserProfile,
 
@@ -136,9 +140,9 @@ struct TestInit {
     messages: Vec<MessageState>,
 }
 impl TestInitBuilder {
-    // Build the create context and return the backing database so tests can compare its providers
-    // against the restored ones.
-    fn build_init(self) -> (DataBackupCreateInit, String, InMemoryDb) {
+    // Build the create and restore context and return the backing database so tests can compare its
+    // providers against the restored ones.
+    fn build_init(self) -> (DataBackupCreateInit, RestoreInit, InMemoryDb) {
         let init = self.build().unwrap();
         let mut database = seed_database(&init);
         let context = DataBackupCreateInit {
@@ -148,9 +152,14 @@ impl TestInitBuilder {
                 client_key: ClientKey::from([1_u8; ClientKey::LENGTH]),
                 csp_server_group: ChatServerGroup::try_from("f").unwrap(),
             },
+            flavor: init.flavor,
             providers: database.data_backup_providers(),
         };
-        (context, init.password, database)
+        let restore_init = RestoreInit {
+            password: init.password,
+            flavor: init.flavor,
+        };
+        (context, restore_init, database)
     }
 }
 
@@ -230,7 +239,7 @@ impl TestInitBuilder {
         ])
         .polls(vec![Poll {
             id: poll_id,
-            conversation: ConversationId::Group(GroupIdentity {
+            conversation_id: ConversationId::Group(GroupIdentity {
                 group_id: 42,
                 creator_identity: USER_ID,
             }),
@@ -382,12 +391,12 @@ impl TestInitBuilder {
         ])
 })]
 fn roundtrip(#[case] init_builder: TestInitBuilder) {
-    let (init, password, create_database) = init_builder.build_init();
+    let (init, restore_init, create_database) = init_builder.build_init();
 
     let buffer = create_backup(init);
     assert!(!buffer.is_empty(), "backup buffer must not be empty");
 
-    let restore_database = restore_backup(&buffer, password).unwrap();
+    let restore_database = restore_backup(&buffer, restore_init).unwrap();
     create_database.assert_eq(&restore_database);
 }
 
@@ -395,7 +404,7 @@ fn roundtrip(#[case] init_builder: TestInitBuilder) {
 fn duplicate_public_key_contacts_are_filtered() {
     let shared_key =
         PublicKey::from_hex("2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a").unwrap();
-    let (init, password, create_database) = TestInitBuilder::default()
+    let (init, restore_init, create_database) = TestInitBuilder::default()
         .contacts(vec![
             minimal_contact(CONTACT_ID_1, shared_key),
             minimal_contact(CONTACT_ID_2, shared_key),
@@ -408,7 +417,7 @@ fn duplicate_public_key_contacts_are_filtered() {
         .build_init();
 
     let buffer = create_backup(init);
-    let restore_database = restore_backup(&buffer, password).unwrap();
+    let restore_database = restore_backup(&buffer, restore_init).unwrap();
 
     let create_contacts = create_database.storage.lock_unwrap().contacts.len();
     let restore_contacts = restore_database.storage.lock_unwrap().contacts.len();
@@ -445,7 +454,7 @@ fn duplicate_public_key_contacts_are_filtered() {
 fn group_with_unknown_creator_is_skipped() {
     let unknown_creator = ThreemaId::predefined(*b"ZZZZZZZZ");
     let group = minimal_group(unknown_creator, 1, HashSet::new());
-    let (init, password, create_database) = TestInitBuilder::default()
+    let (init, restore_init, create_database) = TestInitBuilder::default()
         .groups(vec![GroupWithProfilePicture {
             group,
             profile_picture: None,
@@ -453,7 +462,7 @@ fn group_with_unknown_creator_is_skipped() {
         .build_init();
 
     let buffer = create_backup(init);
-    let restore_database = restore_backup(&buffer, password).unwrap();
+    let restore_database = restore_backup(&buffer, restore_init).unwrap();
 
     let create_groups = create_database.storage.lock_unwrap().groups.len();
     let restore_groups = restore_database.storage.lock_unwrap().groups.len();
@@ -468,7 +477,7 @@ fn group_with_unknown_members_has_members_removed() {
     let unknown_member = ThreemaId::predefined(*b"ZZZZZZZZ");
     let members = [known_contact, unknown_member].into_iter().collect();
     let group = minimal_group(USER_ID, 1, members);
-    let (init, password, create_database) = TestInitBuilder::default()
+    let (init, restore_init, create_database) = TestInitBuilder::default()
         .contacts(vec![minimal_contact(
             known_contact,
             PublicKey::from_hex("0101010101010101010101010101010101010101010101010101010101010101").unwrap(),
@@ -480,7 +489,7 @@ fn group_with_unknown_members_has_members_removed() {
         .build_init();
 
     let buffer = create_backup(init);
-    let restore_database = restore_backup(&buffer, password).unwrap();
+    let restore_database = restore_backup(&buffer, restore_init).unwrap();
 
     let create_groups = create_database.storage.lock_unwrap().groups.len();
     let restore_groups = restore_database.storage.lock_unwrap().groups.len();
@@ -500,7 +509,7 @@ fn distribution_list_with_unknown_members_has_members_removed() {
     let unknown_member = ThreemaId::predefined(*b"ZZZZZZZZ");
     let members = [known_contact, unknown_member].into_iter().collect();
     let distribution_list = minimal_distribution_list(1, members);
-    let (init, password, create_database) = TestInitBuilder::default()
+    let (init, restore_init, create_database) = TestInitBuilder::default()
         .contacts(vec![minimal_contact(
             known_contact,
             PublicKey::from_hex("0101010101010101010101010101010101010101010101010101010101010101").unwrap(),
@@ -509,7 +518,7 @@ fn distribution_list_with_unknown_members_has_members_removed() {
         .build_init();
 
     let buffer = create_backup(init);
-    let restore_database = restore_backup(&buffer, password).unwrap();
+    let restore_database = restore_backup(&buffer, restore_init).unwrap();
 
     let create_distribution_lists = create_database.storage.lock_unwrap().distribution_lists.len();
     let restore_distribution_lists = restore_database.storage.lock_unwrap().distribution_lists.len();
@@ -718,7 +727,7 @@ fn roundtrip_messages(
     let setup = make_setup();
     let message = build_message_for_scenario(USER_ID, setup.conversation_id, setup.other_identity, scenario);
 
-    let (init, password, create_database) = TestInitBuilder::default()
+    let (init, restore_init, create_database) = TestInitBuilder::default()
         .contacts(setup.contacts)
         .groups(setup.groups)
         .distribution_lists(setup.distribution_lists)
@@ -726,7 +735,7 @@ fn roundtrip_messages(
         .build_init();
 
     let buffer = create_backup(init);
-    let restore_database = restore_backup(&buffer, password).unwrap();
+    let restore_database = restore_backup(&buffer, restore_init).unwrap();
 
     create_database.assert_eq(&restore_database);
 }
@@ -783,13 +792,13 @@ fn roundtrip_messages(
     vec![],
 )]
 fn roundtrip_user_profile(#[case] profile: UserProfile, #[case] contacts: Vec<Contact>) {
-    let (init, password, create_database) = TestInitBuilder::default()
+    let (init, restore_init, create_database) = TestInitBuilder::default()
         .user_profile(profile)
         .contacts(contacts)
         .build_init();
 
     let buffer = create_backup(init);
-    let restore_database = restore_backup(&buffer, password).unwrap();
+    let restore_database = restore_backup(&buffer, restore_init).unwrap();
 
     create_database.assert_eq(&restore_database);
 }
@@ -812,10 +821,10 @@ fn roundtrip_user_profile(#[case] profile: UserProfile, #[case] contacts: Vec<Co
     ..Settings::default()
 })]
 fn roundtrip_settings(#[case] settings: Settings) {
-    let (init, password, create_database) = TestInitBuilder::default().settings(settings).build_init();
+    let (init, restore_init, create_database) = TestInitBuilder::default().settings(settings).build_init();
 
     let buffer = create_backup(init);
-    let restore_database = restore_backup(&buffer, password).unwrap();
+    let restore_database = restore_backup(&buffer, restore_init).unwrap();
 
     create_database.assert_eq(&restore_database);
 }
@@ -840,10 +849,10 @@ fn indexed_nonce(index: u32) -> HashedNonce {
 // Exceed the CLI provider's nonce batch size of 32768 to exercise the multi-batch loop.
 #[case::multi_batch((0..70_000_u32).map(indexed_nonce).collect())]
 fn roundtrip_csp_nonces(#[case] nonces: Vec<HashedNonce>) {
-    let (init, password, create_database) = TestInitBuilder::default().csp_nonces(nonces).build_init();
+    let (init, restore_init, create_database) = TestInitBuilder::default().csp_nonces(nonces).build_init();
 
     let buffer = create_backup(init);
-    let restore_database = restore_backup(&buffer, password).unwrap();
+    let restore_database = restore_backup(&buffer, restore_init).unwrap();
 
     create_database.assert_eq(&restore_database);
 }
@@ -860,10 +869,10 @@ fn roundtrip_csp_nonces(#[case] nonces: Vec<HashedNonce>) {
 // Exceed the create task's `NONCES_PER_BATCH` (32768) to exercise the multi-batch loop.
 #[case::multi_batch((0..70_000_u32).map(indexed_nonce).collect())]
 fn roundtrip_d2d_nonces(#[case] nonces: Vec<HashedNonce>) {
-    let (init, password, create_database) = TestInitBuilder::default().d2d_nonces(nonces).build_init();
+    let (init, restore_init, create_database) = TestInitBuilder::default().d2d_nonces(nonces).build_init();
 
     let buffer = create_backup(init);
-    let restore_database = restore_backup(&buffer, password).unwrap();
+    let restore_database = restore_backup(&buffer, restore_init).unwrap();
 
     create_database.assert_eq(&restore_database);
 }
@@ -871,7 +880,7 @@ fn roundtrip_d2d_nonces(#[case] nonces: Vec<HashedNonce>) {
 fn test_poll(id: u64) -> Poll {
     Poll {
         id: PollId(id),
-        conversation: ConversationId::Contact(CONTACT_ID_1),
+        conversation_id: ConversationId::Contact(CONTACT_ID_1),
         creator_identity: CONTACT_ID_1,
         created_at: 1_000_000,
         state: protobuf::data_backup::poll::PollState::Open,
@@ -890,7 +899,7 @@ fn test_poll(id: u64) -> Poll {
 // Exceed the CLI provider's `POLLS_PER_BATCH` (100) to exercise the multi-batch loop.
 #[case::multi_batch((1_u64..=150).map(test_poll).collect())]
 fn roundtrip_polls_batch(#[case] polls: Vec<Poll>) {
-    let (init, password, create_database) = TestInitBuilder::default()
+    let (init, restore_init, create_database) = TestInitBuilder::default()
         .contacts(vec![minimal_contact(
             CONTACT_ID_1,
             PublicKey::from_hex("0101010101010101010101010101010101010101010101010101010101010101").unwrap(),
@@ -899,7 +908,7 @@ fn roundtrip_polls_batch(#[case] polls: Vec<Poll>) {
         .build_init();
 
     let buffer = create_backup(init);
-    let restore_database = restore_backup(&buffer, password).unwrap();
+    let restore_database = restore_backup(&buffer, restore_init).unwrap();
 
     create_database.assert_eq(&restore_database);
 }
@@ -910,7 +919,7 @@ fn roundtrip_polls_batch(#[case] polls: Vec<Poll>) {
     let group = minimal_group(USER_ID, 1, [CONTACT_ID_1, CONTACT_ID_2].into_iter().collect());
     (
         vec![Poll {
-            conversation: ConversationId::Group(group.identity),
+            conversation_id: ConversationId::Group(group.identity),
             ..test_poll(1)
         }],
         vec![GroupWithProfilePicture {
@@ -920,7 +929,7 @@ fn roundtrip_polls_batch(#[case] polls: Vec<Poll>) {
     )
 })]
 fn roundtrip_polls_conversation_types(#[case] (polls, groups): (Vec<Poll>, Vec<GroupWithProfilePicture>)) {
-    let (init, password, create_database) = TestInitBuilder::default()
+    let (init, restore_init, create_database) = TestInitBuilder::default()
         .contacts(vec![
             minimal_contact(
                 CONTACT_ID_1,
@@ -938,7 +947,7 @@ fn roundtrip_polls_conversation_types(#[case] (polls, groups): (Vec<Poll>, Vec<G
         .build_init();
 
     let buffer = create_backup(init);
-    let restore_database = restore_backup(&buffer, password).unwrap();
+    let restore_database = restore_backup(&buffer, restore_init).unwrap();
 
     create_database.assert_eq(&restore_database);
 }
@@ -1002,7 +1011,7 @@ fn roundtrip_polls_conversation_types(#[case] (polls, groups): (Vec<Poll>, Vec<G
     ..test_poll(1)
 })]
 fn roundtrip_poll_votes(#[case] poll: Poll) {
-    let (init, password, create_database) = TestInitBuilder::default()
+    let (init, restore_init, create_database) = TestInitBuilder::default()
         .contacts(vec![
             minimal_contact(
                 CONTACT_ID_1,
@@ -1019,7 +1028,7 @@ fn roundtrip_poll_votes(#[case] poll: Poll) {
         .build_init();
 
     let buffer = create_backup(init);
-    let restore_database = restore_backup(&buffer, password).unwrap();
+    let restore_database = restore_backup(&buffer, restore_init).unwrap();
 
     create_database.assert_eq(&restore_database);
 }
@@ -1127,17 +1136,17 @@ fn generate_public_key(index: usize) -> PublicKey {
             .collect())
 })]
 fn roundtrip_large(#[case] test_builder: TestInitBuilder) {
-    let (init, password, create_database) = test_builder.build_init();
+    let (init, restore_init, create_database) = test_builder.build_init();
 
     let buffer = create_backup(init);
-    let restore_database = restore_backup(&buffer, password).unwrap();
+    let restore_database = restore_backup(&buffer, restore_init).unwrap();
 
     create_database.assert_eq(&restore_database);
 }
 
 #[test]
 fn restore_state_update_order() {
-    let (init, password, _create_database) = TestInitBuilder::default()
+    let (init, restore_init, _create_database) = TestInitBuilder::default()
         .contacts(vec![minimal_contact(
             CONTACT_ID_1,
             PublicKey::from_hex("0101010101010101010101010101010101010101010101010101010101010101").unwrap(),
@@ -1174,7 +1183,7 @@ fn restore_state_update_order() {
         DataBackupRestoreStateUpdate::Messages,
     ];
 
-    let mut task = DataBackupRestoreTask::new(password);
+    let mut task = DataBackupRestoreTask::new(restore_init.password, restore_init.flavor);
     let mut observed_updates: Vec<DataBackupRestoreStateUpdate> = Vec::new();
 
     while let DataBackupRestoreLoop::Instruction(instruction) = task.poll().unwrap() {
@@ -1224,14 +1233,63 @@ fn restore_state_update_order() {
 
 #[test]
 fn wrong_password_returns_error() {
-    let (init, _, _create_database) = TestInitBuilder::default()
+    let (init, restore_init, _create_database) = TestInitBuilder::default()
         .password("correct-password".to_owned())
         .build_init();
 
     let buffer = create_backup(init);
 
     assert_matches!(
-        restore_backup(&buffer, "wrong-password".to_owned()),
+        restore_backup(
+            &buffer,
+            RestoreInit {
+                password: "wrong-password".to_owned(),
+                ..restore_init
+            }
+        ),
         Err(DataBackupRestoreError::DecryptionFailed { .. })
     );
+}
+
+#[rstest]
+fn roundtrip_flavor(
+    #[values(FlavorType::Consumer, FlavorType::Work, FlavorType::OnPrem)] flavor: FlavorType,
+) {
+    let (init, restore_init, create_database) = TestInitBuilder::default().flavor(flavor).build_init();
+
+    let buffer = create_backup(init);
+    let restore_database = restore_backup(&buffer, restore_init).unwrap();
+
+    create_database.assert_eq(&restore_database);
+}
+
+#[rstest]
+fn flavor_mismatch_returns_error(
+    #[values(FlavorType::Consumer, FlavorType::Work, FlavorType::OnPrem)] create_flavor: FlavorType,
+
+    #[values(FlavorType::Consumer, FlavorType::Work, FlavorType::OnPrem)] restore_flavor: FlavorType,
+) {
+    let (init, restore_init, _create_database) =
+        TestInitBuilder::default().flavor(create_flavor).build_init();
+
+    let buffer = create_backup(init);
+    let result = restore_backup(
+        &buffer,
+        RestoreInit {
+            flavor: restore_flavor,
+            ..restore_init
+        },
+    );
+
+    if create_flavor == restore_flavor {
+        assert!(result.is_ok());
+    } else {
+        assert_matches!(
+            result,
+            Err(DataBackupRestoreError::FlavorMismatch { expected, actual }) => {
+                assert_eq!(expected, restore_flavor);
+                assert_eq!(actual, create_flavor);
+            }
+        );
+    }
 }

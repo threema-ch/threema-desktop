@@ -12,7 +12,6 @@ use std::{
 
 use derive_builder::Builder;
 use duplicate::duplicate_item;
-use itertools::Itertools as _;
 use tracing::warn;
 
 use crate::{
@@ -665,7 +664,11 @@ type InMemoryDbConversations = HashMap<ConversationId, HashMap<MessageId, Messag
 /// In-memory message provider.
 pub(crate) struct InMemoryDbConversationProvider(Arc<Mutex<InMemoryDbStorage>>);
 impl InMemoryDbConversationProvider {
-    const MESSAGES_PER_BATCH: usize = 512;
+    /// Amount of messages yielded per [`BatchIterator::next`] call.
+    ///
+    /// Note: To balance function call overhead with memory pressure, a batch of about 1 MiB is recommended.
+    /// With an estimated message size of 512B (~500 chars) it results in 2048 messages.
+    const MESSAGES_PER_BATCH: usize = (1_usize << 20).strict_div(512);
 
     fn ensure_conversation_exists(
         storage: &InMemoryDbStorage,
@@ -812,26 +815,13 @@ impl ConversationProvider for InMemoryDbConversationProvider {
         Ok(())
     }
 
-    fn get_many_messages(
+    fn get_iterator(
         &self,
         conversation_type: ConversationType,
-        batch_index: usize,
-    ) -> Result<Vec<MessageState>, ProviderError> {
-        let overflow_error = || ProviderError::ConversionError("'batch_index' exceeds maximum".to_owned());
-
-        // Compute range.
-        let range = batch_index
-            .checked_mul(Self::MESSAGES_PER_BATCH)
-            .ok_or(overflow_error())?
-            ..batch_index
-                .checked_add(1)
-                .ok_or(overflow_error())?
-                .checked_mul(Self::MESSAGES_PER_BATCH)
-                .ok_or(overflow_error())?;
-
-        // Return all messages in range.
-        let storage = self.0.lock_unwrap();
-        Ok(storage
+    ) -> Result<Box<dyn BatchIterator<MessageState> + Send + Sync>, ProviderError> {
+        let messages = self
+            .0
+            .lock_unwrap()
             .conversations
             .iter()
             .filter_map(|(conversation_id, conversation)| {
@@ -842,9 +832,11 @@ impl ConversationProvider for InMemoryDbConversationProvider {
                 }
             })
             .flat_map(|conversation| conversation.values())
-            .get(range)
             .cloned()
-            .collect())
+            .collect::<Vec<_>>();
+        Ok(Box::new(
+            InMemoryDbBatchIterator::<_, { Self::MESSAGES_PER_BATCH }>(messages.into_iter()),
+        ))
     }
 
     fn get_messages_metadata(
@@ -889,7 +881,12 @@ type InMemoryDbPolls = HashMap<(ConversationId, PollId), Poll>;
 /// In-memory poll provider.
 pub(crate) struct InMemoryDbPollProvider(Arc<Mutex<InMemoryDbStorage>>);
 impl InMemoryDbPollProvider {
-    const POLLS_PER_BATCH: usize = 100;
+    /// Amount of polls yielded per [`BatchIterator::next`] call.
+    ///
+    /// Note: To balance function call overhead with memory pressure, a batch of about 1 MiB is recommended.
+    /// With an estimated poll size of 512B, where the description holds ~500 characters, this will result in
+    /// 2048 polls.
+    const POLLS_PER_BATCH: usize = (1_usize << 20).strict_div(512);
 }
 impl PollProvider for InMemoryDbPollProvider {
     fn add(&mut self, polls: Vec<Poll>) -> Result<(), ProviderError> {
@@ -897,7 +894,7 @@ impl PollProvider for InMemoryDbPollProvider {
 
         for poll in &polls {
             // Check whether referred contact/group does not exists and bail if it's a distribution list.
-            match poll.conversation {
+            match poll.conversation_id {
                 ConversationId::Contact(identity) => {
                     if !storage.contacts.contains_key(&identity) {
                         return Err(ProviderError::ContractViolation(format!(
@@ -932,7 +929,7 @@ impl PollProvider for InMemoryDbPollProvider {
             }
 
             // Bail if the poll already exists.
-            if storage.polls.contains_key(&(poll.conversation, poll.id)) {
+            if storage.polls.contains_key(&(poll.conversation_id, poll.id)) {
                 return Err(ProviderError::ContractViolation(format!(
                     "Poll {} already exists",
                     poll.id
@@ -953,29 +950,20 @@ impl PollProvider for InMemoryDbPollProvider {
         }
 
         // Add all polls.
-        storage
-            .polls
-            .extend(polls.into_iter().map(|poll| ((poll.conversation, poll.id), poll)));
+        storage.polls.extend(
+            polls
+                .into_iter()
+                .map(|poll| ((poll.conversation_id, poll.id), poll)),
+        );
 
         Ok(())
     }
 
-    fn get_many(&self, batch_index: usize) -> Result<Vec<Poll>, ProviderError> {
-        let overflow_error = || ProviderError::ConversionError("'batch_index' exceeds maximum".to_owned());
-
-        // Compute range.
-        let range = batch_index
-            .checked_mul(Self::POLLS_PER_BATCH)
-            .ok_or(overflow_error())?
-            ..batch_index
-                .checked_add(1)
-                .ok_or(overflow_error())?
-                .checked_mul(Self::POLLS_PER_BATCH)
-                .ok_or(overflow_error())?;
-
-        // Return all polls for range.
+    fn get_iterator(&self) -> Result<Box<dyn BatchIterator<Poll> + Send + Sync>, ProviderError> {
         let storage = self.0.lock_unwrap();
-        Ok(storage.polls.values().get(range).cloned().collect())
+        Ok(Box::new(InMemoryDbBatchIterator::<_, { Self::POLLS_PER_BATCH }>(
+            storage.polls.values().cloned().collect::<Vec<_>>().into_iter(),
+        )))
     }
 }
 
@@ -1137,7 +1125,7 @@ impl From<InMemoryDbInit> for InMemoryDb {
                 polls: init
                     .polls
                     .into_iter()
-                    .map(|poll| ((poll.conversation, poll.id), poll))
+                    .map(|poll| ((poll.conversation_id, poll.id), poll))
                     .collect(),
             })),
         }

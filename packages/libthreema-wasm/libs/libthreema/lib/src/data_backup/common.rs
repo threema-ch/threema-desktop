@@ -7,7 +7,7 @@ use libthreema_dependencies::crypto::chacha20;
 use libthreema_macros::{Name, VariantNames, concat_fixed_bytes};
 
 use crate::{
-    common::{StreamOffset, keys::DataBackupSalt},
+    common::{StreamOffset, config::FlavorType, keys::DataBackupSalt},
     data_backup::{
         DataBackupCreateInternalErrorCause, DataBackupDecodeErrorSource, DataBackupEncodeErrorSource,
         DataBackupRestoreContractViolationCause, DataBackupRestoreError, DataBackupRestoreInternalErrorCause,
@@ -29,6 +29,7 @@ pub(super) struct UserData {
     pub(super) identity_data: IdentityData,
     pub(super) user_profile: UserProfile,
     pub(super) settings: Settings,
+    pub(super) flavor: FlavorType,
 }
 #[cfg(test)]
 impl UserData {
@@ -37,6 +38,7 @@ impl UserData {
             identity_data: IdentityData::test_default(),
             user_profile: UserProfile::default(),
             settings: Settings::default(),
+            flavor: FlavorType::Consumer,
         }
     }
 }

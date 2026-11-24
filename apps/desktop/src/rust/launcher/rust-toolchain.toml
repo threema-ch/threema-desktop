@@ -1,2 +1,2 @@
 [toolchain]
-channel = "1.97" # Should be kept in sync with .gitlab-ci.yml
+channel = "1.99" # Should be kept in sync with .gitlab-ci.yml

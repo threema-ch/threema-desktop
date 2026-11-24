@@ -70,8 +70,7 @@ impl From<crate::bindings::uniffi::ConversionError> for ProviderError {
 pub trait BatchIterator<T> {
     /// Advance the iterator and return the next batch of `T`.
     ///
-    /// Return `None` when the iteration has finished and no more elements are available. Returning an empty
-    /// vector is not allowed.
+    /// Return `None` when the iteration has finished and no more elements are available.
     ///
     /// The elements returned must be non-overlapping and unique across `next` calls.
     ///

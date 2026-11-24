@@ -487,8 +487,8 @@ impl ConversationId {
 impl TryFrom<&protobuf::d2d::conversation_id::Id> for ConversationId {
     type Error = ThreemaIdError;
 
-    fn try_from(conversation: &protobuf::d2d::conversation_id::Id) -> Result<Self, Self::Error> {
-        Ok(match conversation {
+    fn try_from(conversation_id: &protobuf::d2d::conversation_id::Id) -> Result<Self, Self::Error> {
+        Ok(match conversation_id {
             protobuf::d2d::conversation_id::Id::Contact(contact_identity) => {
                 Self::Contact(ThreemaId::try_from(contact_identity.as_str())?)
             },
@@ -502,8 +502,8 @@ impl TryFrom<&protobuf::d2d::conversation_id::Id> for ConversationId {
     }
 }
 impl From<&ConversationId> for protobuf::d2d::ConversationId {
-    fn from(conversation: &ConversationId) -> Self {
-        let id = match conversation {
+    fn from(conversation_id: &ConversationId) -> Self {
+        let id = match conversation_id {
             ConversationId::Contact(contact_identity) => {
                 protobuf::d2d::conversation_id::Id::Contact(contact_identity.as_str().to_owned())
             },

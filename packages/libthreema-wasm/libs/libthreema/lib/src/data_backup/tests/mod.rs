@@ -18,7 +18,8 @@ use derive_builder::Builder;
 use crate::{
     cli::provider::InMemoryDb,
     common::{
-        ConversationId, DistributionListId, FeatureMask, GroupIdentity, MessageId, ThreemaId, keys::PublicKey,
+        ConversationId, DistributionListId, FeatureMask, GroupIdentity, MessageId, ThreemaId,
+        config::FlavorType, keys::PublicKey,
     },
     data_backup::{
         DataBackupRestoreError,
@@ -111,11 +112,18 @@ fn create_backup(init: DataBackupCreateInit) -> Vec<u8> {
     buffer
 }
 
+/// The initial data needed to restore a data backup.
+#[expect(dead_code, reason = "Used in slow_tests")]
+struct RestoreInit {
+    password: String,
+    flavor: FlavorType,
+}
+
 /// Restore a data backup into a single in-memory database.
 #[expect(dead_code, reason = "Used in slow_tests")]
-fn restore_backup(buffer: &[u8], password: String) -> Result<InMemoryDb, DataBackupRestoreError> {
+fn restore_backup(buffer: &[u8], init: RestoreInit) -> Result<InMemoryDb, DataBackupRestoreError> {
     let mut database = None;
-    let mut task = DataBackupRestoreTask::new(password);
+    let mut task = DataBackupRestoreTask::new(init.password, init.flavor);
     loop {
         match task.poll()? {
             DataBackupRestoreLoop::Instruction(instruction) => {
@@ -428,7 +436,7 @@ pub(crate) struct TestPoll {
     id: PollId,
 
     #[builder(setter(into))]
-    conversation: ConversationId,
+    conversation_id: ConversationId,
 
     #[builder(setter(into))]
     creator_identity: ThreemaId,
@@ -467,7 +475,7 @@ impl TestPollBuilder {
         let data = self.build_inner().unwrap();
         Poll {
             id: data.id,
-            conversation: data.conversation,
+            conversation_id: data.conversation_id,
             creator_identity: data.creator_identity,
             created_at: data.created_at,
             state: data.state,

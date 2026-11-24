@@ -62,7 +62,7 @@ impl WorkCredentials {
     }
 }
 
-/// Work flavour of the application.
+/// Work flavor of the application.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "uniffi", derive(uniffi::Enum))]
 #[cfg_attr(
@@ -90,11 +90,26 @@ pub struct WorkContext {
     /// Work variant credentials.
     pub credentials: WorkCredentials,
 
-    /// Work flavour of the application.
+    /// Work flavor of the application.
     pub flavor: WorkFlavor,
 }
 
-/// General flavour of the application.
+/// A flavor type.
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "cli", derive(clap::ValueEnum))]
+#[cfg_attr(feature = "uniffi", derive(uniffi::Enum))]
+pub enum FlavorType {
+    /// Consumer application.
+    Consumer,
+
+    /// (Normal) Work application.
+    Work,
+
+    /// OnPrem application.
+    OnPrem,
+}
+
+/// General flavor of the application.
 #[derive(Clone, PartialEq, Eq)]
 #[cfg_attr(feature = "uniffi", derive(uniffi::Enum))]
 #[cfg_attr(
