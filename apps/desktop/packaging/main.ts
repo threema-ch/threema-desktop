@@ -25,6 +25,7 @@ import {
     isBuildFlavor,
 } from '../config/base.js';
 import {readCustomConfig} from '../config/custom-config.mjs';
+import packageJson from '../package.json' with {type: 'json'};
 import {BUILD_ENVIRONMENT_SCHEMA, BUILD_VARIANT_SCHEMA} from '../tools/common.mjs';
 
 // ANSI escape codes
@@ -144,32 +145,6 @@ function checkCommandAvailability(command: string, required = false): boolean {
  */
 function requireCommand(command: string): void {
     checkCommandAvailability(command, true);
-}
-
-/**
- * Minimal package.json schema, extracting some components we need.
- */
-const PACKAGE_JSON_SCHEMA = v
-    .object({
-        version: v.string(),
-        versionCode: v.number(),
-        devDependencies: v
-            .object({
-                electron: v.string(),
-            })
-            .rest(v.unknown()),
-    })
-    .rest(v.unknown());
-
-type PackageJson = Readonly<v.Infer<typeof PACKAGE_JSON_SCHEMA>>;
-
-function readPackageJson(dirs: Directories): PackageJson {
-    // Note: Theoretically it should be possible to import the package.json file directly, but I
-    // couldn't get it to work
-    const packageJson = fs.readFileSync(path.join(dirs.packageRoot, 'package.json'), {
-        encoding: 'utf8',
-    });
-    return PACKAGE_JSON_SCHEMA.parse(JSON.parse(packageJson));
 }
 
 /**
@@ -681,7 +656,6 @@ function buildMsix(dirs: Directories, appName: string, flavor: BuildFlavor, sign
     //
     // Note: Windows validates the version, it must roughly match the format "1.2.3" or "1.2.3.4".
     // To see the full RegEx, run the Add-AppxPackage command with an invalid version (if you dare).
-    const packageJson = readPackageJson(dirs);
     const appVersion = `${packageJson.version.replace(
         /^(?<majorMinor>[0-9]*\.[0-9]*).*/u,
         '$<majorMinor>',
@@ -846,7 +820,6 @@ function generateFlatpakManifest(
                   resolveRemoteTagCommit(GITHUB_URL, flathubTag),
                   `Could not find tag "${flathubTag}" in remote repository ${GITHUB_URL}`,
               );
-    const electronVersion = readPackageJson(dirs).devDependencies.electron;
 
     let manifest = fs.readFileSync(
         path.join(dirs.packageRoot, 'packaging', 'flatpak', 'manifest-template.yml'),
@@ -864,7 +837,11 @@ function generateFlatpakManifest(
     manifest = replaceAllOrFail(manifest, '{{flavor}}', flavor);
     manifest = replaceAllOrFail(manifest, '{{runtime-version}}', runtimeVersion);
     manifest = replaceAllOrFail(manifest, '{{git-commit}}', gitCommit);
-    manifest = replaceAllOrFail(manifest, '{{electron-version}}', electronVersion);
+    manifest = replaceAllOrFail(
+        manifest,
+        '{{electron-version}}',
+        packageJson.devDependencies.electron,
+    );
     const unknownPlaceholder = /\{\{[^}]*\}\}/u.exec(manifest);
     if (unknownPlaceholder !== null) {
         fail(`Unknown placeholder "${unknownPlaceholder[0]}" in manifest template`);
@@ -1007,7 +984,7 @@ function generateFlatpakMetadata(
     }
     metainfo = replaceAllOrFail(metainfo, METADATA_TEMPLATE_APP_ID, appId);
     metainfo = replaceAllOrFail(metainfo, '<name>Threema</name>', `<name>${displayName}</name>`);
-    metainfo = replaceFlatpakScreenshotsBaseUrl(dirs, metainfo, flavor, releaseGitTag(dirs));
+    metainfo = replaceFlatpakScreenshotsBaseUrl(dirs, metainfo, flavor, releaseGitTag());
     fs.writeFileSync(path.join(outDir, metainfoFilename), metainfo, {encoding: 'utf8'});
 
     // The releases are identical for all variants and app IDs, so they are copied unchanged.
@@ -1032,8 +1009,8 @@ function generateFlatpakMetadata(
  * Git tag of the current version (`v<version>` from `apps/desktop/package.json`), which Flathub
  * builds are based on and the screenshot URLs point to.
  */
-function releaseGitTag(dirs: Directories): string {
-    return `v${readPackageJson(dirs).version}`;
+function releaseGitTag(): string {
+    return `v${packageJson.version}`;
 }
 
 /**
@@ -1197,7 +1174,7 @@ function generateFlathubFiles(dirs: Directories): void {
                 /^generated-.*-sources\.json$/u.test(filename) || filename === 'run-wrapper.sh',
         );
 
-    const gitTag = releaseGitTag(dirs);
+    const gitTag = releaseGitTag();
     for (const flavor of FLATHUB_FLAVORS) {
         const appId = determineAppRdn(flavor, determineBaseAppName(flavor));
         const flathubDir = path.join(flathubRootDir, flavor);
