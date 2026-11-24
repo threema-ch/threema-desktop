@@ -1174,29 +1174,6 @@ package:desktop:flatpak:publish:internal:
     REPO_BASE_URL: $FLATPAK_INTERNAL_REPO_BASE_URL
     REPO: repo
 
-# Note: Public builds are also pushed to the internal fileserver, and are then published using a
-# separate script.
-#
-# Deprecated: The public flavors are now published on Flathub. Builds of this job are marked as
-# end-of-life (see `END_OF_LIFE`), pointing users to the Flathub package. Remove this job after the
-# final release.
-package:desktop:flatpak:publish:public:
-  <<: *linux_flatpak_config
-  rules:
-    - if: $CI_COMMIT_TAG =~ /^v[0-9a-z\.-]*$/
-  variables:
-    <<: *linux_nodejs_variables
-    END_OF_LIFE: 'true'
-    FLAVORS: consumer-live,work-live
-    FTP_HOST: $FLATPAK_PUBLIC_FTP_HOST
-    FTP_PASS: $FLATPAK_PUBLIC_FTP_PASS
-    FTP_USER: flatpak-internal
-    GPG_ID: 8BC90B39A3DEA043F88607CA74463EA2AF62F4C6
-    PUBLISH: 'true'
-    REMOTE: threema-desktop
-    REPO_BASE_URL: $FLATPAK_PUBLIC_REPO_BASE_URL
-    REPO: threema-desktop
-
 # Package stage: macOS
 
 # Common environment variables for macOS-based jobs that require a NodeJS environment.
