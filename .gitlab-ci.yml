@@ -855,19 +855,22 @@ generate:desktop:flatpak:lint-inputs:
     - pnpm --filter ./apps/desktop run generate:flatpak-metadata consumer-live build/flatpak-metadata
     - pnpm --filter ./apps/desktop run generate:flatpak-metadata work-live build/flatpak-metadata
 
-# Lint the generated metainfo with the Flathub linter (wraps `appstreamcli validate`). The external
-# releases are picked up from `releases/<app-id>.releases.xml` next to the metainfo.
+# Lint the generated metainfo with `appstreamcli validate`, using the image of the Flathub linter.
+# The external releases are picked up from `releases/<app-id>.releases.xml` next to the metainfo.
+#
+# Note: `appstreamcli validate --explain` is equivalent to `flatpak-builder-lint appstream`, but
+# allows passing `--no-net`. This flag is needed because the screenshot URLs point to the release
+# tag on GitHub (which doesn't exist yet when the version is bumped), which means we need to skip
+# checking them.
 validate:desktop:flatpak:metainfo:
   stage: test
   needs: [generate:desktop:flatpak:lint-inputs]
-  # TODO(101): Remove allow_failure after beta68
-  allow_failure: true
   image:
     name: ghcr.io/flathub-infra/flatpak-builder-lint:latest
     entrypoint: ['']
   script:
-    - flatpak-builder-lint appstream build/flatpak-metadata/ch.threema.threema-desktop.metainfo.xml
-    - flatpak-builder-lint appstream build/flatpak-metadata/ch.threema.threema-work-desktop.metainfo.xml
+    - appstreamcli validate --explain --no-net build/flatpak-metadata/ch.threema.threema-desktop.metainfo.xml
+    - appstreamcli validate --explain --no-net build/flatpak-metadata/ch.threema.threema-work-desktop.metainfo.xml
 
 validate:peer-dependencies-met:
   stage: test
