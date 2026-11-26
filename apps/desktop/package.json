@@ -22,7 +22,6 @@
     "build/electron/electron-preload",
     "build/electron/screenshare-preload"
   ],
-  "sideEffects": false,
   "scripts": {
     "build": "node tools/build-electron.mjs",
     "build:cli": "VITE_MAKE=cli,cli,consumer,sandbox vite build -m production -c config/vite.config.ts",
@@ -183,8 +182,7 @@
     "typescript-eslint": "catalog:",
     "typescript-eslint-parser-for-extra-files": "~0.9.0",
     "vite": "catalog:",
-    "vite-plugin-istanbul": "catalog:",
-    "vite-tsconfig-paths": "catalog:"
+    "vite-plugin-istanbul": "catalog:"
   },
   "overrides": {
     "glob-parent": "^5.1.2",

@@ -12,7 +12,6 @@ import cjsExternals from '@threema/vite-plugin-commonjs-externals';
 import {subresourceIntegrityPlugin} from '@threema/vite-plugin-subresource-integrity';
 import type {ConfigEnv as ViteConfigEnv, UserConfig, LibraryOptions, Rolldown} from 'vite';
 import istanbulPlugin from 'vite-plugin-istanbul';
-import tsconfigPaths from 'vite-tsconfig-paths';
 
 // Imports cannot be absolute in this file.
 import {KiB, MiB} from '../src/common/types';
@@ -543,31 +542,6 @@ export default function defineConfig(viteEnv: ViteConfigEnv): UserConfig {
                   })
                 : undefined,
         commonjsExternals: cjsExternals({externals: externalRegExps}),
-        tsconfigPaths: tsconfigPaths({
-            projects: [
-                // Sources
-                './app/tsconfig.json',
-                './cli/tsconfig.json',
-                './common/tsconfig.json',
-                './common/enum/tsconfig.json',
-                './common/dom/tsconfig.json',
-                './common/node/tsconfig.json',
-                './electron/tsconfig.json',
-                './worker/backend/tsconfig.json',
-                './worker/backend/electron/tsconfig.json',
-
-                // Tests
-                './test/common/tsconfig.json',
-                './test/karma/tsconfig.json',
-                './test/karma/app/tsconfig.json',
-                './test/karma/common/tsconfig.json',
-                './test/karma/common/dom/tsconfig.json',
-                './test/karma/worker/backend/tsconfig.json',
-                './test/mocha/tsconfig.json',
-                './test/mocha/app/tsconfig.json',
-                './test/mocha/common/tsconfig.json',
-            ],
-        }),
         // Tailwind CSS (used alongside the existing SCSS theme). Must come before the Svelte
         // plugin. Only relevant for the `app` entry, which is the only one that bundles CSS.
         tailwind: env.entry === 'app' ? tailwindcss() : undefined,
@@ -658,6 +632,10 @@ export default function defineConfig(viteEnv: ViteConfigEnv): UserConfig {
     return {
         root: './src',
         base: './',
+        resolve: {
+            // Resolve the `paths` of the closest `tsconfig.json` of each importing file.
+            tsconfigPaths: true,
+        },
         publicDir: env.entry === 'app' ? './public' : false,
         clearScreen: false,
         build: {
