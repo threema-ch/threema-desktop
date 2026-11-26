@@ -84,6 +84,8 @@ childProcess.execFileSync(
         'development',
         '-c',
         'config/vite.config.ts',
+        '--configLoader',
+        'native',
     ],
     {
         cwd: rootDir,

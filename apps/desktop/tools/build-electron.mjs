@@ -99,7 +99,17 @@ for (const entry of ENTRYPOINTS) {
     try {
         childProcess.execFileSync(
             'pnpm',
-            ['exec', 'vite', 'build', '-m', mode, '-c', 'config/vite.config.ts'],
+            [
+                'exec',
+                'vite',
+                'build',
+                '-m',
+                mode,
+                '-c',
+                'config/vite.config.ts',
+                '--configLoader',
+                'native',
+            ],
             {
                 cwd: appDir,
                 encoding: 'utf-8',

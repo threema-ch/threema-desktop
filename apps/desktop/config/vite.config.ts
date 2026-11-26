@@ -14,7 +14,7 @@ import type {ConfigEnv as ViteConfigEnv, UserConfig, LibraryOptions, Rolldown} f
 import istanbulPlugin from 'vite-plugin-istanbul';
 
 // Imports cannot be absolute in this file.
-import {KiB, MiB} from '../src/common/types';
+import {KiB, MiB} from '../src/common/types.ts';
 
 import {
     BUILD_ENTRIES,
@@ -32,7 +32,7 @@ import {
     determineDeepLinkScheme,
     determineMobileAppName,
     isBuildFlavor,
-} from './base';
+} from './base.js';
 import {readCustomConfig} from './custom-config.mjs';
 
 /**

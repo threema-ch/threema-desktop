@@ -59,6 +59,7 @@ async function main() {
     // Run vite server and wait for it to be ready
     const server = await createServer({
         configFile: options.viteConfigPath,
+        configLoader: 'native',
         mode: options.viteEnvMode,
     });
     await server.listen();
