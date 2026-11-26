@@ -1,12 +1,6 @@
 {
-  "extends": "@threema/ts-config/tsconfig.base.json",
-  "compilerOptions": {
-    "declaration": true,
-    "declarationMap": true,
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "outDir": "./build",
-    "rootDir": "src"
-  },
-  "include": ["src/**/*.ts"]
+  // Note: The build only covers the sources, while development files (e.g. configs) are type checked
+  //       separately.
+  "files": [],
+  "references": [{"path": "./tsconfig.src.json"}, {"path": "./tsconfig.dev.json"}]
 }

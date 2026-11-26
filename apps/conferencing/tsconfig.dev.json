@@ -2,10 +2,13 @@
   // Note: Config and test files run in a Node environment, unlike the runtime code.
   "extends": "./tsconfig.src.json",
   "compilerOptions": {
+    // Note: Needed to include `svelte.config.js`, so that ESLint's project service finds it.
+    "allowJs": true,
     "types": ["node", "svelte"]
   },
   "include": [
     "playwright.config.ts",
+    "svelte.config.js",
     "vite.config.ts",
     "vitest.config.ts",
     "src/**/*.ts",

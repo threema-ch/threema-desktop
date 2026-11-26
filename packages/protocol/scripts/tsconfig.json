@@ -1,0 +1,12 @@
+{
+  "$schema": "https://www.schemastore.org/tsconfig",
+  "extends": "@threema/ts-config/tsconfig.node24.json",
+  "compilerOptions": {
+    "allowJs": true,
+    // Note: Only scripts that opt in via `// @ts-check` are type checked. All scripts are still
+    //       included, so that ESLint's project service finds this project for them.
+    "checkJs": false,
+    "noEmit": true
+  },
+  "include": ["*.mjs", "*.cjs"]
+}

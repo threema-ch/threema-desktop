@@ -32,7 +32,7 @@
     "generate:structbuf": "node scripts/generate-structbuf.mjs",
     "lint:eslint": "eslint .",
     "lint:eslint:fix": "eslint . --fix",
-    "lint:tsc": "tsc --noEmit && tsc -p tsconfig.scripts.json",
+    "lint:tsc": "tsc --noEmit && tsc -p scripts/tsconfig.json",
     "update": "node scripts/update.mjs"
   },
   "dependencies": {

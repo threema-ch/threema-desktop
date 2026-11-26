@@ -24,12 +24,12 @@
     "src"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc -p tsconfig.src.json",
     "clean:build": "rm -rf build",
-    "dev": "tsc --incremental --watch",
+    "dev": "tsc -p tsconfig.src.json --incremental --watch",
     "lint:eslint": "eslint .",
     "lint:eslint:fix": "eslint . --fix",
-    "lint:tsc": "tsc --noEmit",
+    "lint:tsc": "tsc --noEmit -p tsconfig.src.json && tsc -p tsconfig.dev.json",
     "test:vitest": "vitest run --coverage"
   },
   "dependencies": {

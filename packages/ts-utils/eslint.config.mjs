@@ -4,7 +4,7 @@ import {defineConfig, globalIgnores} from 'eslint/config';
 export default defineConfig(
     ...getCommonConfig(import.meta.dirname, {
         projectService: {
-            allowDefaultProject: ['eslint.config.mjs', 'vitest.config.ts'],
+            allowDefaultProject: ['eslint.config.mjs'],
             defaultProject: 'tsconfig.json',
         },
     }),

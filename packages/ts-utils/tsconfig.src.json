@@ -1,0 +1,13 @@
+{
+  // Note: Builds the package (to `build/`), see `tsconfig.dev.json` for development files.
+  "extends": "@threema/ts-config/tsconfig.base.json",
+  "compilerOptions": {
+    "declaration": true,
+    "declarationMap": true,
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "outDir": "./build",
+    "rootDir": "src"
+  },
+  "include": ["src/**/*.ts"]
+}

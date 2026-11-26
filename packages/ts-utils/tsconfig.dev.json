@@ -1,0 +1,9 @@
+{
+  // Note: Development files (e.g. configs) are only type checked, not built.
+  "extends": "./tsconfig.src.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "."
+  },
+  "include": ["vitest.config.ts", "src/**/*.ts"]
+}

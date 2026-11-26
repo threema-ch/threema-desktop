@@ -7,7 +7,7 @@ import svelteParser from 'svelte-eslint-parser';
 export default defineConfig(
     ...getCommonConfig(import.meta.dirname, {
         projectService: {
-            allowDefaultProject: ['eslint.config.mjs', 'svelte.config.js'],
+            allowDefaultProject: ['eslint.config.mjs'],
             defaultProject: 'tsconfig.json',
         },
         extraFileExtensions: ['.svelte'],
