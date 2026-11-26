@@ -108,9 +108,6 @@ catalogs:
     svelte-eslint-parser:
       specifier: 1.10.1
       version: 1.10.1
-    tailwind-merge:
-      specifier: ~3.7.0
-      version: 3.7.0
     tailwind-variants:
       specifier: ~4.0.2
       version: 4.0.2
@@ -183,9 +180,6 @@ importers:
       svelte:
         specifier: 'catalog:'
         version: 5.57.3(@typescript-eslint/types@8.72.2)
-      tailwind-merge:
-        specifier: 'catalog:'
-        version: 3.7.0
       tailwind-variants:
         specifier: 'catalog:'
         version: 4.0.2
@@ -343,9 +337,6 @@ importers:
       synchronous-promise:
         specifier: ~2.0.18
         version: 2.0.18
-      tailwind-merge:
-        specifier: 'catalog:'
-        version: 3.7.0
       tailwind-variants:
         specifier: 'catalog:'
         version: 4.0.2
@@ -958,9 +949,6 @@ importers:
       svelte:
         specifier: 'catalog:'
         version: 5.57.3(@typescript-eslint/types@8.72.2)
-      tailwind-merge:
-        specifier: 'catalog:'
-        version: 3.7.0
       tailwind-variants:
         specifier: 'catalog:'
         version: 4.0.2
@@ -5796,9 +5784,6 @@ packages:
   tagged-tag@1.0.0:
     resolution: {integrity: sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==}
     engines: {node: '>=20'}
-
-  tailwind-merge@3.7.0:
-    resolution: {integrity: sha512-XPPUyAc+cvspz3lHTcR/QgPfW2A0lv/xQNIjX3HGhLR+Nq2lHaLq5MtTesHn8GUr3W3DguT2KT5x3NVgRtYwmA==}
 
   tailwind-variants@4.0.2:
     resolution: {integrity: sha512-sZvOFkfe5LlYG/crRX5IvP3oUHmJPu+7WmrLQFvF0kCRq51C+lurlzFMm/jURG/5keT7VOJ/it0N3jkzYux85w==}
@@ -11157,8 +11142,6 @@ snapshots:
   synchronous-promise@2.0.18: {}
 
   tagged-tag@1.0.0: {}
-
-  tailwind-merge@3.7.0: {}
 
   tailwind-variants@4.0.2: {}
 

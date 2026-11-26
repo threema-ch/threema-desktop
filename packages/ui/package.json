@@ -19,7 +19,6 @@
     "@threema/branding": "workspace:*",
     "@threema/dom": "workspace:*",
     "@threema/ts-utils": "workspace:*",
-    "tailwind-merge": "catalog:",
     "tailwind-variants": "catalog:"
   },
   "devDependencies": {
