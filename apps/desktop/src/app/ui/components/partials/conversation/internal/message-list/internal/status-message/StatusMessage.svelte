@@ -13,8 +13,19 @@
   import {i18n} from '~/app/ui/i18n';
   import type {SvelteNullableBinding} from '~/app/ui/utils/svelte';
 
-  const {boundary, onclickdeleteoption, onclickopendetailsoption, store}: StatusMessageProps =
-    $props();
+  const {
+    boundary,
+    onclickdeleteoption,
+    onclickopendetailsoption,
+    services,
+    store,
+  }: StatusMessageProps = $props();
+
+  const {
+    settings: {
+      views: {appearance},
+    },
+  } = services;
 
   // No need for derivation here since a status message status is constant.
   const {status} = $store;
@@ -73,7 +84,7 @@
   <div class="message" use:contextmenu={handleContextMenuEvent}>
     <Bubble padding="sm" direction="none" alignment="center">
       <Text
-        text={getStatusMessageTextForStatus(status, $i18n)}
+        text={getStatusMessageTextForStatus(status, $i18n, $appearance.use24hTime)}
         color="mono-low"
         wrap={true}
         size="body-small"

@@ -1,3 +1,4 @@
+import type {AppServicesForSvelte} from '~/app/types';
 import type {SvelteNullableBinding} from '~/app/ui/utils/svelte';
 import type {IQueryableStore} from '~/common/utils/store';
 import type {AnyStatusMessageStatus} from '~/common/viewmodel/conversation/main/message/status-message/store/types';
@@ -14,6 +15,7 @@ export interface StatusMessageProps {
     readonly boundary?: SvelteNullableBinding<HTMLElement>;
     readonly onclickdeleteoption?: () => void;
     readonly onclickopendetailsoption?: () => void;
+    readonly services: Pick<AppServicesForSvelte, 'settings'>;
     readonly store: IQueryableStore<StatusMessageDetails>;
 }
 

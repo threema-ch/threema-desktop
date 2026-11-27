@@ -43,6 +43,8 @@ export function getStatusMessageStatus(
                     statusMessageModel.view.value.startedBy,
                     getAndSubscribe,
                 ),
+                // Note: The status message is created with the start date of the group call.
+                startedAt: statusMessageModel.view.createdAt,
             };
 
         case StatusMessageType.GROUP_PROFILE_PICTURE_CHANGED: {

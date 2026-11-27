@@ -622,7 +622,7 @@ async function main(): Promise<() => Promise<void>> {
         endpoint,
         logging,
         media: new FrontendMediaService(appServices),
-        notification: new FrontendNotificationCreator(),
+        notification: new FrontendNotificationCreator(appServices),
         systemDialog,
         systemInfo,
         webRtc,

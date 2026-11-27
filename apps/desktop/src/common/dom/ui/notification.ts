@@ -1,4 +1,8 @@
+import type {Delayed} from '@threema/ts-utils/delayed/delayed';
+
+import type {AppServices} from '~/app/types';
 import {i18n} from '~/app/ui/i18n';
+import {formatDateLocalized} from '~/app/ui/utils/timestamp';
 import {appVisibility} from '~/common/dom/ui/state';
 import {TRANSFER_HANDLER} from '~/common/index';
 import type {
@@ -42,7 +46,7 @@ export class FrontendNotificationCreator implements NotificationCreator {
 
     private readonly _notifications = new Map<NotificationTag, ProxyNotification>();
 
-    public constructor() {
+    public constructor(private readonly _services: Delayed<Pick<AppServices, 'settings'>>) {
         // Clear all notifications on 'focus' event.
         //
         // Note: Only one instance of a `FrontendNotificationCreator` should exist for the lifetime
@@ -93,7 +97,7 @@ export class FrontendNotificationCreator implements NotificationCreator {
                     notification.groupName,
                     {
                         ...options,
-                        body: this._getGroupCallStartBody(notification.startedByContactName),
+                        body: this._getGroupCallStartBody(notification),
                     },
                     identifier,
                     this._registerOnCloseEventHandler.bind(this),
@@ -232,20 +236,32 @@ export class FrontendNotificationCreator implements NotificationCreator {
         );
     }
 
-    private _getGroupCallStartBody(startedByContactName: string | undefined): string {
-        const {t} = i18n.get();
+    private _getGroupCallStartBody({
+        startedByContactName,
+        startedAt,
+    }: Pick<GroupCallStartNotification, 'startedByContactName' | 'startedAt'>): string {
+        const currentI18n = i18n.get();
+        const {t} = currentI18n;
+        // Note: Fall back to the default (24h) if the settings are not available yet.
+        const use24hTime = this._services.isSet()
+            ? this._services.unwrap().settings.views.appearance.get().use24hTime
+            : undefined;
+        const timestamp = formatDateLocalized(startedAt, currentI18n, 'auto', use24hTime);
+
         if (startedByContactName === undefined) {
             return t(
                 'messaging.prose--notification-group-call-start-body-generic',
-                'A group call started',
+                'A group call started ({timestamp})',
+                {timestamp},
             );
         }
 
         return t(
             'messaging.prose--notification-group-call-start-body',
-            'A group call was started by {name}',
+            'A group call was started by {name} ({timestamp})',
             {
                 name: startedByContactName,
+                timestamp,
             },
         );
     }

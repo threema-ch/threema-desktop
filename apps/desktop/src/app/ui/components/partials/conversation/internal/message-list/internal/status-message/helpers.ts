@@ -1,6 +1,7 @@
 import type {ContextMenuItem} from '~/app/ui/components/hocs/context-menu-provider/types';
 import type {StatusMessageProps} from '~/app/ui/components/partials/conversation/internal/message-list/internal/status-message/props';
 import type {I18nType} from '~/app/ui/i18n-types';
+import {formatDateLocalized} from '~/app/ui/utils/timestamp';
 import {GroupUserState, StatusMessageType} from '~/common/enum';
 import {unreachable} from '~/common/utils/assert';
 import type {IQueryableStoreValue} from '~/common/utils/store';
@@ -39,6 +40,7 @@ export function getContextMenuItems(
 export function getStatusMessageTextForStatus(
     status: IQueryableStoreValue<StatusMessageProps['store']>['status'],
     i18n: I18nType,
+    use24hTime: boolean,
 ): string {
     switch (status.type) {
         case StatusMessageType.CHAT_RESTORED: {
@@ -102,9 +104,10 @@ export function getStatusMessageTextForStatus(
         case StatusMessageType.GROUP_CALL_STARTED:
             return i18n.t(
                 'status.prose--group-call-started',
-                '{startedBy} has started a group call',
+                '{startedBy} has started a group call ({timestamp})',
                 {
                     startedBy: status.startedBy,
+                    timestamp: formatDateLocalized(status.startedAt, i18n, 'auto', use24hTime),
                 },
             );
 

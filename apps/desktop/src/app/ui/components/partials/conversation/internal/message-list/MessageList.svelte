@@ -844,6 +844,7 @@
               boundary={element}
               onclickdeleteoption={() => onclickdelete?.(itemStore.get())}
               onclickopendetailsoption={() => handleClickOpenDetailsOption(itemStore.get())}
+              {services}
               store={itemStore as IQueryableStore<MessageListStatusMessage>}
             />
           {:else}

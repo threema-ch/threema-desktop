@@ -41,6 +41,8 @@ interface StatusMessageStatusMap {
          * group call.
          */
         readonly startedBy: string;
+        /** Date when the group call was started. */
+        readonly startedAt: Date;
     };
 
     /** Status message that indicates a group call ended. */

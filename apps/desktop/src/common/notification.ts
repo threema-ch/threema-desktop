@@ -144,6 +144,8 @@ export interface GroupCallStartNotification {
     readonly identifier: string;
     readonly options: ExtendedNotificationOptions;
     readonly startedByContactName?: string;
+    /** Date when the group call was started. */
+    readonly startedAt: Date;
 }
 
 export interface NotificationCreator extends ProxyMarked {
@@ -307,6 +309,8 @@ export class NotificationService {
      * This function decides whether or not a notification is shown and if it is going to be silent
      * depending on the settings of the corresponding conversation.
      *
+     * @param chosenGroupCall The group call that was started.
+     * @param groupModel The group in which the group call was started.
      */
     public async notifyGroupCallStart(
         chosenGroupCall: ChosenGroupCall,
@@ -328,6 +332,7 @@ export class NotificationService {
             type: 'group-call-start',
             groupName,
             startedByContactName,
+            startedAt: chosenGroupCall.base.startedAt,
             options: {
                 tag,
                 creator: {},
