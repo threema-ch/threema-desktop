@@ -3,8 +3,7 @@ set -euo pipefail
 
 # Important: Keep this script idempotent, as it runs on every launch of the devcontainer!
 
-# Set to binaryen version used by `libthreema`.
-_BINARYEN_VERSION="126"
+_BINARYEN_VERSION=$(jq -e -r '.pins.binaryen' /code/packages/libthreema-wasm/package.json) || exit 2
 _JJ_VERSION="0.44.0"
 # Extract from `/code/package.json`.
 _NODE_VERSION=$(jq -e -r '.engines.node' /code/package.json) || exit 2

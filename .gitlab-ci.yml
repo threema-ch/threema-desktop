@@ -16,7 +16,7 @@ include:
 
 variables:
   # Keep in sync with `libthreema`.
-  BINARYEN_VERSION: '126'
+  BINARYEN_VERSION: '133'
   FF_DISABLE_UMASK_FOR_DOCKER_EXECUTOR: 'true'
   # Clone the repository from scratch for every job.
   GIT_STRATEGY: clone
