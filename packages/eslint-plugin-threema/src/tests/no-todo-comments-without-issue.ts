@@ -1,5 +1,6 @@
 import test from 'node:test';
 import {RuleTester} from '@typescript-eslint/rule-tester';
+import * as svelteParser from 'svelte-eslint-parser';
 import rule from '../no-todo-comments-without-issue.js';
 
 RuleTester.afterAll = test.after;
@@ -88,6 +89,51 @@ ruleTester.run('no-todo-comments-without-issue', rule, {
         {
             code: ['/**', ' * TODO: Fix this.', ' * TODO(101)', ' */'].join('\n'),
             errors: [error, error],
+        },
+    ],
+});
+
+const svelteRuleTester = new RuleTester({languageOptions: {parser: svelteParser}});
+
+/**
+ * Wrap the given {@link code} into a Svelte test case.
+ */
+function svelte(code: string): {readonly code: string; readonly filename: string} {
+    return {code, filename: 'file.svelte'};
+}
+
+svelteRuleTester.run('no-todo-comments-without-issue (Svelte)', rule, {
+    valid: [
+        // Markup comments.
+        svelte('<!-- TODO(desktop-client#123): Fix this. -->'),
+        svelte('<!-- TODO(DESK-123) -->'),
+        svelte('<!--TODO(DESK-123)-->'),
+        svelte(
+            ['<!--', '  TODO(desktop-client#83)', '', '  Note: Some explanation.', '-->'].join(
+                '\n',
+            ),
+        ),
+        svelte('<!-- Note: This is not a TODO. -->'),
+        // Script comments.
+        svelte(['<script>', '  // TODO(DESK-123): Fix this.', '</script>'].join('\n')),
+    ],
+    invalid: [
+        // Markup comments.
+        {...svelte('<!-- TODO: Fix this. -->'), errors: [error]},
+        {...svelte('<!-- TODO(101) -->'), errors: [error]},
+        {
+            ...svelte(['<div>', '  <!--TODO(DESK-123) Fix this.-->', '</div>'].join('\n')),
+            output: ['<div>', '  <!--TODO(DESK-123): Fix this.-->', '</div>'].join('\n'),
+            errors: [{...error, line: 2, column: 7, endLine: 2, endColumn: 31}],
+        },
+        {
+            ...svelte(['<!--', '  Some explanation.', '  TODO: Fix this.', '-->'].join('\n')),
+            errors: [{...error, line: 3}],
+        },
+        // Script comments.
+        {
+            ...svelte(['<script>', '  // TODO: Fix this.', '</script>'].join('\n')),
+            errors: [{...error, line: 2}],
         },
     ],
 });

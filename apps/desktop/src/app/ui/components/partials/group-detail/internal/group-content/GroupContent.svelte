@@ -198,7 +198,7 @@
   </div>
 
   <KeyValueList>
-    <!--TODO(DESK-1852) Move this condition below the KeyValueList.Section.-->
+    <!--TODO(DESK-1852): Move this condition below the KeyValueList.Section.-->
     {#if !receiver.isLeft}
       <KeyValueList.Section
         title={$i18n.t('groups.label--group-management', 'Group Management')}
@@ -228,7 +228,7 @@
       </KeyValueList.Section>
     {/if}
 
-    <!-- TODO(DESK-1163):  When notification policies are respected by the system, show this in all
+    <!-- TODO(DESK-1163): When notification policies are respected by the system, show this in all
     environments. -->
     {#if import.meta.env.DEBUG}
       <KeyValueList.Section

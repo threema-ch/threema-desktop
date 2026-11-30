@@ -29,6 +29,7 @@
     "@types/node": "catalog:",
     "@typescript-eslint/rule-tester": "catalog:",
     "@typescript-eslint/utils": "catalog:",
+    "svelte-eslint-parser": "catalog:",
     "typescript": "catalog:"
   }
 }

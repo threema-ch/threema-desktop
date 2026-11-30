@@ -1,5 +1,5 @@
-import type {TSESTree} from '@typescript-eslint/utils';
 import {ESLintUtils} from '@typescript-eslint/utils';
+import type {AST} from 'svelte-eslint-parser';
 import type {ESLintPluginThreemaDocs} from './utils.js';
 
 const createRule = ESLintUtils.RuleCreator<ESLintPluginThreemaDocs>(
@@ -53,10 +53,14 @@ export default createRule({
     create(context) {
         const sourceCode = context.sourceCode;
 
-        function checkComment(comment: TSESTree.Comment): void {
-            // Offset of the comment value in the source (i.e., after `//` or `/*`).
-            const valueOffset = comment.range[0] + 2;
-            for (const match of comment.value.matchAll(TODO_LINE_REGEXP)) {
+        /**
+         * Check all lines of a comment.
+         *
+         * @param value Text of the comment, without the comment delimiters.
+         * @param valueOffset Offset of {@link value} in the source.
+         */
+        function checkCommentValue(value: string, valueOffset: number): void {
+            for (const match of value.matchAll(TODO_LINE_REGEXP)) {
                 const [, prefix, todo] = match;
                 if (prefix === undefined || todo === undefined || VALID_TODO_REGEXP.test(todo)) {
                     continue;
@@ -84,7 +88,17 @@ export default createRule({
 
         return {
             Program() {
-                sourceCode.getAllComments().forEach(checkComment);
+                for (const comment of sourceCode.getAllComments()) {
+                    // Skip `//` or `/*`.
+                    checkCommentValue(comment.value, comment.range[0] + 2);
+                }
+            },
+
+            // Comments in the markup of Svelte components (`<!-- ... -->`), which are not part of
+            // `getAllComments()`.
+            SvelteHTMLComment(node: AST.SvelteHTMLComment) {
+                // Skip `<!--`.
+                checkCommentValue(node.value, node.range[0] + 4);
             },
         };
     },

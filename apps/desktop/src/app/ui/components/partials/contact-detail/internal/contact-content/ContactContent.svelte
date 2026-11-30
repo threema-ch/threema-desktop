@@ -166,7 +166,7 @@
       </KeyValueList.Item>
     </KeyValueList.Section>
 
-    <!-- TODO(DESK-1163):  When notification policies are respected by the system, show this in all
+    <!-- TODO(DESK-1163): When notification policies are respected by the system, show this in all
     environments. -->
     {#if import.meta.env.DEBUG}
       <KeyValueList.Section

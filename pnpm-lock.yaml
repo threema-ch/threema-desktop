@@ -765,6 +765,9 @@ importers:
       '@typescript-eslint/utils':
         specifier: 'catalog:'
         version: 8.72.2(eslint@9.39.5(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)
+      svelte-eslint-parser:
+        specifier: 'catalog:'
+        version: 1.10.1(svelte@5.57.3(@typescript-eslint/types@8.72.2))
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
