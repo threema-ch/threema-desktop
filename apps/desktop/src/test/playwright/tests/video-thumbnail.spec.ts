@@ -1,3 +1,4 @@
+import {randomUUID} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -74,14 +75,19 @@ test('Inbound video thumbnail is regenerated from the actual video bytes', async
     await conversationPage.addContact('ECHOECHO');
 
     // Act: send the fixture, wait for ECHOECHO to echo it back
+    //
+    // Note: The caption is unique, so that an echo of a previous test run cannot be mistaken for
+    // the echo of this one (videos are displayed without their file name).
+    const caption = `Video thumbnail test ${randomUUID()}`;
     await conversationPage.dropFileIntoConversation(
         fs.readFileSync(FIXTURE_PATH),
         'thumbnail-bands.mp4',
         'video/mp4',
     );
+    await page.getByRole('dialog').getByPlaceholder('Add a Caption').fill(caption);
     await page.getByRole('button', {name: 'arrow_upward'}).first().click();
 
-    const inbound = page.locator('.inbound').last();
+    const inbound = page.locator('.inbound').filter({hasText: caption});
     const thumbnail = inbound.locator('.thumbnail img');
     await expect(thumbnail).toBeVisible();
 
@@ -90,7 +96,7 @@ test('Inbound video thumbnail is regenerated from the actual video bytes', async
     expect(before.width).toBeLessThanOrEqual(512);
 
     // Act: trigger the video download -> runs thumbnail regeneration
-    await page.getByRole('button', {name: 'file_download'}).click();
+    await inbound.getByRole('button', {name: 'file_download'}).click();
 
     // Assert (after): regenerated at full video resolution
     await expect

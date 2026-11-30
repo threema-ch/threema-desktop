@@ -31,18 +31,19 @@ test('Send message', async ({screenshotPath}) => {
     await conversationPage.sendMessage(message);
 
     // Assert
-    const element = page.locator('.inbound').last();
-    await expect(element.getByText(message)).toBeVisible();
+    //
+    // Note: We wait for the incoming message from ECHOECHO, to test whether the message we sent was
+    // delivered and successfully echoed back.
+    await expect(page.locator('.inbound').getByText(message)).toBeVisible();
 
     await page.screenshot({path: path.join(screenshotPath, 'assert_send_message.png')});
 });
 
-test('Delete last message', async ({screenshotPath}) => {
+test('Delete sent message', async ({screenshotPath}) => {
     // Arrange
     const message = `Test message at ${new Date().toISOString()}`;
     await conversationPage.sendMessage(message);
-    const inbound = page.locator('.inbound').last();
-    await expect(inbound.getByText(message)).toBeVisible();
+    await expect(page.locator('.inbound').getByText(message)).toBeVisible();
 
     // Act
     await conversationPage.deleteMessage(message);
@@ -105,7 +106,7 @@ test('Send pre-recorded wav file as file instead of audio message', async () => 
         'test.wav',
         'audio/wav',
     );
-    await expect(page.getByText('Send File to ECHOECHO')).toBeVisible();
+    await expect(page.getByText(/Send File to ~?ECHOECHO/u)).toBeVisible();
     await page.getByRole('button', {name: 'arrow_upward'}).first().click();
 
     // Assert
@@ -127,7 +128,7 @@ test('Paste files into compose area and media message modal', async () => {
 
     // Assert: The media message modal opens, containing the pasted file.
     const dialog = page.getByRole('dialog');
-    await expect(page.getByText('Send File to ECHOECHO')).toBeVisible();
+    await expect(page.getByText(/Send File to ~?ECHOECHO/u)).toBeVisible();
     const miniatures = dialog.locator('button.file:not(.add)');
     await expect(miniatures).toHaveCount(1);
 
