@@ -1,13 +1,34 @@
 # Serves the pre-built conferencing app as static files with miniserve.
 
 # The base image is pinned by digest.
-# - The digest must refer to the multi-arch image index, so all architectures provided upstream
-#   remain available.
-# - `MINISERVE_VERSION` and `MINISERVE_DIGEST` must be updated together, because the digest takes
-#   precedence over the tag (i.e., changing only the version has no effect).
+# - The digest must refer to the multi-arch image index, so all supported architectures remain
+#   available.
+# - The tag and the digest must be updated together, because the digest takes precedence over the
+#   tag (i.e., changing only the tag has no effect).
+#
+# The version tag of `latest` and its index digest can be obtained with:
+#
+# ```
+# curl -sSf 'https://hub.docker.com/v2/repositories/library/alpine/tags?page_size=100' \
+#   | jq -r '(.results[] | select(.name == "latest") | .digest) as $digest
+#            | .results[] | select(.digest == $digest and (.name | test("^\\d+\\.\\d+\\.\\d+$")))
+#            | "\(.name)@\(.digest)"'
+# ```
+FROM docker.io/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+
+# SHA-256 checksums of the miniserve release binaries for each supported architecture. When updating
+# `MINISERVE_VERSION`, all checksums must be updated as well. The `ARG`s for the latest release can
+# be obtained with:
+#
+# ```
+# curl -sSf 'https://api.github.com/repos/svenstaro/miniserve/releases/latest' \
+#   | jq -r '"ARG MINISERVE_VERSION=\"\(.tag_name | ltrimstr("v"))\"",
+#            (.assets | sort_by(.name)[] | select(.name | endswith("-linux-musl"))
+#             | "ARG MINISERVE_SHA256_\(.name | split("-")[2] | ascii_upcase)=\"\(.digest | ltrimstr("sha256:"))\"")'
+# ```
 ARG MINISERVE_VERSION="0.35.0"
-ARG MINISERVE_DIGEST="sha256:00e0919f6e09679541872d68e2172542a73181a95c2d180690d00589c497a59b"
-FROM docker.io/svenstaro/miniserve:${MINISERVE_VERSION}-alpine@${MINISERVE_DIGEST}
+ARG MINISERVE_SHA256_AARCH64="732b1d5b30a3903580cee9ca24b2ff04ba2a5c78fa1ba6579dc5154fc431b40a"
+ARG MINISERVE_SHA256_X86_64="c630ee030d5d9d83c88c5cc72f43ae215b0c214d64fd7afc92244fe369af2964"
 
 # Note: The `org.opencontainers.image.version` and `org.opencontainers.image.revision` labels are
 # added at build time by `packaging/build-container-image.mjs`.
@@ -16,6 +37,26 @@ LABEL org.opencontainers.image.title="Threema Conferencing" \
       org.opencontainers.image.vendor="Threema AG" \
       org.opencontainers.image.url="https://threema.ch/" \
       org.opencontainers.image.licenses="AGPL-3.0-or-later"
+
+# Note: This runs as `root` (i.e. before the `USER` instruction below), because the unprivileged user
+# cannot write to the working directory or `/usr/local/bin`. `curl` is only needed for the download
+# and removed afterwards.
+RUN set -eu \
+ && apk add --no-cache --virtual .fetch-deps curl \
+ && arch="$(uname -m)" \
+ && case "${arch}" in \
+        x86_64) miniserve_sha256sum="${MINISERVE_SHA256_X86_64}" ;; \
+        aarch64) miniserve_sha256sum="${MINISERVE_SHA256_AARCH64}" ;; \
+        *) echo "Unsupported architecture: ${arch}" >&2; exit 1 ;; \
+    esac \
+ && miniserve_archive="miniserve-${MINISERVE_VERSION}-${arch}-unknown-linux-musl" \
+ && cd /tmp \
+ && curl --proto '=https' --tlsv1.3 -OLSsf \
+    "https://github.com/svenstaro/miniserve/releases/download/v${MINISERVE_VERSION}/${miniserve_archive}" \
+ && echo "${miniserve_sha256sum}  ${miniserve_archive}" | sha256sum -c - \
+ && install -m 0755 "${miniserve_archive}" /usr/local/bin/miniserve \
+ && rm "${miniserve_archive}" \
+ && apk del --no-cache .fetch-deps
 
 # Run as an unprivileged user instead of `root`.
 #
@@ -49,7 +90,7 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
 # - The `%..._HASHES%` placeholders are substituted with the actual SRI hashes when the
 #   `Containerfile` is generated from this template.
 ENTRYPOINT [ \
-    "/app/miniserve", "/srv/conferencing", \
+    "/usr/local/bin/miniserve", "/srv/conferencing", \
     "--index", "index.html", \
     "--spa", \
     "--disable-indexing", \
