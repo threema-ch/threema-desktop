@@ -61,11 +61,15 @@
         },
       )}
     </span>
-    <div class="threema-id">
+    <div
+      class="threema-id"
+      data-testid="contact-add-identity"
+      data-error-type={identityFieldError?.type}
+    >
       <Text
         bind:this={threemaIdInputComponent}
         bind:value={identity}
-        error={identityFieldError}
+        error={identityFieldError?.message}
         label={$i18n.t('contacts.label--threema-id', '{shortAppName} ID', {
           shortAppName: import.meta.env.SHORT_APP_NAME,
         })}
@@ -123,11 +127,12 @@
   </div>
 
   <div class="footer">
-    <WizardButton onclick={onclickformcancel}>
+    <WizardButton data-testid="contact-add-step-one-cancel" onclick={onclickformcancel}>
       {$i18n.t('common.action--cancel', 'Cancel')}
     </WizardButton>
 
     <WizardButton
+      data-testid="contact-add-step-one-next"
       disabled={!isIdentity}
       onclick={(event) => {
         event.preventDefault();

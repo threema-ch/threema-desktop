@@ -6,12 +6,17 @@
   interface Props {
     modal: Modal;
     title: string;
+    /**
+     * Optional stable identifier, rendered as a `data-testid` attribute on the header for
+     * end-to-end tests.
+     */
+    testId?: string | undefined;
   }
 
-  const {modal, title}: Props = $props();
+  const {modal, title, testId}: Props = $props();
 </script>
 
-<div class="header">
+<div class="header" data-testid={testId}>
   <Text wrap={false} ellipsis={true} text={title} size="body-large" alignment="start" />
   <button class="close" onclick={modal.close}>
     <MdIcon theme="Outlined">close</MdIcon>

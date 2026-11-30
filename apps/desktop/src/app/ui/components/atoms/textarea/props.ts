@@ -38,6 +38,11 @@ export interface TextAreaProps {
     readonly ontextbytelengthdidchange?: (byteLength: u53) => void;
     /** Placeholder text to display when the `TextArea` is empty. */
     readonly placeholder: string;
+    /**
+     * Optional stable identifier, rendered as a `data-testid` attribute on the editable element for
+     * end-to-end tests.
+     */
+    readonly testId?: string | undefined;
     /** {@link WordMatcher}s to register in the `TextArea`. */
     readonly triggerWords?: readonly WordMatcher[];
 }

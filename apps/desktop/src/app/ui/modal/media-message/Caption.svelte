@@ -86,6 +86,7 @@
       'Add a Caption',
     )}
     {services}
+    testId="media-message-caption"
   />
 </div>
 

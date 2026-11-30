@@ -6,7 +6,10 @@
   import StepTwo from '~/app/ui/components/partials/contact-add-form/internal/step-two/StepTwo.svelte';
   import type {StepTwoProps} from '~/app/ui/components/partials/contact-add-form/internal/step-two/props';
   import type {ContactAddFormProps} from '~/app/ui/components/partials/contact-add-form/props';
-  import type {CurrentStep} from '~/app/ui/components/partials/contact-add-form/types';
+  import type {
+    CurrentStep,
+    IdentityFieldError,
+  } from '~/app/ui/components/partials/contact-add-form/types';
   import {i18n} from '~/app/ui/i18n';
   import {toast} from '~/app/ui/snackbar';
   import {MAX_CONTACT_NAME_BYTES} from '~/app/ui/utils/constants';
@@ -27,7 +30,7 @@
   const {router} = services;
 
   let identity = $state<string>('');
-  let identityFieldError = $state<string | undefined>(undefined);
+  let identityFieldError = $state<IdentityFieldError | undefined>(undefined);
   let currentStep = $state<CurrentStep>({step: 'step-one'});
 
   async function handleContinueStepOne(): Promise<void> {
@@ -67,35 +70,44 @@
       const contactResult = unwrap(lookupContactResult[0]);
 
       if (contactResult.type === 'me') {
-        identityFieldError = $i18n.t(
-          'contacts.error--add-contact-threema-id-is-own',
-          'You cannot add your own {shortAppName} ID as contact. Hint: To keep private notes you can create a group with only yourself as member.',
-          {
-            shortAppName: import.meta.env.SHORT_APP_NAME,
-          },
-        );
+        identityFieldError = {
+          type: 'own-identity',
+          message: $i18n.t(
+            'contacts.error--add-contact-threema-id-is-own',
+            'You cannot add your own {shortAppName} ID as contact. Hint: To keep private notes you can create a group with only yourself as member.',
+            {
+              shortAppName: import.meta.env.SHORT_APP_NAME,
+            },
+          ),
+        };
         return;
       }
 
       if (contactResult.type === 'invalid') {
-        identityFieldError = $i18n.t(
-          'contacts.error--add-contact-threema-id-not-found',
-          '{shortAppName} ID was not found or has been revoked',
-          {
-            shortAppName: import.meta.env.SHORT_APP_NAME,
-          },
-        );
+        identityFieldError = {
+          type: 'not-found',
+          message: $i18n.t(
+            'contacts.error--add-contact-threema-id-not-found',
+            '{shortAppName} ID was not found or has been revoked',
+            {
+              shortAppName: import.meta.env.SHORT_APP_NAME,
+            },
+          ),
+        };
         return;
       }
 
       if (contactResult.type === 'exists-direct') {
-        identityFieldError = $i18n.t(
-          'contacts.error--add-contact-threema-id-already-added',
-          '{shortAppName} ID is already part of your contact list',
-          {
-            shortAppName: import.meta.env.SHORT_APP_NAME,
-          },
-        );
+        identityFieldError = {
+          type: 'already-added',
+          message: $i18n.t(
+            'contacts.error--add-contact-threema-id-already-added',
+            '{shortAppName} ID is already part of your contact list',
+            {
+              shortAppName: import.meta.env.SHORT_APP_NAME,
+            },
+          ),
+        };
         return;
       }
       if (contactResult.type === 'exists-in-group') {
@@ -112,10 +124,13 @@
     } catch {
       log.error('Cannot check contact validity. Are you connected to the internet?');
       const {t} = i18n.get();
-      identityFieldError = t(
-        'contacts.error--add-contact-threema-id-unable-to-validate',
-        'Cannot check contact validity. Are you connected to the internet?',
-      );
+      identityFieldError = {
+        type: 'validation-failed',
+        message: t(
+          'contacts.error--add-contact-threema-id-unable-to-validate',
+          'Cannot check contact validity. Are you connected to the internet?',
+        ),
+      };
     }
   }
 

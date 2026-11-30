@@ -70,34 +70,34 @@ export class ConversationPage {
      *       nickname (e.g. `~ECHOECHO`).
      */
     public async addContact(identity: string): Promise<void> {
-        const firstNameInput = this._page.getByPlaceholder('First Name');
-        const contactExistsErrorLabel = this._page.getByText(
-            'ID is already part of your contact list',
+        const firstNameInput = this._page.getByTestId('contact-add-first-name');
+        const identityField = this._page.getByTestId('contact-add-identity');
+        const contactExistsError = identityField.and(
+            this._page.locator('[data-error-type="already-added"]'),
         );
 
         await this._page.getByTestId('nav-item-contacts').click();
         await this._page.getByRole('button', {name: 'add New Contact'}).click();
         await this._page.getByPlaceholder('Threema ID').fill(identity);
         await this._page.getByRole('button', {name: 'Next'}).click();
-        await expect(firstNameInput.or(contactExistsErrorLabel).first()).toBeVisible();
+        await expect(firstNameInput.or(contactExistsError).first()).toBeVisible();
 
         if (await firstNameInput.isVisible()) {
             await firstNameInput.fill(identity);
-            await this._page.getByRole('button', {name: 'Next'}).click();
+            await this._page.getByTestId('contact-add-step-two-next').click();
 
             // If the contact has been created implicitly in the meantime, the form shows a toast
             // and returns to the first step, in which case we retry.
-            const composeArea = this._page.getByPlaceholder(/Write a message/u);
-            const raceToast = this._page.getByText('Could not create contact, please try again');
-            await expect(composeArea.or(raceToast).first()).toBeVisible();
+            const composeArea = this._page.getByTestId('compose-area');
+            await expect(composeArea.or(identityField).first()).toBeVisible();
             if (await composeArea.isVisible()) {
                 return;
             }
-            await this._page.getByRole('button', {name: 'Next'}).click();
-            await expect(contactExistsErrorLabel).toBeVisible();
+            await this._page.getByTestId('contact-add-step-one-next').click();
+            await expect(contactExistsError).toBeVisible();
         }
 
-        await this._page.getByRole('button', {name: 'Cancel'}).click();
+        await this._page.getByTestId('contact-add-step-one-cancel').click();
         await this.gotoContactConversation(identity);
     }
 
@@ -172,7 +172,7 @@ export class ConversationPage {
     public async gotoContactConversation(identity: string): Promise<void> {
         await this._page.getByTestId('nav-item-contacts').click();
         await this._page.getByTestId('contact-preview').filter({hasText: identity}).click();
-        await expect(this._page.getByPlaceholder(/Write a message/u)).toBeVisible();
+        await expect(this._page.getByTestId('compose-area')).toBeVisible();
     }
 
     /**

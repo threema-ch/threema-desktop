@@ -106,7 +106,7 @@ test('Send pre-recorded wav file as file instead of audio message', async () => 
         'test.wav',
         'audio/wav',
     );
-    await expect(page.getByText(/Send File to ~?ECHOECHO/u)).toBeVisible();
+    await expect(page.getByTestId('media-message-title')).toContainText('ECHOECHO');
     await page.getByRole('button', {name: 'arrow_upward'}).first().click();
 
     // Assert
@@ -128,7 +128,7 @@ test('Paste files into compose area and media message modal', async () => {
 
     // Assert: The media message modal opens, containing the pasted file.
     const dialog = page.getByRole('dialog');
-    await expect(page.getByText(/Send File to ~?ECHOECHO/u)).toBeVisible();
+    await expect(page.getByTestId('media-message-title')).toContainText('ECHOECHO');
     const miniatures = dialog.locator('button.file:not(.add)');
     await expect(miniatures).toHaveCount(1);
 

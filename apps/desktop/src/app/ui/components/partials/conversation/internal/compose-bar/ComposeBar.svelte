@@ -336,6 +336,7 @@
           ontextbytelengthdidchange={handleChangeTextByteLength}
           placeholder={$i18n.t('messaging.label--compose-area', 'Write a message...')}
           {services}
+          testId="compose-area"
           {triggerWords}
         />
       </div>

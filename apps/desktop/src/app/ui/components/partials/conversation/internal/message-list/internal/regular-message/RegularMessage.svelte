@@ -309,7 +309,11 @@
                 {#if isUnsyncedOrSyncingFile(file)}
                   {@const {sync} = file}
 
-                  <button class="sync-button" onclick={handleClickSync}>
+                  <button
+                    class="sync-button"
+                    data-testid="message-sync-button"
+                    onclick={handleClickSync}
+                  >
                     {#if sync.state === 'unsynced'}
                       {#if sync.direction === 'upload'}
                         <IconButtonProgressBarOverlay />

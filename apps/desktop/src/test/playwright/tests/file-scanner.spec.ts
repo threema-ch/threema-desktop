@@ -37,7 +37,7 @@ test('File scanner no-op allows inbound txt attachment to download successfully'
     await conversationPage.addContact('ECHOECHO');
     await expect(page.getByPlaceholder('Write a message')).toBeVisible();
     await conversationPage.dropFileIntoConversation(fileBuffer, fileName, 'text/plain');
-    await expect(page.getByText(/Send File to ~?ECHOECHO/u)).toBeVisible();
+    await expect(page.getByTestId('media-message-title')).toContainText('ECHOECHO');
     await page.getByRole('button', {name: 'arrow_upward'}).first().click();
 
     // Assert
@@ -50,10 +50,10 @@ test('File scanner no-op allows inbound txt attachment to download successfully'
     await expect(inbound.locator('.file')).toBeVisible();
 
     // Act
-    await inbound.getByRole('button', {name: 'file_download'}).click();
+    await inbound.getByTestId('message-sync-button').click();
 
     // Assert: File download button disappears and no error toast appears, confirming the scanner
     // allowed the file through and the download completed in the synced state.
-    await expect(inbound.getByRole('button', {name: 'file_download'})).not.toBeVisible();
+    await expect(inbound.getByTestId('message-sync-button')).not.toBeVisible();
     await expect(page.getByText('Data could not be downloaded')).not.toBeVisible();
 });

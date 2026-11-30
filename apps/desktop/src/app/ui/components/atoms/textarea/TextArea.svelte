@@ -51,6 +51,7 @@
     ontextbytelengthdidchange,
     placeholder,
     services,
+    testId,
     triggerWords = $bindable([]),
   }: TextAreaProps = $props();
 
@@ -464,6 +465,7 @@
     class="textarea"
     contenteditable="true"
     {placeholder}
+    data-testid={testId}
     role="textbox"
     tabindex={0}
     onchangesize={handleChangeSizeAreaElement}

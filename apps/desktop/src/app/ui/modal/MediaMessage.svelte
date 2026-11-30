@@ -443,7 +443,7 @@
         onclose={closeWithOptionalConfirmation}
       >
         {#snippet snippetHeader(modal)}
-          <TitleAndClose {modal} {title} />
+          <TitleAndClose {modal} testId="media-message-title" {title} />
         {/snippet}
         {#snippet snippetBody()}
           <div class="body">

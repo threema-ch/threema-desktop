@@ -84,7 +84,7 @@ test('Inbound video thumbnail is regenerated from the actual video bytes', async
         'thumbnail-bands.mp4',
         'video/mp4',
     );
-    await page.getByRole('dialog').getByPlaceholder('Add a Caption').fill(caption);
+    await page.getByTestId('media-message-caption').fill(caption);
     await page.getByRole('button', {name: 'arrow_upward'}).first().click();
 
     const inbound = page.locator('.inbound').filter({hasText: caption});
@@ -96,7 +96,7 @@ test('Inbound video thumbnail is regenerated from the actual video bytes', async
     expect(before.width).toBeLessThanOrEqual(512);
 
     // Act: trigger the video download -> runs thumbnail regeneration
-    await inbound.getByRole('button', {name: 'file_download'}).click();
+    await inbound.getByTestId('message-sync-button').click();
 
     // Assert (after): regenerated at full video resolution
     await expect

@@ -74,6 +74,7 @@
         bind:value={firstName}
         label={$i18n.t('contacts.label--first-name', 'First Name')}
         spellcheck={false}
+        testId="contact-add-first-name"
       />
     </div>
     <div class="lastname">
@@ -91,6 +92,7 @@
     </WizardButton>
 
     <WizardButton
+      data-testid="contact-add-step-two-next"
       onclick={() => {
         continueButtonDisabled = true;
         onformcontinue?.(contact, firstName, lastName);

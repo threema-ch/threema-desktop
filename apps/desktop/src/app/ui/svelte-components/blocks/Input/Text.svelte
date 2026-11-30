@@ -33,6 +33,11 @@
      */
     readonly spellcheck?: boolean;
     /**
+     * Optional stable identifier, rendered as a `data-testid` attribute on the `<input>` element
+     * for end-to-end tests.
+     */
+    readonly testId?: string | undefined;
+    /**
      * Optional function to transform the bindable `value` before reading and writing.
      */
     readonly transform?: (value: string) => string;
@@ -53,6 +58,7 @@
     onpaste,
     maxlength,
     spellcheck = true,
+    testId,
     transform = (value) => value,
     value = $bindable(),
   }: Props = $props();
@@ -116,6 +122,7 @@
         {onpaste}
         placeholder={label}
         {spellcheck}
+        data-testid={testId}
         type="text"
         value={transform(value)}
       />
