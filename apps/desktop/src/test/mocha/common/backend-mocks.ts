@@ -1097,7 +1097,7 @@ export class TestHandle implements ActiveTaskCodecHandle<'volatile'> {
         }
         const expectedMessage = expectation.generator();
 
-        // TODO(DESK-1812) Think about how we could implement such cases.
+        // TODO(DESK-1812): Think about how we could implement such cases.
         if (expectedMessage.type === D2mPayloadType.REFLECTED) {
             this._failExpectation('Tests that expect a reflected message are not yet supported');
         }

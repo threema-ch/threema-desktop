@@ -151,11 +151,11 @@
         await actions.updateContactAcquaintanceLevelAndName(contact.uid, {firstName, lastName});
         uid = contact.uid;
       } else {
-        // TODO(DESK-1001) Here, a rare edge case can happen when the synced device has added the
+        // TODO(DESK-1001): Here, a rare edge case can happen when the synced device has added the
         // contact in the meantime. In that case, the contact is not updated with the name. If the
-        // contact was added with `AcquaintanceLevel.GROUP_OR_DELETED`, however, the contact will not
-        // show up in the list (although it exists). Therefore, we consider the contact addition a
-        // failure in that case and prompt the use to try it again.
+        // contact was added with `AcquaintanceLevel.GROUP_OR_DELETED`, however, the contact will
+        // not show up in the list (although it exists). Therefore, we consider the contact addition
+        // a failure in that case and prompt the use to try it again.
         const createContactResult = await actions.createContact({
           ...contact.contactInit,
           firstName,

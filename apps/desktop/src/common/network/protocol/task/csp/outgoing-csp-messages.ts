@@ -434,7 +434,7 @@ export class OutgoingCspMessagesTask
 
         let sentMessagesCount: u53 = 0;
 
-        // TODO(DESK-1611) Don't wait for the promises to resolve in the loop, but store them and
+        // TODO(DESK-1611): Don't wait for the promises to resolve in the loop, but store them and
         // await all of them afterwards.
         for (const {nonces, properties, receiverContacts: receivers, specifics} of this._messages) {
             for (const receiver of receivers) {

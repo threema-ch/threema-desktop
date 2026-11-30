@@ -64,7 +64,7 @@ RUN curl --proto '=https' --tlsv1.3 -sSf "https://sh.rustup.rs" \
 ENV PATH="/home/${USER_NAME}/.cargo/bin:${PATH}"
 RUN rustup set auto-self-update disable \
  && rustup set auto-install disable \
- # TODO(#103): Pin to a specific version the cargo dependencies
+ # TODO(desktop-client#103): Pin to a specific version the cargo dependencies
  && cargo install --locked cargo-deny@0.21.0 \
  && cargo install --locked cargo-expand \
  && cargo install --locked cargo-tarpaulin \

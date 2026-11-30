@@ -1,4 +1,4 @@
-import {TSESTree} from '@typescript-eslint/utils';
+import type {TSESTree} from '@typescript-eslint/utils';
 import {ESLintUtils} from '@typescript-eslint/utils';
 import type {ESLintPluginThreemaDocs} from './utils.js';
 
@@ -6,50 +6,85 @@ const createRule = ESLintUtils.RuleCreator<ESLintPluginThreemaDocs>(
     () => 'no-todo-comments-without-issue',
 );
 
+/**
+ * Issue reference, either a GitLab issue of this project (e.g. `desktop-client#123`), or an issue
+ * with a label of up to four uppercase letters (legacy ticket format, e.g. `DESK-123`).
+ */
+const ISSUE_REFERENCE = '(?:desktop-client#[1-9][0-9]*|[A-Z]{1,4}-[1-9][0-9]*)';
+
+/**
+ * Matches each comment line that starts with `TODO`, ignoring leading whitespace, slashes, and
+ * asterisks. Group 1 is the prefix and group 2 the `TODO` text (without trailing whitespace).
+ */
+const TODO_LINE_REGEXP = /^([\s/*]*)(TODO\b.*?)\s*$/gmu;
+
+/**
+ * A valid `TODO` text: An issue reference, followed either by the end of the line, or by a colon, a
+ * space, and a description.
+ */
+const VALID_TODO_REGEXP = new RegExp(`^TODO\\(${ISSUE_REFERENCE}\\)(?:: \\S.*)?$`, 'u');
+
+/**
+ * A `TODO` text with a valid issue reference and a description, but without the correct separator
+ * (e.g. `TODO(DESK-123) Description`), which can be fixed automatically.
+ */
+const FIXABLE_TODO_REGEXP = new RegExp(
+    `^TODO\\((${ISSUE_REFERENCE})\\)\\s*:?\\s*([^\\s:].*)$`,
+    'u',
+);
+
 export default createRule({
     name: 'no-todo-comments-without-issue',
     meta: {
         type: 'suggestion',
         docs: {
-            description: 'Ban TODO comments that are not linked to an issue.',
+            description:
+                'Require TODO comments to reference an issue, in the format `TODO(<issue>): <description>` or `TODO(<issue>)`.',
             recommended: 'recommended',
         },
         schema: [],
         messages: {
-            unexpectedTodoComment:
-                'Link TODO comments to an issue, e.g. `// TODO(ISSUE-123): Fix this old junk`',
+            invalidTodoComment:
+                'TODO comments must reference an issue, e.g. `TODO(desktop-client#123): Description`, `TODO(DESK-123): Description`, or `TODO(desktop-client#123)` (if nothing else follows on the same line).',
         },
-        fixable: undefined,
+        fixable: 'code',
     },
     defaultOptions: [],
     create(context) {
-        const sourceCode = context.getSourceCode();
-        const singleLineRegexp = /^\/*\s*TODO(?!\([^\)]+\)).*/u;
-        const multiLineRegexp = /^[\/*\s]*TODO(?!\([^)]+\)).*/u;
+        const sourceCode = context.sourceCode;
 
-        /**
-         * Check whether the comment contains a unreferenced todo statement at the beginning of a comment line.
-         *
-         * @param node Comment node
-         * @returns boolean
-         */
-        function containsUnreferencedTodo(node: TSESTree.Comment): boolean {
-            const regeExp =
-                node.type === TSESTree.AST_TOKEN_TYPES.Line ? singleLineRegexp : multiLineRegexp;
-            return node.value.match(regeExp) !== null;
+        function checkComment(comment: TSESTree.Comment): void {
+            // Offset of the comment value in the source (i.e., after `//` or `/*`).
+            const valueOffset = comment.range[0] + 2;
+            for (const match of comment.value.matchAll(TODO_LINE_REGEXP)) {
+                const [, prefix, todo] = match;
+                if (prefix === undefined || todo === undefined || VALID_TODO_REGEXP.test(todo)) {
+                    continue;
+                }
+                const start = valueOffset + match.index + prefix.length;
+                const end = start + todo.length;
+                const fixable = FIXABLE_TODO_REGEXP.exec(todo);
+                context.report({
+                    loc: {
+                        start: sourceCode.getLocFromIndex(start),
+                        end: sourceCode.getLocFromIndex(end),
+                    },
+                    messageId: 'invalidTodoComment',
+                    fix:
+                        fixable === null
+                            ? undefined
+                            : (fixer) =>
+                                  fixer.replaceTextRange(
+                                      [start, end],
+                                      `TODO(${fixable[1]}): ${fixable[2]}`,
+                                  ),
+                });
+            }
         }
 
         return {
             Program() {
-                sourceCode
-                    .getAllComments()
-                    .filter(containsUnreferencedTodo)
-                    .forEach((node) => {
-                        context.report({
-                            node,
-                            messageId: 'unexpectedTodoComment',
-                        });
-                    });
+                sourceCode.getAllComments().forEach(checkComment);
             },
         };
     },

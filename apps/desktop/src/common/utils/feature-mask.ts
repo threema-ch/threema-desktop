@@ -106,7 +106,7 @@ export function supportsFeature(
             return {supported: 'partial', notSupportedNames};
         }
         case ReceiverType.DISTRIBUTION_LIST:
-            // TODO(DESK-771) Distribution lists
+            // TODO(DESK-771): Distribution lists
             return {supported: 'none'};
         default:
             return unreachable(receiver);

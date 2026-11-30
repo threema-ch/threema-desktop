@@ -57,7 +57,7 @@ const PROFILE_SETTINGS_SCHEMA = v
         profilePicture: v
             .object({
                 blob: instanceOf<ReadonlyUint8Array>(Uint8Array),
-                // TODO(DESK-1612) Make these fields mandatory.
+                // TODO(DESK-1612): Make these fields mandatory.
                 blobId: instanceOf(Uint8Array)
                     .map((val) => ensureBlobId(val))
                     .optional(),

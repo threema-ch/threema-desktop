@@ -19,8 +19,8 @@
 - [ ] ⬅ If UI components were added or changed, they were tested for right to left language support.
 
 ### Tech debt
-- [ ] ✅ All `TODO(#)` comments for *this issue* resolved and deleted
-- [ ] 🐞 Any tech-debt/bugs tracked as issues, and optionally as `TODO(#)` comments
+- [ ] ✅ All `TODO(desktop-client#<issue>)` comments for *this issue* resolved and deleted
+- [ ] 🐞 Any tech-debt/bugs tracked as issues, and optionally as `TODO(desktop-client#<issue>)` comments
 
 ### Tests
 - [ ] 🧪 Added e2e or unit tests for added or changed lines of code

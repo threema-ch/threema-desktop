@@ -1500,7 +1500,8 @@ export class SqliteDatabaseBackend implements DatabaseBackend {
                 };
             }
             case MessageType.POLL: {
-                // TODO(DESK-1828) Rewrite this using joins.
+                // TODO(DESK-1828): Rewrite this using joins.
+                //
                 // Example:
                 //
                 // const tPollVotesLeftJoin = tPollVotes.forUseInLeftJoin();
@@ -4211,7 +4212,7 @@ export class SqliteDatabaseBackend implements DatabaseBackend {
         conversationUid: DbConversationUid,
         pollId: PollId,
     ): DbPollMessageFragment | undefined {
-        // TODO(DESK-1828) we should rewrite this using joins
+        // TODO(DESK-1828): We should rewrite this using joins.
         const poll = this.getPoll(creatorIdentity, conversationUid, pollId);
         if (poll === undefined) {
             this._log.warn(`No poll with pollId ${pollId} found.`);

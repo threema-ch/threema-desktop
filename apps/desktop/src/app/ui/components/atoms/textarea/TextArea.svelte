@@ -200,8 +200,9 @@
 
       // Workaround to avoid recursive access to compose area.
       //
-      // TODO(https://github.com/threema-ch/compose-area/issues/97, https://github.com/threema-ch/compose-area/issues/98):
-      // Fix this, see this discussion in MR !92 (#note_31788) for details.
+      // Fix this, see https://github.com/threema-ch/compose-area/issues/97,
+      // https://github.com/threema-ch/compose-area/issues/98, and discussion in MR !92
+      // (#note_31788) for details.
       const currentIsEmpty = context.is_empty();
       isEmpty = currentIsEmpty;
 

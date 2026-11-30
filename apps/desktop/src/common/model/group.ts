@@ -133,7 +133,7 @@ export function getDisplayName(
         memberNames.unshift(creator.get().view.displayName);
     }
 
-    // TODO(DESK-1570) Move this to correctly display the user with the 'Me' string.
+    // TODO(DESK-1570): Move this to correctly display the user with the 'Me' string.
     if (userState === GroupUserState.MEMBER) {
         memberNames.push(
             services.model.user.profileSettings.get().view.nickname ??
@@ -1932,7 +1932,7 @@ export class GroupModelRepository implements GroupRepository {
         switch (result) {
             case 'success':
                 if (mode.shouldDelete) {
-                    // TODO(DESK-1824) Make sure the group is not needed anymore after deleting the
+                    // TODO(DESK-1824): Make sure the group is not needed anymore after deleting the
                     // corresponding database entry.
                     //
                     // anyway, we can delete the underlying data from the database here and pass

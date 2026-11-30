@@ -228,7 +228,7 @@ function isReceiverMatchingSearchTerm(
     }
 }
 
-// TODO(DESK-236) Add distribution lists here.
+// TODO(DESK-236): Add distribution lists here.
 export function isReceiverPreviewListItemRetained(
     itemStore: IQueryableStore<ReceiverPreviewListItem<unknown>>,
     currentSearchTerm?: string,

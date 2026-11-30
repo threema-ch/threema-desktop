@@ -39,7 +39,7 @@ export interface ProfileSettingsView {
     readonly nickname?: Nickname | undefined;
     readonly profilePicture?: {
         readonly blob: ReadonlyUint8Array;
-        // TODO(DESK-1612) Make these fields mandatory.
+        // TODO(DESK-1612): Make these fields mandatory.
         readonly blobId?: BlobId;
         readonly lastUploadedAt?: Date;
         readonly key?: RawBlobKey;

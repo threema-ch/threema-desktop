@@ -1056,7 +1056,7 @@ function main(
 
         electron.ipcMain.on(ElectronIpcCommand.SET_SPELLCHECK, (event, enable: boolean) => {
             validateSenderFrame(event.senderFrame);
-            // TODO(DESK-1458) Enable spellcheck in other systems as well
+            // TODO(DESK-1458): Enable spellcheck in other systems as well
             if (process.platform === 'darwin') {
                 updateElectronSettings({spellCheck: {enabled: enable}}, appPath, log);
                 restartApplication('restart');
@@ -1396,7 +1396,7 @@ function main(
                 }
 
                 // Allow users to add the misspelled word to the dictionary
-                // TODO(DESK-1512) Add a mapping for different languages
+                // TODO(DESK-1512): Add a mapping for different languages
                 if (params.misspelledWord.length !== 0) {
                     menu.append(
                         new electron.MenuItem({

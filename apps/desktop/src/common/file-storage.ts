@@ -199,7 +199,7 @@ export function deleteFilesInBackground(file: FileStorage, log: Logger, fileIds:
 /**
  * Typeguard to check if a file storage has the ability to copy files to another file storage.
  *
- * TODO(DESK-1480) Pass the class directly for type safety instead of working with the abstracted
+ * TODO(DESK-1480): Pass the class directly for type safety instead of working with the abstracted
  * interface.
  */
 export function canCopyFiles(storage: FileStorage): storage is CopyableFileStorage {
