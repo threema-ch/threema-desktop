@@ -1061,7 +1061,7 @@ generate:desktop:screenshots:
       for flavor in "${flavors[@]}"; do
         pnpm run "package:desktop:$flavor"
       done
-    # Create `.flatpakref` files and, if `END_OF_LIFE` is set, mark the apps as end-of-life.
+    # Create `.flatpakref` files.
     - |
       for flavor in "${flavors[@]}"; do
         case "$flavor" in
@@ -1107,27 +1107,7 @@ generate:desktop:screenshots:
         echo "$FREF:"
         cat $FREF
         echo "---"
-
-        # Re-commit the app ref with an end-of-life marker, so that users of this (deprecated)
-        # repository are asked to switch to the Flathub package with the same app ID. Their app
-        # data is kept, because it is stored per app ID.
-        if [[ "${END_OF_LIFE:-false}" = "true" ]]; then
-          REF="app/${APPID}/$(flatpak --default-arch)/${BRANCH}"
-          EOL_REASON="This version of Threema is no longer updated. Threema is now available on Flathub. To switch and keep your data, run: flatpak install --reinstall flathub ${APPID}"
-          echo "Marking $REF as end-of-life"
-          flatpak build-commit-from \
-            --gpg-sign="$GPG_ID" \
-            --end-of-life="$EOL_REASON" \
-            --src-ref="$REF" \
-            --no-update-summary \
-            apps/desktop/packaging/flatpak/repo "$REF"
-        fi
       done
-      # Update the (signed) summary and appstream data once, so that clients see the end-of-life
-      # markers.
-      if [[ "${END_OF_LIFE:-false}" = "true" ]]; then
-        flatpak build-update-repo --gpg-sign="$GPG_ID" apps/desktop/packaging/flatpak/repo
-      fi
     # Dump gpg public key.
     - gpg --export --armor $GPG_ID > apps/desktop/packaging/flatpak/repo/signkey.pub
     # Sync to server.
