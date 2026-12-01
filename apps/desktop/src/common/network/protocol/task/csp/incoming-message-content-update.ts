@@ -70,16 +70,22 @@ export class IncomingMessageContentUpdateTask
         }
         const message = conversation.get().controller.getMessage(this._messageId);
 
-        // 2. If `message` is not defined or the sender is not the original sender of
-        //    `message`, discard the message and abort these steps.
+        // 2. If `referred-message` is not defined, abort these steps.
+        //
+        // Note: The message isn't discarded on purpose because on linked devices the referred
+        // message may exist. Since this task runs after the message has been reflected, aborting
+        // here is sufficient.
         if (message === undefined) {
             this._log.warn(
-                `Discarding conversation message update of type ${this._update.type} for message ${u64ToHexLe(
+                `Ignoring conversation message update of type ${this._update.type} for message ${u64ToHexLe(
                     this._messageId,
                 )} as the target message was not found`,
             );
             return;
         }
+
+        // 3. If the sender is not the original sender of `referred-message`, discard the message
+        //    and abort these steps.
         if (message.ctx !== MessageDirection.INBOUND) {
             this._log.warn(
                 `Discarding conversation message update of type ${this._update.type} for message ${u64ToHexLe(
@@ -98,8 +104,8 @@ export class IncomingMessageContentUpdateTask
             return;
         }
 
-        // 3. If `message` is not editable/deletable (see the associated _Edit applies to_, _Delete applies to_
-        // property), discard the message and abort these steps.
+        // 4. If `message` is not editable/deletable (see the associated _Edit applies to_, _Delete
+        //    applies to_ property), discard the message and abort these steps.
         if (message.type === MessageType.DELETED) {
             this._log.warn(
                 `Discarding conversation message update of type ${this._update.type} for message ${u64ToHexLe(
