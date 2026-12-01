@@ -838,6 +838,7 @@ export enum TransactionScope {
     NEW_DEVICE_SYNC = 6,
     DROP_DEVICE = 7,
     WORK_SYNC_DELTA = 8,
+    O2O_CALL = 9,
 }
 /** @generate convert */
 export enum TypingIndicatorPolicy {

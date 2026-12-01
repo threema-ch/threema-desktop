@@ -2365,6 +2365,8 @@ export namespace TransactionScope {
     export type DROP_DEVICE = typeof DROP_DEVICE;
     export const WORK_SYNC_DELTA = 8;
     export type WORK_SYNC_DELTA = typeof WORK_SYNC_DELTA;
+    export const O2O_CALL = 9;
+    export type O2O_CALL = typeof O2O_CALL;
 }
 /** @generate convert name */
 export type TransactionScope = (typeof TransactionScope)[keyof typeof TransactionScope];
@@ -2379,6 +2381,7 @@ export namespace TransactionScopeUtils {
         TransactionScope.NEW_DEVICE_SYNC,
         TransactionScope.DROP_DEVICE,
         TransactionScope.WORK_SYNC_DELTA,
+        TransactionScope.O2O_CALL,
     ] as const);
     export function fromNumber(value: u53, fallback?: TransactionScope): TransactionScope {
         if ((ALL as ReadonlySet<u53>).has(value)) {
@@ -2405,6 +2408,7 @@ export namespace TransactionScopeUtils {
         [TransactionScope.NEW_DEVICE_SYNC]: 'NEW_DEVICE_SYNC',
         [TransactionScope.DROP_DEVICE]: 'DROP_DEVICE',
         [TransactionScope.WORK_SYNC_DELTA]: 'WORK_SYNC_DELTA',
+        [TransactionScope.O2O_CALL]: 'O2O_CALL',
     } as const;
     export function nameOf<T extends u53>(value: T): string | undefined {
         return (NAME_OF as Record<u53, string | undefined>)[value];
