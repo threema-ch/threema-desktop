@@ -58,7 +58,7 @@
     "test:mocha": "nyc --nycrc-path .nycrc.mocha.json --temp-dir \".nyc_output_mocha/$TURBO_BUILD_VARIANT-$TURBO_BUILD_ENVIRONMENT\" --reporter=text node tools/run-tests.cjs mocha -- --reporter mocha-junit-reporter --reporter-options mochaFile=\"./junit/$TURBO_BUILD_VARIANT-$TURBO_BUILD_ENVIRONMENT/mocha.xml\"",
     "test:playwright": "pnpm exec playwright test"
   },
-  "packageManager": "pnpm@11.26.0",
+  "packageManager": "pnpm@12.27.0",
   "engines": {
     "node": "24.22.1"
   },

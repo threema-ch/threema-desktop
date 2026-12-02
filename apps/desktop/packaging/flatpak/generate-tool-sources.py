@@ -155,23 +155,42 @@ def pnpm_sources() -> list[Source]:
         raise ValueError(f'Unexpected packageManager: {package_manager}')
     print(f'pnpm: {version}')
 
-    dist = json.loads(fetch(f'https://registry.npmjs.org/pnpm/{version}'))['dist']
-    algorithm, _, digest = dist['integrity'].partition('-')
-    if algorithm != 'sha512':
-        raise ValueError(f'Unexpected integrity algorithm for pnpm: {algorithm}')
-    return [
-        {
-            'type': 'archive',
-            'url': dist['tarball'],
-            'sha512': base64.b64decode(digest).hex(),
-            'dest': 'pnpm',
-        },
-        {
-            'type': 'shell',
-            'commands': ['chmod +x pnpm.mjs', 'ln -s pnpm.mjs pnpm'],
-            'dest': 'pnpm/bin',
-        },
+    # Since pnpm 12, the `pnpm` package is only a wrapper around a native binary, which is shipped
+    # in a separate platform-specific `@pnpm/exe.<target>` package. If the wrapper cannot find that
+    # package in its own `node_modules`, it tries to download the binary, which fails in the
+    # offline flatpak build. So, provide it there.
+    npm_arches = {'aarch64': 'arm64', 'x86_64': 'x64'}
+    packages: list[tuple[str, str, list[str], list[str]]] = [
+        ('pnpm', 'pnpm', ['chmod +x bin/pnpm.mjs', 'ln -s pnpm.mjs bin/pnpm'], []),
+        *(
+            (
+                f'@pnpm/exe.linux-{npm_arches[arch]}',
+                f'pnpm/node_modules/@pnpm/exe.linux-{npm_arches[arch]}',
+                ['chmod +x pnpm'],
+                [arch],
+            )
+            for arch in ARCHES
+        ),
     ]
+
+    sources = []
+    for package, dest, commands, only_arches in packages:
+        dist = json.loads(fetch(f'https://registry.npmjs.org/{package}/{version}'))['dist']
+        algorithm, _, digest = dist['integrity'].partition('-')
+        if algorithm != 'sha512':
+            raise ValueError(f'Unexpected integrity algorithm for {package}: {algorithm}')
+        arches = {'only-arches': only_arches} if only_arches else {}
+        sources.append(
+            {
+                'type': 'archive',
+                'url': dist['tarball'],
+                'sha512': base64.b64decode(digest).hex(),
+                'dest': dest,
+                **arches,
+            }
+        )
+        sources.append({'type': 'shell', 'commands': commands, 'dest': dest, **arches})
+    return sources
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
