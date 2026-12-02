@@ -44,14 +44,14 @@ export default defineConfig(
     {
         files: ['scripts/**/*.{mjs,cjs}', 'eslint.config.mjs'],
         rules: {
-            'import/no-extraneous-dependencies': [
+            'import-x/no-extraneous-dependencies': [
                 'error',
                 {
                     devDependencies: true,
                     packageDir: import.meta.dirname,
                 },
             ],
-            'import/no-unassigned-import': 'off',
+            'import-x/no-unassigned-import': 'off',
         },
     },
 );

@@ -7,7 +7,7 @@
  * For communication with the application, the contextBridge must be used.
  */
 import type {u53} from '@threema/ts-utils/integer/u53';
-// eslint-disable-next-line import/no-extraneous-dependencies
+// eslint-disable-next-line import-x/no-extraneous-dependencies
 import {contextBridge, ipcRenderer} from 'electron';
 
 import type {

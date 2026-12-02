@@ -19,7 +19,7 @@ allowBuilds:
 
 catalog:
   '@badrap/valita': 0.5.5
-  '@eslint/js': ~9.39.5
+  '@eslint/js': ~10.0.1
   '@humanspeak/svelte-virtual-list': ~0.5.14
   '@playwright/test': 1.65.1
   '@prettier/plugin-xml': 3.4.2
@@ -41,7 +41,7 @@ catalog:
   debug: ~4.4.1
   eslint-plugin-svelte: ~3.24.1
   eslint-plugin-storybook: 10.6.7
-  eslint: ~9.39.5
+  eslint: ~10.16.0
   globals: 17.14.0
   i18next-cli: ~1.88.0
   long: 5.3.2

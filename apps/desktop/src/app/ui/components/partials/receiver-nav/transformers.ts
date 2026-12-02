@@ -38,8 +38,6 @@ function getSortedReceiverItems(
         | undefined,
     getAndSubscribe: GetAndSubscribeFunction,
 ): ReceiverPreviewListProps<ContextMenuItemHandlerProps<AnyReceiver>>['items'] | undefined {
-    let receiverListItems: Remote<ReceiverListItemViewModelBundle<AnyReceiver>>[] = [];
-
     const contactListItemSetStore = receiverListViewModel?.contactListItemSetStore;
     if (contactListItemSetStore === undefined) {
         return undefined;
@@ -54,7 +52,7 @@ function getSortedReceiverItems(
 
     // Cast is necessary here, as TypeScript is not able to infer that `Contact` and `Group` are
     // both subtypes of `AnyReceiver`.
-    receiverListItems = [
+    const receiverListItems = [
         ...getAndSubscribe(contactListItemSetStore),
         ...getAndSubscribe(groupListItemSetStore),
     ] as Remote<ReceiverListItemViewModelBundle<AnyReceiver>>[];

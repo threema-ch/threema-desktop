@@ -11,7 +11,7 @@
 /* eslint-disable
    capitalized-comments,
    @typescript-eslint/consistent-type-imports,
-   import/no-default-export,
+   import-x/no-default-export,
 */
 
 /**
@@ -266,7 +266,7 @@ declare module '*?inline' {
 }
 /* eslint-enable
    capitalized-comments,
-   import/no-default-export,
+   import-x/no-default-export,
 */
 
 /**

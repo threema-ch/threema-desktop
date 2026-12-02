@@ -116,7 +116,7 @@ export async function transferOldMessages(
     }
 
     const pollClosedMessages: DbCreateMessage<DbPollMessage>[] = [];
-    let messages = [];
+    let messages: ReturnType<typeof oldDb.getMessagesByContactIdentities>;
     let offset = 0;
     do {
         // Get the messages out of the old database
@@ -288,7 +288,7 @@ export async function transferOldMessages(
 
     // Now we want to move the status messages;
     offset = 0;
-    let statusMessages = [];
+    let statusMessages: ReturnType<typeof oldDb.getStatusMessages>;
     do {
         statusMessages = oldDb.getStatusMessages({limit: chunkSize, offset});
         offset += chunkSize;

@@ -95,7 +95,7 @@ export default defineConfig(({isPreview}) => ({
     server: {
         host: '127.0.0.1',
         port: 5173,
-        hmr: {
+        ws: {
             port: 5173,
             host: '127.0.0.1',
         },

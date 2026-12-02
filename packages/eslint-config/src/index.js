@@ -4,9 +4,9 @@ import typescriptPlugin from '@typescript-eslint/eslint-plugin';
 import eslintParser from '@typescript-eslint/parser';
 import prettier from 'eslint-config-prettier';
 import globals from 'globals';
-import * as importPlugin from 'eslint-plugin-import';
 import jsdoc from 'eslint-plugin-jsdoc';
 import svelte from 'eslint-plugin-svelte';
+import {importX} from 'eslint-plugin-import-x';
 import {configs} from 'typescript-eslint';
 import turbo from 'eslint-plugin-turbo';
 
@@ -24,8 +24,8 @@ export function getConfig(
     return [
         js.configs.recommended,
         configs.strict,
-        importPlugin.flatConfigs.recommended,
-        importPlugin.flatConfigs.typescript,
+        importX.flatConfigs.recommended,
+        importX.flatConfigs.typescript,
         jsdoc.configs['flat/recommended'],
         svelte.configs['flat/recommended'],
         svelte.configs['flat/prettier'],
@@ -59,10 +59,10 @@ export function getConfig(
             },
 
             settings: {
-                'import/parsers': {
+                'import-x/parsers': {
                     '@typescript-eslint/parser': ['.ts'],
                 },
-                'import/resolver': {
+                'import-x/resolver': {
                     // Note: Uses the `tsconfig.json` of the linted package and always tries to
                     // resolve types (both are the defaults).
                     typescript: {},
@@ -205,6 +205,7 @@ export function getConfig(
                 'prefer-rest-params': 'error',
                 'prefer-spread': 'error',
                 'prefer-template': 'error',
+                'preserve-caught-error': 'off',
                 'radix': ['error', 'always'],
                 'require-await': 'error',
                 'require-unicode-regexp': 'error',
@@ -435,27 +436,29 @@ export function getConfig(
 
                 // TODO: Should replace the two TS rules but import has no
                 // @typescript-eslint/no-import-type-side-effects equivalent atm.
-                // 'import/consistent-type-specifier-style': ['error', 'prefer-inline'],
+                // 'import-x/consistent-type-specifier-style': ['error', 'prefer-inline'],
                 // TODO: Wait for https://github.com/import-js/eslint-plugin-import/issues/2729
-                // 'import/extensions': ['error', 'always'],
-                'import/newline-after-import': 'error',
-                'import/no-absolute-path': 'error',
-                'import/no-default-export': 'error',
+                // 'import-x/extensions': ['error', 'always'],
+                'import-x/newline-after-import': 'error',
+                'import-x/no-absolute-path': 'error',
+                'import-x/no-default-export': 'error',
                 // We remove this rule for now and use the standard ES-Lint rule: https://eslint.org/docs/latest/rules/no-duplicate-imports
                 // The reason is that svelte imports all modules from one file, which this rules disallows.
                 // See https://github.com/import-js/eslint-plugin-import/issues/1479 for the corresponding issue.
-                // 'import/no-duplicates': ['error', {'prefer-inline': true}],
-                'import/no-empty-named-blocks': 'error',
-                'import/no-mutable-exports': 'error',
-                'import/no-named-as-default-member': 'error',
-                'import/no-named-as-default': 'error',
-                'import/no-named-default': 'error',
-                'import/no-self-import': 'error',
-                'import/no-unassigned-import': 'error',
+                // 'import-x/no-duplicates': ['error', {'prefer-inline': true}],
+                // Note: Must be disabled explicitly, since `importX.flatConfigs.recommended` enables it.
+                'import-x/no-duplicates': 'off',
+                'import-x/no-empty-named-blocks': 'error',
+                'import-x/no-mutable-exports': 'error',
+                'import-x/no-named-as-default-member': 'error',
+                'import-x/no-named-as-default': 'error',
+                'import-x/no-named-default': 'error',
+                'import-x/no-self-import': 'error',
+                'import-x/no-unassigned-import': 'error',
                 // Note: This can be occasionally useful to detect unused exports but use it with caution
-                // 'import/no-unused-modules': ['error', {unusedExports: true}],
-                'import/no-useless-path-segments': 'error',
-                'import/order': [
+                // 'import-x/no-unused-modules': ['error', {unusedExports: true}],
+                'import-x/no-useless-path-segments': 'error',
+                'import-x/order': [
                     'error',
                     {
                         'newlines-between': 'always',
@@ -574,14 +577,14 @@ export function getConfig(
                 '@typescript-eslint/explicit-module-boundary-types': 'off',
                 '@typescript-eslint/no-var-requires': 'off',
                 '@typescript-eslint/no-require-imports': 'off',
-                'import/no-default-export': 'off',
+                'import-x/no-default-export': 'off',
             },
         },
 
         // Rules for all files.
         {
             rules: {
-                'import/no-extraneous-dependencies': [
+                'import-x/no-extraneous-dependencies': [
                     'error',
                     {
                         // Config files are allowed to use `devDependencies`.
@@ -820,6 +823,8 @@ export function getTypeScriptConfigMixin(
         // Our domain enums are deliberately value-compatible with the protobuf enums they are
         // assigned to (and vice versa), which this rule would flag at every boundary.
         '@typescript-eslint/no-unsafe-enum-assignment': 'off',
+        // TODO: Is probably nice, but doesn't match with our codebase currently.
+        '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
         '@typescript-eslint/no-unsafe-member-access': 'off', // Handled by svelte-check
         '@typescript-eslint/no-useless-empty-export': 'error',
         '@typescript-eslint/non-nullable-type-assertion-style': 'error',

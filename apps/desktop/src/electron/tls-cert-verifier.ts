@@ -2,7 +2,7 @@ import {createHash, X509Certificate} from 'node:crypto';
 
 import {byteEquals} from '@threema/ts-utils/byte/byte-equals';
 import type {Request, WebContents} from 'electron';
-// eslint-disable-next-line import/no-extraneous-dependencies
+// eslint-disable-next-line import-x/no-extraneous-dependencies
 import * as electron from 'electron';
 
 import {ElectronIpcCommand} from '~/common/enum';

@@ -135,7 +135,7 @@ export function truncate(
         const left = focusIndices[index - 1];
         const right = focusIndices[index + 1];
 
-        let delta = lowestDelta;
+        let delta: number;
         if (left !== undefined && right !== undefined) {
             delta = focusIndex - left + right - focusIndex;
         } else if (left !== undefined) {

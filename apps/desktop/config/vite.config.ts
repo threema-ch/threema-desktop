@@ -255,7 +255,7 @@ function makeConfig(pkg: PackageJson, env: ConfigEnv): Omit<ImportMeta['env'], '
 
     let shortAppName;
     let appName;
-    let deepLink: string | undefined = undefined;
+    let deepLink: string;
     let presetOppfUrl: {readonly full: string} | undefined = undefined;
     let appIdentifier: string | undefined = undefined;
     if (buildFlavor === 'custom-onprem') {

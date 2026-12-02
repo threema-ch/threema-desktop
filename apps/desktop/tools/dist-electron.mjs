@@ -11,7 +11,7 @@ import {flipFuses, FuseVersion, FuseV1Options} from '@electron/fuses';
 import {FetchDownloader} from '@electron/get';
 import {packager} from '@electron/packager';
 import debug from 'debug';
-import fsExtra from 'fs-extra';
+import fsExtra from 'fs-extra/esm';
 
 import {
     BUILD_FLAVORS,

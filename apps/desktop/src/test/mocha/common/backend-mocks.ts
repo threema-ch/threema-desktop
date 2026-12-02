@@ -1106,7 +1106,7 @@ export class TestHandle implements ActiveTaskCodecHandle<'volatile'> {
 
         // Special case: 'ACCEPT' with data
         let instruction: MessageFilterInstruction;
-        let data: T | undefined = undefined;
+        let data: T | undefined;
         if (inner instanceof Array) {
             [instruction, data] = inner;
             // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition

@@ -317,7 +317,7 @@ function getSuggestedOffsetCorrection(
         right: Math.abs(Math.min(relativeOffset.right, 0)),
     };
 
-    let offsetCorrectionLeft = 0;
+    let offsetCorrectionLeft: number;
     if (horizontalScrollPosition === 'left-half') {
         // Because we're in the left half, moving the popover more to the right is likely safer.
         offsetCorrectionLeft =
@@ -346,7 +346,7 @@ function getSuggestedOffsetCorrection(
                   -clamp(overflow.right, {min: 0});
     }
 
-    let offsetCorrectionTop = 0;
+    let offsetCorrectionTop: number;
     if (verticalScrollPosition === 'top-half') {
         offsetCorrectionTop =
             overflow.top > overflow.bottom

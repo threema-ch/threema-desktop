@@ -144,7 +144,7 @@ export class Updater {
      * successful or the user chooses to stop.
      */
     private async _downloadAndInstall(updateInfo: UpdateInfo): Promise<void> {
-        let retry = false;
+        let retry: boolean;
         do {
             try {
                 // Clear existing update subfolder before downloading any new files.

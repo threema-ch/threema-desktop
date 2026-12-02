@@ -89,7 +89,7 @@
           readonly index: u53;
         },
   ): void {
-    let targetIndex: u53 | undefined = undefined;
+    let targetIndex: u53;
     if (hasProperty(anchoredItem, 'id')) {
       targetIndex = filteredPreviewListItems.findIndex((item) => item.get().id === anchoredItem.id);
     } else {

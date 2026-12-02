@@ -154,6 +154,7 @@
     "electron": "45.3.3",
     "electron-installer-dmg": "~5.0.1",
     "eslint": "catalog:",
+    "eslint-import-resolver-typescript": "4.4.5",
     "eslint-plugin-svelte": "catalog:",
     "fs-extra": "~11.4.1",
     "globals": "catalog:",

@@ -15,14 +15,14 @@ export default defineConfig(
     {
         files: ['**/*.test.ts', 'src/utils/test/**/*.ts', 'vitest.config.ts'],
         rules: {
-            'import/no-extraneous-dependencies': [
+            'import-x/no-extraneous-dependencies': [
                 'error',
                 {
                     devDependencies: true,
                     packageDir: import.meta.dirname,
                 },
             ],
-            'import/no-unassigned-import': 'off',
+            'import-x/no-unassigned-import': 'off',
         },
     },
 );

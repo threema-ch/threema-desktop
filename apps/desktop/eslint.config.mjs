@@ -45,13 +45,12 @@ export default defineConfig(
 
     {
         rules: {
-            // TODO: Currently broken for e.g. 'sinon' and 'chai' which affects tests, see:
-            // https://github.com/import-js/eslint-plugin-import/issues/2168
-            'import/no-extraneous-dependencies': [
+            'import-x/no-extraneous-dependencies': [
                 'error',
                 {
                     devDependencies: [
                         '{config,packaging,test,tools}/**',
+                        'src/test/**',
                         'eslint.config.mjs',
                         'i18next.config.ts',
                         'playwright.config.ts',
@@ -80,8 +79,8 @@ export default defineConfig(
             '@typescript-eslint/explicit-module-boundary-types': 'off',
             '@typescript-eslint/no-var-requires': 'off',
             '@typescript-eslint/no-require-imports': 'off',
-            'import/no-default-export': 'off',
-            'import/no-extraneous-dependencies': ['error', {devDependencies: true}],
+            'import-x/no-default-export': 'off',
+            'import-x/no-extraneous-dependencies': ['error', {devDependencies: true}],
         },
         extends: [configs.disableTypeChecked],
     },
@@ -106,7 +105,7 @@ export default defineConfig(
             '@typescript-eslint/explicit-module-boundary-types': 'off',
             '@typescript-eslint/no-var-requires': 'off',
             '@typescript-eslint/no-require-imports': 'off',
-            'import/no-default-export': 'off',
+            'import-x/no-default-export': 'off',
         },
     },
 
@@ -135,7 +134,7 @@ export default defineConfig(
     {
         files: ['src/app/**'],
         rules: {
-            'import/no-unassigned-import': ['error', {allow: ['**/*.css', '**/*.scss']}],
+            'import-x/no-unassigned-import': ['error', {allow: ['**/*.css', '**/*.scss']}],
         },
         languageOptions: {
             globals: {
@@ -164,7 +163,7 @@ export default defineConfig(
                     },
                 ],
                 '@typescript-eslint/use-unknown-in-catch-callback-variable': 'off',
-                'import/no-mutable-exports': 'off',
+                'import-x/no-mutable-exports': 'off',
                 'prefer-const': [
                     'error',
                     {
@@ -205,8 +204,8 @@ export default defineConfig(
             '@typescript-eslint/no-empty-object-type': 'off',
             '@typescript-eslint/naming-convention': 'off',
             'prefer-const': 'off',
-            'import/newline-after-import': 'off',
-            'import/order': 'off',
+            'import-x/newline-after-import': 'off',
+            'import-x/order': 'off',
         },
     },
 
@@ -303,16 +302,12 @@ export default defineConfig(
             'no-console': 'off',
             'func-names': 'off',
             'prefer-arrow-callback': 'off',
-            'import/no-default-export': 'off',
+            'import-x/no-default-export': 'off',
 
             // Mocha requires these.
             '@typescript-eslint/no-invalid-this': 'off',
             '@typescript-eslint/no-unused-expressions': 'off',
             '@typescript-eslint/no-misused-spread': 'off',
-
-            // TODO: Currently broken for e.g. 'sinon' and 'chai' which affects tests, see:
-            // https://github.com/import-js/eslint-plugin-import/issues/2168
-            'import/no-extraneous-dependencies': 'off',
 
             'jsdoc/require-jsdoc': 'off',
         },

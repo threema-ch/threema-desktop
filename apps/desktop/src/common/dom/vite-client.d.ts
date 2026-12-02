@@ -14,7 +14,7 @@
    @typescript-eslint/consistent-indexed-object-style,
    @typescript-eslint/consistent-type-definitions,
    @typescript-eslint/triple-slash-reference,
-   import/no-default-export,
+   import-x/no-default-export,
 */
 /// <reference path="../vite-client.d.ts" />
 

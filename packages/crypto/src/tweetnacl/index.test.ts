@@ -1,7 +1,7 @@
 import type {ReadonlyUint8Array} from '@threema/ts-utils/array/readonly-uint8-array';
 import {byteEquals} from '@threema/ts-utils/byte/byte-equals';
 import type {u53} from '@threema/ts-utils/integer/u53';
-import * as tweetnacl from 'tweetnacl';
+import tweetnacl from 'tweetnacl';
 import {describe, expect, it} from 'vitest';
 
 import {type CryptoBoxBackend, NONCE_UNGUARDED_SCOPE} from '../backend.js';

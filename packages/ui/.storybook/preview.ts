@@ -2,7 +2,7 @@ import type {Preview} from '@storybook/svelte-vite';
 
 // Imports the theme and applies the styles the consuming apps are expected to provide.
 //
-// eslint-disable-next-line import/no-unassigned-import
+// eslint-disable-next-line import-x/no-unassigned-import
 import './preview.css';
 
 import BrandingDecorator from './BrandingDecorator.svelte';
@@ -82,5 +82,5 @@ const preview: Preview = {
     },
 };
 
-// eslint-disable-next-line import/no-default-export
+// eslint-disable-next-line import-x/no-default-export
 export default preview;

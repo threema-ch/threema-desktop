@@ -347,7 +347,7 @@ export class TaskError extends BaseError {
 export function placeholderTextForUnhandledMessage(
     d2dMessageType: D2dCspMessageType,
 ): string | undefined {
-    let messageTitle = undefined;
+    let messageTitle: string | undefined;
 
     switch (d2dMessageType) {
         case CspE2eConversationType.DEPRECATED_IMAGE:

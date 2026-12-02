@@ -3,7 +3,7 @@ import {bytesToHex} from '@threema/ts-utils/conversion/bytes-to-hex';
 import {hexToBytes} from '@threema/ts-utils/conversion/hex-to-bytes';
 import type {u64} from '@threema/ts-utils/integer/u64';
 import {ValueObject} from '@threema/ts-utils/object/value-object';
-import * as tweetnacl from 'tweetnacl';
+import tweetnacl from 'tweetnacl';
 import {describe, expect, it} from 'vitest';
 
 import {NONCE_UNGUARDED_SCOPE} from '../backend.js';

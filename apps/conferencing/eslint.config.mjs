@@ -28,7 +28,7 @@ export default defineConfig(
     {
         files: ['src/**/*.ts'],
         rules: {
-            'import/no-unassigned-import': ['error', {allow: ['**/*.css']}],
+            'import-x/no-unassigned-import': ['error', {allow: ['**/*.css']}],
         },
     },
 
@@ -45,14 +45,14 @@ export default defineConfig(
             'vitest.config.ts',
         ],
         rules: {
-            'import/no-extraneous-dependencies': [
+            'import-x/no-extraneous-dependencies': [
                 'error',
                 {
                     devDependencies: true,
                     packageDir: import.meta.dirname,
                 },
             ],
-            'import/no-unassigned-import': 'off',
+            'import-x/no-unassigned-import': 'off',
         },
     },
 

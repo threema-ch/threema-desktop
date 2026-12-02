@@ -21,7 +21,7 @@ export default defineConfig(
     {
         files: ['src/**'],
         rules: {
-            'import/no-extraneous-dependencies': [
+            'import-x/no-extraneous-dependencies': [
                 'error',
                 {
                     devDependencies: false,
@@ -42,14 +42,14 @@ export default defineConfig(
     {
         files: ['**/*.test.ts', 'vitest.config.ts', 'src/utils/test/**'],
         rules: {
-            'import/no-extraneous-dependencies': [
+            'import-x/no-extraneous-dependencies': [
                 'error',
                 {
                     devDependencies: true,
                     packageDir: import.meta.dirname,
                 },
             ],
-            'import/no-unassigned-import': 'off',
+            'import-x/no-unassigned-import': 'off',
         },
     },
 
@@ -57,7 +57,7 @@ export default defineConfig(
     {
         files: ['**/*.stories.svelte', '.storybook/**'],
         rules: {
-            'import/no-extraneous-dependencies': [
+            'import-x/no-extraneous-dependencies': [
                 'error',
                 {
                     devDependencies: true,

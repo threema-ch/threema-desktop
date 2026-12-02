@@ -6,7 +6,7 @@ import type {u64} from '@threema/ts-utils/integer/u64';
 import type {u8} from '@threema/ts-utils/integer/u8';
 import {assert} from '@threema/ts-utils/meta/assert';
 import type {WeakOpaque} from '@threema/ts-utils/meta/newtype';
-import * as tweetnacl from 'tweetnacl';
+import tweetnacl from 'tweetnacl';
 
 import type {CryptoBackend, CryptoBoxBackend, CryptoPrng, NonceUnguardedScope} from '../backend.js';
 import {CryptoBox} from '../box.js';

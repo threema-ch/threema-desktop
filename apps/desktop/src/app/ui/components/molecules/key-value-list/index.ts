@@ -33,7 +33,7 @@ import Section from './internal/section/Section.svelte';
  * ```
  */
 
-/* eslint-disable import/no-default-export, @typescript-eslint/naming-convention */
+/* eslint-disable import-x/no-default-export, @typescript-eslint/naming-convention */
 export default Object.assign(KeyValueList, {
     Section: Object.assign(Section, {
         Item,
@@ -48,4 +48,4 @@ export default Object.assign(KeyValueList, {
     ItemWithSwitch,
     ItemWithHint,
 });
-/* eslint-enable import/no-default-export, @typescript-eslint/naming-convention */
+/* eslint-enable import-x/no-default-export, @typescript-eslint/naming-convention */

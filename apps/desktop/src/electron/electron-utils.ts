@@ -6,7 +6,7 @@ import {UTF8} from '@threema/ts-utils/codec/utf8';
 import {base64ToU8a} from '@threema/ts-utils/conversion/base64-to-u8a';
 import {u8aToBase64} from '@threema/ts-utils/conversion/u8a-to-base64';
 import type {u53} from '@threema/ts-utils/integer/u53';
-// eslint-disable-next-line import/no-extraneous-dependencies
+// eslint-disable-next-line import-x/no-extraneous-dependencies
 import * as electron from 'electron';
 import type {WebContents} from 'electron/main';
 

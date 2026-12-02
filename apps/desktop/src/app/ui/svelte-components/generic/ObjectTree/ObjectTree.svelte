@@ -10,7 +10,7 @@
   } from '~/app/ui/svelte-components/generic/ObjectTree';
   // Self-import is required by Svelte 5 for recursive components...
   //
-  // eslint-disable-next-line import/no-self-import
+  // eslint-disable-next-line import-x/no-self-import
   import Self from '~/app/ui/svelte-components/generic/ObjectTree/ObjectTree.svelte';
   import {limited} from '~/app/ui/svelte-components/utils/array';
 
