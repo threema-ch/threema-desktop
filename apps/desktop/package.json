@@ -87,7 +87,7 @@
     "fast-sha256": "1.3.0",
     "i18next": "~27.2.9",
     "i18next-icu": "~2.7.0",
-    "intl-messageformat": "~12.1.5",
+    "intl-messageformat": "~12.2.1",
     "long": "catalog:",
     "mediabunny": "1.65.2",
     "protobufjs": "catalog:",
