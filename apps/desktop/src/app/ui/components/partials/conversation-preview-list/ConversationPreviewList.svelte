@@ -118,7 +118,7 @@
   }
 
   function handleNewMessagesButtonClick(): void {
-    virtualListHandle?.scrollToIndex(0).catch(assertUnreachable);
+    virtualListHandle?.scrollToIndex(0, {smoothScroll: true}).catch(assertUnreachable);
   }
 
   $effect(() => {
