@@ -40,10 +40,31 @@
 
   const {router} = services;
 
+  let element = $state<HTMLElement | undefined>(undefined);
   let popoverComponent = $state<Popover | undefined>(undefined);
 
   let contextMenuPosition = $state<VirtualRect | undefined>(undefined);
   let isContextMenuOpen = $state<boolean>(false);
+
+  // Close the context menu as soon as any scrollable ancestor of this item is scrolled.
+  $effect(() => {
+    if (!isContextMenuOpen || element === undefined) {
+      return undefined;
+    }
+
+    const currentElement = element;
+    function handleScroll(event: Event): void {
+      if (event.target instanceof Node && event.target.contains(currentElement)) {
+        closeContextMenu();
+      }
+    }
+
+    // Note: `scroll` events don't bubble, so they need to be captured.
+    window.addEventListener('scroll', handleScroll, {capture: true, passive: true});
+    return () => {
+      window.removeEventListener('scroll', handleScroll, {capture: true});
+    };
+  });
 
   // TODO(DESK-306): Properly implement drafts.
   const draftStore = $derived.by(() => {
@@ -87,6 +108,10 @@
   }
 
   function handleClickContextMenuItem(): void {
+    closeContextMenu();
+  }
+
+  function closeContextMenu(): void {
     if (popoverComponent !== null && popoverComponent !== undefined) {
       popoverComponent.close();
       isContextMenuOpen = false;
@@ -104,6 +129,7 @@
 </script>
 
 <li
+  bind:this={element}
   class="container"
   data-receiver={`${receiver.lookup.type}.${receiver.lookup.uid}`}
   use:contextmenu={handleAlternativeClick}
