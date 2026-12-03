@@ -25,7 +25,6 @@
   import type {DbReceiverLookup} from '~/common/db';
   import {ReceiverType} from '~/common/enum';
   import type {u53} from '~/common/types';
-  import type {IQueryableStore} from '~/common/utils/store';
 
   const {
     actions,
@@ -40,34 +39,32 @@
 
   let routeParams = $state<ConversationRouteParams | undefined>(undefined);
 
-  interface VirtualListItemType {
-    readonly id: ConversationPreviewListId;
-    readonly itemStore: IQueryableStore<ConversationPreviewListItem<THandlerProps>>;
-  }
-
   let virtualListHandle: VirtualListHandle<ConversationPreviewListId> | undefined = $state();
 
   let containerElement = $state<SvelteNullableBinding<HTMLElement>>(null);
 
-  const virtualListItems: VirtualListItemType[] = $derived(
-    items.map((itemStore) => {
-      const item = itemStore.get();
-      return {
-        id: item.id,
-        itemStore,
-      };
-    }),
-  );
-
-  let firstVisibleIndex = $state<u53>(0);
   /**
-   * Note: This does not subscribe to the item stores, so it relies on `items` being replaced
-   * whenever the unread message count of any item changes.
+   * Index of the first item in the viewport, as last reported by the `VirtualList`.
    */
+  let firstVisibleIndex = $state<u53>(0);
+
+  /**
+   * Running totals of unread messages, where the element at index `i` is the sum of unread messages
+   * of all items before index `i` (so it has one more element than `items`). Only recomputed when
+   * `items` changes, so that scrolling only needs a lookup.
+   */
+  const unreadMessageCountPrefixSums: readonly u53[] = $derived.by(() => {
+    const sums: u53[] = [0];
+    let sum = 0;
+    for (const {unreadMessageCount} of items) {
+      sum += unreadMessageCount;
+      sums.push(sum);
+    }
+    return sums;
+  });
+
   const unreadMessagesAboveViewport: u53 = $derived(
-    virtualListItems
-      .slice(0, firstVisibleIndex)
-      .reduce((sum, {itemStore}) => sum + (itemStore.get().unreadMessageCount ?? 0), 0),
+    unreadMessageCountPrefixSums[Math.min(firstVisibleIndex, items.length)] ?? 0,
   );
 
   /**
@@ -147,15 +144,14 @@
   {:else}
     <VirtualList
       bind:this={virtualListHandle}
-      items={virtualListItems}
+      {items}
       onrangechange={handleRangeChange}
       {virtualized}
     >
-      {#snippet snippet({itemStore})}
-        {@const item = itemStore.get()}
+      {#snippet snippet({receiverLookup, store})}
         {@const active =
-          routeParams?.receiverLookup.type === item.receiver.lookup.type &&
-          routeParams.receiverLookup.uid === item.receiver.lookup.uid}
+          routeParams?.receiverLookup.type === receiverLookup.type &&
+          routeParams.receiverLookup.uid === receiverLookup.uid}
 
         <ConversationPreview
           {active}
@@ -163,13 +159,13 @@
             ? undefined
             : {
                 container: containerElement,
-                ...transformContextMenuItemsToContextMenuOptions(itemStore, contextMenuItems),
+                ...transformContextMenuItemsToContextMenuOptions(store, contextMenuItems),
               }}
           {highlights}
-          onclick={async (event) => await handleClickItem(event, item.receiver.lookup, active)}
-          onclickjoincall={() => handleclickjoincall(item.receiver.lookup)}
+          onclick={async (event) => await handleClickItem(event, receiverLookup, active)}
+          onclickjoincall={() => handleclickjoincall(receiverLookup)}
           {services}
-          store={itemStore}
+          {store}
         />
       {/snippet}
     </VirtualList>

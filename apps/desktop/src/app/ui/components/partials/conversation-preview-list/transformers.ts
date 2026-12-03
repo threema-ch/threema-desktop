@@ -8,7 +8,7 @@ import type {ConversationPreviewListProps} from '~/app/ui/components/partials/co
  * to a `ContextMenuProvider`. Wraps the handler callback to inject additional `handlerProps`.
  */
 export function transformContextMenuItemsToContextMenuOptions<THandlerProps>(
-    conversationPreviewListItem: ConversationPreviewListProps<THandlerProps>['items'][u53],
+    conversationPreviewListItem: ConversationPreviewListProps<THandlerProps>['items'][u53]['store'],
     contextMenuItems: ConversationPreviewListProps<THandlerProps>['contextMenuItems'],
 ): NonNullable<ConversationPreviewProps['contextMenuOptions']> {
     if (contextMenuItems === undefined) {

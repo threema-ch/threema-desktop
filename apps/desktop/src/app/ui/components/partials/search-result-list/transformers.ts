@@ -46,73 +46,82 @@ export function conversationSearchResultSetStoreToConversationPreviewListPropsSt
                 // Remove deleted / hidden conversations.
                 .slice(0, limit)
                 .sort(conversationCompareFn)
-                .flatMap((result) => {
-                    if (result.lastMessage === undefined) {
-                        return new ReadableStore({
-                            handlerProps: undefined,
-                            id: tag<ConversationPreviewListId>(result.id),
-                            isArchived: result.visibility === ConversationVisibility.ARCHIVED,
-                            isPinned: result.visibility === ConversationVisibility.PINNED,
-                            isPrivate: result.category === ConversationCategory.PROTECTED,
-                            lastMessage: undefined,
-                            receiver: result.receiver,
-                            totalMessageCount: result.totalMessageCount,
-                            unreadMessageCount: result.unreadMessageCount,
-                            call: result.call,
-                        });
-                    }
-                    return derive(
-                        [result.lastMessage.viewModelStore],
-                        ([{currentValue: lastMessageViewModel}]) => {
-                            let lastMessage: ReturnType<
-                                ConversationPreviewListProps['items'][u53]['get']
-                            >['lastMessage'] = undefined;
-                            switch (lastMessageViewModel.type) {
-                                case 'deleted-message':
-                                    lastMessage = {
-                                        sender: transformMessageSenderProps(lastMessageViewModel),
-                                        status: lastMessageViewModel.status,
-                                        direction: lastMessageViewModel.direction,
-                                    };
-                                    break;
-
-                                case 'regular-message':
-                                    lastMessage = {
-                                        file: lastMessageViewModel.file,
-                                        sender: transformMessageSenderProps(lastMessageViewModel),
-                                        status: lastMessageViewModel.status,
-                                        text: lastMessageViewModel.text,
-                                        direction: lastMessageViewModel.direction,
-                                        pollData: lastMessageViewModel.pollData,
-                                    };
-                                    break;
-
-                                case 'status-message':
-                                    throw new Error(
-                                        'TODO(DESK-1517): Implement status messages in last message previews',
-                                    );
-
-                                default:
-                                    unreachable(lastMessageViewModel);
-                            }
-
-                            return {
-                                handlerProps: undefined,
-                                id: tag<ConversationPreviewListId>(result.id),
-                                isArchived: result.visibility === ConversationVisibility.ARCHIVED,
-                                isPinned: result.visibility === ConversationVisibility.PINNED,
-                                isPrivate: result.category === ConversationCategory.PROTECTED,
-                                lastMessage,
-                                receiver: result.receiver,
-                                totalMessageCount: result.totalMessageCount,
-                                unreadMessageCount: result.unreadMessageCount,
-                                call: result.call,
-                            };
-                        },
-                    );
-                }),
+                .map((result) => ({
+                    id: tag<ConversationPreviewListId>(result.id),
+                    receiverLookup: result.receiver.lookup,
+                    unreadMessageCount: result.unreadMessageCount,
+                    store: conversationSearchResultToConversationPreviewListItemStore(result),
+                })),
         }),
     );
+}
+
+/**
+ * Creates the store of a single `ConversationPreviewList` item for the given search result.
+ */
+function conversationSearchResultToConversationPreviewListItemStore(
+    result: Remote<ConversationSearchResult>,
+): ConversationPreviewListProps['items'][u53]['store'] {
+    if (result.lastMessage === undefined) {
+        return new ReadableStore({
+            handlerProps: undefined,
+            id: tag<ConversationPreviewListId>(result.id),
+            isArchived: result.visibility === ConversationVisibility.ARCHIVED,
+            isPinned: result.visibility === ConversationVisibility.PINNED,
+            isPrivate: result.category === ConversationCategory.PROTECTED,
+            lastMessage: undefined,
+            receiver: result.receiver,
+            totalMessageCount: result.totalMessageCount,
+            unreadMessageCount: result.unreadMessageCount,
+            call: result.call,
+        });
+    }
+    return derive([result.lastMessage.viewModelStore], ([{currentValue: lastMessageViewModel}]) => {
+        let lastMessage: ReturnType<
+            ConversationPreviewListProps['items'][u53]['store']['get']
+        >['lastMessage'] = undefined;
+        switch (lastMessageViewModel.type) {
+            case 'deleted-message':
+                lastMessage = {
+                    sender: transformMessageSenderProps(lastMessageViewModel),
+                    status: lastMessageViewModel.status,
+                    direction: lastMessageViewModel.direction,
+                };
+                break;
+
+            case 'regular-message':
+                lastMessage = {
+                    file: lastMessageViewModel.file,
+                    sender: transformMessageSenderProps(lastMessageViewModel),
+                    status: lastMessageViewModel.status,
+                    text: lastMessageViewModel.text,
+                    direction: lastMessageViewModel.direction,
+                    pollData: lastMessageViewModel.pollData,
+                };
+                break;
+
+            case 'status-message':
+                throw new Error(
+                    'TODO(DESK-1517): Implement status messages in last message previews',
+                );
+
+            default:
+                unreachable(lastMessageViewModel);
+        }
+
+        return {
+            handlerProps: undefined,
+            id: tag<ConversationPreviewListId>(result.id),
+            isArchived: result.visibility === ConversationVisibility.ARCHIVED,
+            isPinned: result.visibility === ConversationVisibility.PINNED,
+            isPrivate: result.category === ConversationCategory.PROTECTED,
+            lastMessage,
+            receiver: result.receiver,
+            totalMessageCount: result.totalMessageCount,
+            unreadMessageCount: result.unreadMessageCount,
+            call: result.call,
+        };
+    });
 }
 
 /**

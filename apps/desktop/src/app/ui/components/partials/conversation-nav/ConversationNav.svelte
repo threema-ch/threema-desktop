@@ -170,35 +170,26 @@
   }
 
   function scrollToFirstConversation(): void {
-    const firstItem = $conversationPreviewListProps?.items.at(0)?.get();
-    if (firstItem === undefined) {
+    const firstEntry = $conversationPreviewListProps?.items.at(0);
+    if (firstEntry === undefined) {
       return;
     }
 
-    conversationPreviewListComponent?.scrollToItem(firstItem.id);
+    conversationPreviewListComponent?.scrollToItem(firstEntry.id);
   }
 
   function scrollToConversation(lookup: DbReceiverLookup): void {
-    const targetItem = $conversationPreviewListProps?.items
-      .find((item) => {
-        if (
-          item.get().receiver.lookup.type === lookup.type &&
-          item.get().receiver.lookup.uid === lookup.uid
-        ) {
-          return true;
-        }
-
-        return false;
-      })
-      ?.get();
-
-    if (targetItem === undefined) {
+    const targetEntry = $conversationPreviewListProps?.items.find(
+      ({receiverLookup}) =>
+        receiverLookup.type === lookup.type && receiverLookup.uid === lookup.uid,
+    );
+    if (targetEntry === undefined) {
       return;
     }
 
     tick()
       .then(() => {
-        conversationPreviewListComponent?.scrollToItem(targetItem.id);
+        conversationPreviewListComponent?.scrollToItem(targetEntry.id);
       })
       .catch((error) => {
         log.error(`Failed to tick: ${ensureError(error)}`);
