@@ -1166,6 +1166,11 @@ function main(
         // Only used in onprem builds.
         const certStore: CertificateStore = new Map();
 
+        // Files of the application directory, as served by the `threemadesktop:` protocol handler.
+        const appDirectoryFileUrl = pathToFileURL(
+            `${path.join(__dirname, '..', 'app')}${path.sep}`,
+        ).href;
+
         session.webRequest.onBeforeRequest((details, callback) => {
             const url = new URL(details.url);
 
@@ -1173,6 +1178,9 @@ function main(
                 !blockRequests ||
                 url.protocol === 'devtools:' ||
                 url.protocol === 'threemadesktop:' ||
+                // The `threemadesktop:` protocol handler serves app files via `net.fetch` of
+                // `file:` URLs, which also pass through this hook.
+                details.url.startsWith(appDirectoryFileUrl) ||
                 url.hostname === 'localhost' ||
                 url.hostname === '127.0.0.1' ||
                 url.hostname === '::1'
