@@ -1,10 +1,10 @@
 {
   "profile": {
-    "identity": "0TPPR39F",
+    "identity": "08E4A9X3",
     "keyStoragePassword": "CHANGE_ME",
-    "privateKey": "eb27b9610faea4dca9f854ab606fbe2e06c795013e82c3b0def264f2f9fb2349"
+    "privateKey": "a02b03d233a808e079e862d867e357ebf7304ec54c38b52c750f2e9784dcda19"
   },
-  "serverGroup": "70",
+  "serverGroup": "50",
   "deviceIds": {
     "d2mDeviceId": 123,
     "cspDeviceId": 456
