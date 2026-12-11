@@ -202,7 +202,7 @@
 
       padding: rem(4px) rem(12px) rem(4px) rem(8px);
       border-radius: rem(16px);
-      color: white;
+      color: var(--c-button-filled-text-color);
       cursor: pointer;
       z-index: 1;
 
