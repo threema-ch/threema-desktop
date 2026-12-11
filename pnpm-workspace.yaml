@@ -43,7 +43,7 @@ catalog:
   eslint-plugin-storybook: 10.6.7
   eslint: ~10.16.0
   globals: 17.14.0
-  i18next-cli: ~1.88.0
+  i18next-cli: ~1.97.0
   long: 5.3.2
   playwright: 1.65.1
   prettier-plugin-svelte: 3.5.1
