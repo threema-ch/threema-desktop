@@ -570,7 +570,7 @@ dependencies = [
 
 [[package]]
 name = "threema-desktop-helper"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "block2",
  "common",
