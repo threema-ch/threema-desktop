@@ -14,6 +14,7 @@ REPO_ROOT="$(cd "$DESKTOP_DIR/../.." && pwd)"
 # License file paths below are resolved relative to the monorepo root.
 LICENSE_FILES=(
     '@humanspeak/svelte-virtual-list' 'packages/ui/node_modules/@humanspeak/svelte-virtual-list/LICENSE'
+    '@sentry/browser' 'apps/desktop/node_modules/@sentry/browser/LICENSE'
     'argon2' 'apps/desktop/node_modules/argon2/LICENSE'
     'autolinker' 'apps/desktop/node_modules/autolinker/LICENSE'
     'better-sqlite' 'apps/desktop/node_modules/better-sqlcipher/LICENSE'
@@ -21,6 +22,7 @@ LICENSE_FILES=(
     'emojibase-data' 'apps/desktop/node_modules/emojibase-data/LICENSE'
     'fast-sha256' 'apps/desktop/node_modules/fast-sha256/LICENSE'
     'i18next' 'apps/desktop/node_modules/i18next/LICENSE'
+    'i18next-icu' 'apps/desktop/node_modules/i18next-icu/LICENSE'
     'intl-messageformat' 'apps/desktop/node_modules/intl-messageformat/LICENSE.md'
     'long' 'apps/desktop/node_modules/long/LICENSE'
     'Material Design Icons' '.licenses/material-design-icons'
@@ -33,6 +35,7 @@ LICENSE_FILES=(
     'sqlcipher' '.licenses/sqlcipher'
     'svelte' 'apps/desktop/node_modules/svelte/LICENSE.md'
     'synchronous-promise' 'apps/desktop/node_modules/synchronous-promise/LICENSE'
+    'tailwind-variants' 'packages/ui/node_modules/tailwind-variants/LICENSE'
     'ts-events' 'apps/desktop/node_modules/ts-events/LICENSE'
     'ts-sql-query' 'apps/desktop/node_modules/ts-sql-query/LICENSE.md'
     'tweetnacl' 'apps/desktop/node_modules/tweetnacl/LICENSE'
