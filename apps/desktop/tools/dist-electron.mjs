@@ -399,31 +399,13 @@ async function packageApp(baseAppName, environment, mode, variant) {
             );
 
             // Important: Keep this complementary to the `SMAuthorizedClients` value defined in the
-            // helper's `Info.plist`.
-            let smPrivilegedExecutables;
-            switch (variant) {
-                case 'consumer':
-                    smPrivilegedExecutables = {
-                        'ch.threema.threema-desktop-helper': `identifier "ch.threema.threema-desktop-helper" and anchor apple generic and certificate leaf[subject.OU] = ${process.env.APPLE_TEAM_ID} and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */`,
-                    };
-                    break;
-
-                case 'work':
-                    smPrivilegedExecutables = {
-                        'ch.threema.threema-work-desktop-helper': `identifier "ch.threema.threema-work-desktop-helper" and anchor apple generic and certificate leaf[subject.OU] = ${process.env.APPLE_TEAM_ID} and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */`,
-                    };
-                    break;
-                // TODO(DESK-1809): Derive identifiers from custom config.
-                case 'custom':
-                    smPrivilegedExecutables = {
-                        'ch.threema.threema-work-desktop-helper': `identifier "ch.threema.threema-work-desktop-helper" and anchor apple generic and certificate leaf[subject.OU] = ${process.env.APPLE_TEAM_ID} and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */`,
-                    };
-                    break;
-                default:
-                    throw new Error(
-                        `SMPrivilegedExecutables cannot be determined for unknown variant: "${variant}"`,
-                    );
-            }
+            // helper's `Info.plist`. The helper's identifier is derived from the app's bundle ID
+            // (see `determine_app_rdn` in the `common` rust crate and the bundled helper's filename
+            // below), so it must be derived the same way here, for every flavor.
+            const helperIdentifier = `${appBundleId}-helper`;
+            const smPrivilegedExecutables = {
+                [helperIdentifier]: `identifier "${helperIdentifier}" and anchor apple generic and certificate leaf[subject.OU] = ${process.env.APPLE_TEAM_ID} and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */`,
+            };
 
             platformSpecificOptions = {
                 // Will be used as `CFBundleIdentifier` in Info.plist.
