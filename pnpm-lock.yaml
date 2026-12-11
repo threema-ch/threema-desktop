@@ -289,8 +289,8 @@ catalogs:
       specifier: 1.10.1
       version: 1.10.1
     tailwind-variants:
-      specifier: ~4.0.2
-      version: 4.0.2
+      specifier: ~4.1.0
+      version: 4.1.0
     tailwindcss:
       specifier: 4.3.5
       version: 4.3.5
@@ -359,7 +359,7 @@ importers:
         version: 5.57.3(@typescript-eslint/types@8.72.2)
       tailwind-variants:
         specifier: 'catalog:'
-        version: 4.0.2
+        version: 4.1.0
     devDependencies:
       '@playwright/test':
         specifier: 'catalog:'
@@ -516,7 +516,7 @@ importers:
         version: 2.0.18
       tailwind-variants:
         specifier: 'catalog:'
-        version: 4.0.2
+        version: 4.1.0
       ts-events:
         specifier: 3.4.1
         version: 3.4.1
@@ -1131,7 +1131,7 @@ importers:
         version: 5.57.3(@typescript-eslint/types@8.72.2)
       tailwind-variants:
         specifier: 'catalog:'
-        version: 4.0.2
+        version: 4.1.0
     devDependencies:
       '@storybook/addon-docs':
         specifier: 'catalog:'
@@ -5601,8 +5601,8 @@ packages:
     resolution: {integrity: sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==}
     engines: {node: '>=20'}
 
-  tailwind-variants@4.0.2:
-    resolution: {integrity: sha512-sZvOFkfe5LlYG/crRX5IvP3oUHmJPu+7WmrLQFvF0kCRq51C+lurlzFMm/jURG/5keT7VOJ/it0N3jkzYux85w==}
+  tailwind-variants@4.1.0:
+    resolution: {integrity: sha512-oAYpaB3eFFpitkhcaVD+q9Q+evW2L2AHC6uNuIMHqa8WZGVi17OanN4j5d1l99fGDYBWq9LYg0ew/458XVXWlQ==}
     engines: {node: '>=16.9.x', pnpm: '>=7.x'}
 
   tailwindcss@4.3.5:
@@ -10426,7 +10426,7 @@ snapshots:
 
   tagged-tag@1.0.0: {}
 
-  tailwind-variants@4.0.2: {}
+  tailwind-variants@4.1.0: {}
 
   tailwindcss@4.3.5: {}
 
