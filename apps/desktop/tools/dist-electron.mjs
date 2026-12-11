@@ -19,6 +19,7 @@ import {
     determineAppRdn,
     determineBinaryName,
     determineExtraBinaryName,
+    determineHelperRdn,
     isBuildPlatform,
 } from '../config/base.js';
 import {readCustomConfig} from '../config/custom-config.mjs';
@@ -139,7 +140,7 @@ const LoggingDownloader = {
      */
     download: (sourceUrl, targetFilePath, options) => {
         console.warn(
-            `dist-electron.cjs: @electron/get is downloading artifact: url=${sourceUrl}, path=${targetFilePath}`,
+            `dist-electron.mjs: @electron/get is downloading artifact: url=${sourceUrl}, path=${targetFilePath}`,
         );
 
         return new FetchDownloader().download(sourceUrl, targetFilePath, options);
@@ -399,10 +400,8 @@ async function packageApp(baseAppName, environment, mode, variant) {
             );
 
             // Important: Keep this complementary to the `SMAuthorizedClients` value defined in the
-            // helper's `Info.plist`. The helper's identifier is derived from the app's bundle ID
-            // (see `determine_app_rdn` in the `common` rust crate and the bundled helper's filename
-            // below), so it must be derived the same way here, for every flavor.
-            const helperIdentifier = `${appBundleId}-helper`;
+            // helper's `Info.plist`.
+            const helperIdentifier = determineHelperRdn(flavor, baseAppName);
             const smPrivilegedExecutables = {
                 [helperIdentifier]: `identifier "${helperIdentifier}" and anchor apple generic and certificate leaf[subject.OU] = ${process.env.APPLE_TEAM_ID} and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */`,
             };
@@ -577,7 +576,7 @@ async function packageApp(baseAppName, environment, mode, variant) {
                 flavor,
                 outputPath,
                 'ThreemaDesktopHelper',
-                `${determineAppRdn(flavor, baseAppName)}-helper`,
+                determineHelperRdn(flavor, baseAppName),
                 true,
             );
         }

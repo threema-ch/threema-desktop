@@ -1,3 +1,5 @@
+use const_format::concatcp;
+
 pub const BUILD_FLAVOR: &str = env!("THREEMA_BUILD_FLAVOR"); // e.g. consumer-sandbox or work-live
 
 pub const VALID_BUILD_FLAVORS: [&str; 6] = [
@@ -43,4 +45,11 @@ pub const fn determine_app_rdn() -> &'static str {
             panic!("Invalid build flavor provided. This is a build configuration error, set the correct THREEMA_BUILD_FLAVOR env var when building!");
         }
     }
+}
+
+// Reverse domain notation of the privileged helper on macOS.
+//
+// Note: Keep this in sync with `determineHelperRdn` in `base.js`.
+pub const fn determine_helper_rdn() -> &'static str {
+    concatcp!(determine_app_rdn(), "-helper")
 }

@@ -1,7 +1,7 @@
 use common::{
     ipc::message::{ipc_read_message, ipc_write_message, IPCCommandMessage, IPCResponseMessage},
     util::{
-        constants::{determine_app_name, determine_app_rdn},
+        constants::{determine_app_name, determine_helper_rdn},
         macos::{error_from_cf_error, toll_free_bridge_cf_to_ns, toll_free_bridge_ns_to_cf},
     },
 };
@@ -41,10 +41,10 @@ use crate::{
     util::fs::validate_file_hash,
 };
 
-const HELPER_BINARY_NAME: &str = formatcp!("{}-helper", determine_app_rdn());
+const HELPER_BINARY_NAME: &str = determine_helper_rdn();
 
 /// Path to the IPC socket of the privileged `launchd` helper daemon.
-const IPC_SOCKET_PATH: &str = formatcp!("/var/run/{}-helper.sock", determine_app_rdn());
+const IPC_SOCKET_PATH: &str = formatcp!("/var/run/{}.sock", determine_helper_rdn());
 
 /// Validate and install the first DMG image found in "{profile_directory}/temp/update".
 ///
