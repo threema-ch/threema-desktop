@@ -20,7 +20,7 @@ allowBuilds:
 catalog:
   '@badrap/valita': 0.5.5
   '@eslint/js': ~10.0.1
-  '@humanspeak/svelte-virtual-list': ~0.5.14
+  '@humanspeak/svelte-virtual-list': ~0.5.15
   '@playwright/test': 1.65.1
   '@prettier/plugin-xml': 3.4.2
   '@sveltejs/vite-plugin-svelte': 7.3.1
