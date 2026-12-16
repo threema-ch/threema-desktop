@@ -55,7 +55,7 @@
     "rebuild:dependencies": "pnpm rebuild",
     "rebuild:electron": "electron-rebuild",
     "test:karma": "node tools/run-tests.cjs karma",
-    "test:mocha": "nyc --nycrc-path .nycrc.mocha.json --temp-dir \".nyc_output_mocha/$TURBO_BUILD_VARIANT-$TURBO_BUILD_ENVIRONMENT\" --reporter=text node tools/run-tests.cjs mocha -- --reporter xunit --reporter-option output=\"./junit/$TURBO_BUILD_VARIANT-$TURBO_BUILD_ENVIRONMENT/mocha.xml\"",
+    "test:mocha": "nyc --nycrc-path .nycrc.mocha.json --temp-dir \".nyc_output_mocha/$TURBO_BUILD_VARIANT-$TURBO_BUILD_ENVIRONMENT\" --reporter=text node tools/run-tests.cjs mocha -- --reporter xunit --reporter-options output=\"./junit/$TURBO_BUILD_VARIANT-$TURBO_BUILD_ENVIRONMENT/mocha.xml\"",
     "test:playwright": "pnpm exec playwright test"
   },
   "packageManager": "pnpm@12.27.0",
