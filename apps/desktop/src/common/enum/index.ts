@@ -3071,6 +3071,8 @@ export namespace ElectronIpcCommand {
     export type ERROR = typeof ERROR;
     export const GET_APP_PATH = 'getAppApath';
     export type GET_APP_PATH = typeof GET_APP_PATH;
+    export const GET_CLOSE_TO_TRAY = 'getCloseToTray';
+    export type GET_CLOSE_TO_TRAY = typeof GET_CLOSE_TO_TRAY;
     export const GET_FALLBACK_OPP_FILE = 'getFallbackOppFile';
     export type GET_FALLBACK_OPP_FILE = typeof GET_FALLBACK_OPP_FILE;
     export const GET_GZIPPED_LOG_FILE = 'getGzippedLogFiles';
@@ -3128,12 +3130,16 @@ export namespace ElectronIpcCommand {
     export type SCREEN_SHARING_SHOW_REMINDER = typeof SCREEN_SHARING_SHOW_REMINDER;
     export const SCREEN_SHARING_STOP = 'screenSharingStop';
     export type SCREEN_SHARING_STOP = typeof SCREEN_SHARING_STOP;
+    export const SET_CLOSE_TO_TRAY = 'setCloseToTray';
+    export type SET_CLOSE_TO_TRAY = typeof SET_CLOSE_TO_TRAY;
     export const SET_FILE_LOGGING_ENABLED_AND_RESTART = 'setFileLoggingEnabledAndRestart';
     export type SET_FILE_LOGGING_ENABLED_AND_RESTART = typeof SET_FILE_LOGGING_ENABLED_AND_RESTART;
     export const SET_SCREENSHOT_PROTECTION = 'setScreenshotProtection';
     export type SET_SCREENSHOT_PROTECTION = typeof SET_SCREENSHOT_PROTECTION;
     export const SET_SPELLCHECK = 'setSpellcheck';
     export type SET_SPELLCHECK = typeof SET_SPELLCHECK;
+    export const SHOW_MAIN_WINDOW = 'showMainWindow';
+    export type SHOW_MAIN_WINDOW = typeof SHOW_MAIN_WINDOW;
     export const SIGNAL_RESTART_READY = 'signalRestartReady';
     export type SIGNAL_RESTART_READY = typeof SIGNAL_RESTART_READY;
     export const STORE_USER_PASSWORD = 'storeUserPassword';

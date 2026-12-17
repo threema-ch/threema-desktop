@@ -46,7 +46,10 @@ export class FrontendNotificationCreator implements NotificationCreator {
 
     private readonly _notifications = new Map<NotificationTag, ProxyNotification>();
 
-    public constructor(private readonly _services: Delayed<Pick<AppServices, 'settings'>>) {
+    public constructor(
+        private readonly _services: Delayed<Pick<AppServices, 'settings'>>,
+        private readonly _onClick?: () => void,
+    ) {
         // Clear all notifications on 'focus' event.
         //
         // Note: Only one instance of a `FrontendNotificationCreator` should exist for the lifetime
@@ -126,6 +129,7 @@ export class FrontendNotificationCreator implements NotificationCreator {
         }
         this._notifications.set(tag, proxyNotification);
         proxyNotification.registerOnCloseHandler();
+        proxyNotification.addEventListener('click', () => this._onClick?.());
         return proxyNotification;
     }
 

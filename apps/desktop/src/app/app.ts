@@ -623,7 +623,7 @@ async function main(): Promise<() => Promise<void>> {
         endpoint,
         logging,
         media: new FrontendMediaService(appServices),
-        notification: new FrontendNotificationCreator(appServices),
+        notification: new FrontendNotificationCreator(appServices, () => electron.showMainWindow()),
         systemDialog,
         systemInfo,
         webRtc,

@@ -138,6 +138,10 @@ export class ElectronIpcService implements ElectronIpc {
         return await this._api.isSpellcheckEnabled();
     }
 
+    public async isCloseToTrayEnabled(): Promise<boolean | undefined> {
+        return await this._api.isCloseToTrayEnabled();
+    }
+
     /** @inheritdoc */
     public async loadUserPassword(): Promise<string | undefined> {
         return await this._api.loadUserPassword();
@@ -179,6 +183,14 @@ export class ElectronIpcService implements ElectronIpc {
     /** @inheritdoc */
     public setSpelleckEnabledAndRestart(enabled: boolean): void {
         this._api.setSpelleckEnabledAndRestart(enabled);
+    }
+
+    public setCloseToTrayEnabled(enabled: boolean): void {
+        this._api.setCloseToTrayEnabled(enabled);
+    }
+
+    public showMainWindow(): void {
+        this._api.showMainWindow();
     }
 
     /** @inheritdoc */
