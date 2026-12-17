@@ -163,6 +163,8 @@ export interface ElectronIpc {
 
     readonly setCloseToTrayEnabled: (enabled: boolean) => void;
 
+    readonly showMainWindow: () => void;
+
     /**
      * Delete the user profile and restart the application.
      *

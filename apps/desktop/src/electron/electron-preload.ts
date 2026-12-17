@@ -66,6 +66,7 @@ contextBridge.exposeInMainWorld('consumeElectronApi', (): ElectronIpc | undefine
         isCloseToTrayEnabled: () => ipcRenderer.invoke(ElectronIpcCommand.GET_CLOSE_TO_TRAY),
         setCloseToTrayEnabled: (enabled) =>
             ipcRenderer.send(ElectronIpcCommand.SET_CLOSE_TO_TRAY, enabled),
+        showMainWindow: () => ipcRenderer.send(ElectronIpcCommand.SHOW_MAIN_WINDOW),
         closeApp: () => ipcRenderer.send(ElectronIpcCommand.CLOSE_APP),
         removeOldProfiles: () => ipcRenderer.send(ElectronIpcCommand.REMOVE_OLD_PROFILES),
         getLatestProfilePath: () =>

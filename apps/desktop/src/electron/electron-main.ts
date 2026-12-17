@@ -691,14 +691,54 @@ function main(
 
     function showMainWindow(): void {
         if (window === undefined) {
-            start();
             return;
         }
         if (window.isMinimized()) {
             window.restore();
         }
+        window.setAlwaysOnTop(true);
         window.show();
         window.focus();
+        window.setAlwaysOnTop(false);
+    }
+
+    function saveWindowGeometry(currentWindow: electron.BrowserWindow): void {
+        updateElectronSettings(
+            {
+                window: {
+                    width: currentWindow.getSize()[0] ?? DEFAULT_ELECTRON_SETTINGS.window.width,
+                    height: currentWindow.getSize()[1] ?? DEFAULT_ELECTRON_SETTINGS.window.height,
+                    offsetX: currentWindow.getPosition()[0],
+                    offsetY: currentWindow.getPosition()[1],
+                },
+            },
+            appPath,
+            log,
+        );
+    }
+
+    function createTrayIcon(): electron.NativeImage {
+        const icon = electron.nativeImage.createEmpty();
+        for (const [size, scaleFactor] of [
+            [16, 1],
+            [20, 1.25],
+            [24, 1.5],
+            [32, 2],
+        ] as const) {
+            const iconPath = path.join(
+                process.resourcesPath,
+                `Square44x44Logo.targetsize-${size}_altform-unplated.png`,
+            );
+            if (fs.existsSync(iconPath)) {
+                icon.addRepresentation({scaleFactor, buffer: fs.readFileSync(iconPath)});
+            }
+        }
+        if (!icon.isEmpty() || ABOUT_PANEL_OPTIONS.iconPath === undefined) {
+            return icon;
+        }
+        return electron.nativeImage
+            .createFromPath(ABOUT_PANEL_OPTIONS.iconPath)
+            .resize({width: 32, height: 32, quality: 'best'});
     }
 
     function trayLabels(): {readonly open: string; readonly quit: string; readonly hint: string} {
@@ -723,12 +763,14 @@ function main(
             tray = undefined;
             return;
         }
-        if (tray !== undefined || ABOUT_PANEL_OPTIONS.iconPath === undefined) {
+        if (tray !== undefined) {
             return;
         }
-        const icon = electron.nativeImage
-            .createFromPath(ABOUT_PANEL_OPTIONS.iconPath)
-            .resize({width: 32, height: 32, quality: 'best'});
+        const icon = createTrayIcon();
+        if (icon.isEmpty()) {
+            log.warn('No tray icon available, closing the window will quit the app');
+            return;
+        }
         const labels = trayLabels();
         tray = new electron.Tray(icon);
         tray.setToolTip(import.meta.env.APP_NAME);
@@ -1147,10 +1189,14 @@ function main(
             return IS_CLOSE_TO_TRAY_SUPPORTED ? closeToTray : undefined;
         });
 
-        electron.ipcMain.on(ElectronIpcCommand.SET_CLOSE_TO_TRAY, (event, enable: boolean) => {
+        electron.ipcMain.on(ElectronIpcCommand.SET_CLOSE_TO_TRAY, (event, enable: unknown) => {
             validateSenderFrame(event.senderFrame);
             if (!IS_CLOSE_TO_TRAY_SUPPORTED) {
                 log.warn('Trying to enable close to tray on an unsupported platform');
+                return;
+            }
+            if (typeof enable !== 'boolean') {
+                log.warn('Ignoring invalid close to tray setting');
                 return;
             }
             closeToTray = enable;
@@ -1160,6 +1206,13 @@ function main(
                 log,
             );
             updateTray();
+        });
+
+        electron.ipcMain.on(ElectronIpcCommand.SHOW_MAIN_WINDOW, (event) => {
+            validateSenderFrame(event.senderFrame);
+            if (closeToTray) {
+                showMainWindow();
+            }
         });
 
         electron.ipcMain.on(
@@ -1440,12 +1493,11 @@ function main(
             }
         });
 
-        window.on('query-session-end', () => {
-            forceQuit = true;
-        });
-
         window.on('session-end', () => {
             forceQuit = true;
+            if (window !== undefined && !window.isDestroyed()) {
+                saveWindowGeometry(window);
+            }
         });
 
         window.on('close', (event) => {
@@ -1456,30 +1508,18 @@ function main(
                 currentWindow.hide();
             } else if (closeToTray && tray !== undefined && !forceQuit) {
                 event.preventDefault();
+                saveWindowGeometry(currentWindow);
                 currentWindow.hide();
                 showCloseToTrayHintOnce();
             } else {
-                updateElectronSettings(
-                    {
-                        window: {
-                            width:
-                                currentWindow.getSize()[0] ??
-                                DEFAULT_ELECTRON_SETTINGS.window.width,
-                            height:
-                                currentWindow.getSize()[1] ??
-                                DEFAULT_ELECTRON_SETTINGS.window.height,
-                            offsetX: window?.getPosition()[0],
-                            offsetY: window?.getPosition()[1],
-                        },
-                    },
-                    appPath,
-                    log,
-                );
+                saveWindowGeometry(currentWindow);
             }
         });
 
         window.on('closed', () => {
             window = undefined;
+            tray?.destroy();
+            tray = undefined;
         });
 
         updateTray();

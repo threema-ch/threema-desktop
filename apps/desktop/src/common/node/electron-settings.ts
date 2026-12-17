@@ -55,6 +55,7 @@ const ELECTRON_SETTINGS_SCHEMA = v
                 enabled: v.boolean().optional(() => DEFAULT_CLOSE_TO_TRAY_ENABLED),
                 hintShown: v.boolean().optional(() => false),
             })
+            .rest(v.unknown())
             .optional(() => ({enabled: DEFAULT_CLOSE_TO_TRAY_ENABLED, hintShown: false})),
     })
     .rest(v.unknown());

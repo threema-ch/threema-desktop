@@ -3138,6 +3138,8 @@ export namespace ElectronIpcCommand {
     export type SET_SCREENSHOT_PROTECTION = typeof SET_SCREENSHOT_PROTECTION;
     export const SET_SPELLCHECK = 'setSpellcheck';
     export type SET_SPELLCHECK = typeof SET_SPELLCHECK;
+    export const SHOW_MAIN_WINDOW = 'showMainWindow';
+    export type SHOW_MAIN_WINDOW = typeof SHOW_MAIN_WINDOW;
     export const SIGNAL_RESTART_READY = 'signalRestartReady';
     export type SIGNAL_RESTART_READY = typeof SIGNAL_RESTART_READY;
     export const STORE_USER_PASSWORD = 'storeUserPassword';

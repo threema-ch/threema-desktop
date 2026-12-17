@@ -189,6 +189,10 @@ export class ElectronIpcService implements ElectronIpc {
         this._api.setCloseToTrayEnabled(enabled);
     }
 
+    public showMainWindow(): void {
+        this._api.showMainWindow();
+    }
+
     /** @inheritdoc */
     public async storeUserPassword(password: string): Promise<boolean> {
         return await this._api.storeUserPassword(password);

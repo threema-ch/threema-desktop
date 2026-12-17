@@ -1002,6 +1002,7 @@ export enum ElectronIpcCommand {
     SET_FILE_LOGGING_ENABLED_AND_RESTART = 'setFileLoggingEnabledAndRestart',
     SET_SCREENSHOT_PROTECTION = 'setScreenshotProtection',
     SET_SPELLCHECK = 'setSpellcheck',
+    SHOW_MAIN_WINDOW = 'showMainWindow',
     SIGNAL_RESTART_READY = 'signalRestartReady',
     STORE_USER_PASSWORD = 'storeUserPassword',
     SYSTEM_SUSPENDING = 'systemSuspending',
