@@ -159,6 +159,10 @@ export interface ElectronIpc {
      */
     readonly setSpelleckEnabledAndRestart: (enabled: boolean) => void;
 
+    readonly isCloseToTrayEnabled: () => Promise<boolean | undefined>;
+
+    readonly setCloseToTrayEnabled: (enabled: boolean) => void;
+
     /**
      * Delete the user profile and restart the application.
      *

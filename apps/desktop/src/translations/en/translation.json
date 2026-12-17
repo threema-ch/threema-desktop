@@ -828,10 +828,13 @@
   "settings--appearance": {
     "label--24-hour-time-format-title": "Time Format",
     "label--24-hour-time-format-value": "Enable 24-Hour Time",
+    "label--close-to-tray-title": "When Closing the Window",
+    "label--close-to-tray-value": "Keep Running in the Notification Area",
     "label--contact-list": "Contact List",
     "label--locale": "Language",
     "label--section-general-appearance": "General Appearance",
     "label--section-language-and-region": "Language & Region",
+    "label--section-window": "Window",
     "label--show-inactive-contacts": "Show Inactive Contacts",
     "label--spellcheck": "Spellcheck",
     "label--theme": "Theme",

@@ -35,6 +35,8 @@
   let isSpellcheckEnabled = $state<boolean | undefined>(undefined);
   let isSpellcheckEnabledToggleState = $state<boolean>(false);
 
+  let isCloseToTrayEnabled = $state<boolean | undefined>(undefined);
+
   let modalState = $state<ModalState>({type: 'none'});
 
   function updateTheme(newValue: Theme): void {
@@ -67,7 +69,29 @@
     services.electron.setSpelleckEnabledAndRestart(!isSpellcheckEnabled);
   }
 
+  function handleSwitchCloseToTray(): void {
+    if (isCloseToTrayEnabled === undefined) {
+      return;
+    }
+    isCloseToTrayEnabled = !isCloseToTrayEnabled;
+    services.electron.setCloseToTrayEnabled(isCloseToTrayEnabled);
+  }
+
   onMount(() => {
+    services.electron
+      .isCloseToTrayEnabled()
+      .then((enabled) => {
+        isCloseToTrayEnabled = enabled;
+      })
+      .catch((error) => {
+        log.error(
+          `Couldn't get the close to tray setting from electron: ${extractErrorMessage(
+            ensureError(error),
+            'short',
+          )}`,
+        );
+      });
+
     services.electron
       .isSpellcheckEnabled()
       .then((enabled) => {
@@ -102,6 +126,23 @@
       <Text text={getThemeDropdownLabel($theme, $i18n)} />
     </KeyValueList.ItemWithDropdown>
   </KeyValueList.Section>
+
+  {#if isCloseToTrayEnabled !== undefined}
+    <KeyValueList.Section title={$i18n.t('settings--appearance.label--section-window', 'Window')}>
+      <KeyValueList.ItemWithSwitch
+        checked={isCloseToTrayEnabled}
+        key={$i18n.t('settings--appearance.label--close-to-tray-title', 'When Closing the Window')}
+        onswitch={() => handleSwitchCloseToTray()}
+      >
+        <Text
+          text={$i18n.t(
+            'settings--appearance.label--close-to-tray-value',
+            'Keep Running in the Notification Area',
+          )}
+        />
+      </KeyValueList.ItemWithSwitch>
+    </KeyValueList.Section>
+  {/if}
 
   <KeyValueList.Section
     title={$i18n.t('settings--appearance.label--section-language-and-region', 'Language & Region')}

@@ -34,6 +34,7 @@ import {
     loadElectronSettings,
     updateElectronSettings,
     DEFAULT_ELECTRON_SETTINGS,
+    IS_CLOSE_TO_TRAY_SUPPORTED,
 } from '~/common/node/electron-settings';
 import type {LogFileInfo, LogInfo} from '~/common/node/file-storage/log-info';
 import {directoryModeInternalObjectIfPosix} from '~/common/node/fs';
@@ -684,6 +685,80 @@ function main(
     let screenSharingReminderWindow: electron.BrowserWindow | undefined;
     let webRtcInternalsWindow: electron.BrowserWindow | undefined;
 
+    let closeToTray = IS_CLOSE_TO_TRAY_SUPPORTED && electronSettings.closeToTray.enabled;
+    let closeToTrayHintShown = electronSettings.closeToTray.hintShown;
+    let tray: electron.Tray | undefined;
+
+    function showMainWindow(): void {
+        if (window === undefined) {
+            start();
+            return;
+        }
+        if (window.isMinimized()) {
+            window.restore();
+        }
+        window.show();
+        window.focus();
+    }
+
+    function trayLabels(): {readonly open: string; readonly quit: string; readonly hint: string} {
+        const name = import.meta.env.APP_NAME;
+        if (electron.app.getLocale().toLowerCase().startsWith('de')) {
+            return {
+                open: `${name} öffnen`,
+                quit: `${name} beenden`,
+                hint: `${name} läuft im Infobereich weiter und empfängt Nachrichten. Zum Beenden mit der rechten Maustaste auf das Symbol klicken und «${name} beenden» wählen.`,
+            };
+        }
+        return {
+            open: `Open ${name}`,
+            quit: `Quit ${name}`,
+            hint: `${name} keeps running in the notification area and keeps receiving messages. To quit, right-click the icon and choose "Quit ${name}".`,
+        };
+    }
+
+    function updateTray(): void {
+        if (!closeToTray) {
+            tray?.destroy();
+            tray = undefined;
+            return;
+        }
+        if (tray !== undefined || ABOUT_PANEL_OPTIONS.iconPath === undefined) {
+            return;
+        }
+        const icon = electron.nativeImage
+            .createFromPath(ABOUT_PANEL_OPTIONS.iconPath)
+            .resize({width: 32, height: 32, quality: 'best'});
+        const labels = trayLabels();
+        tray = new electron.Tray(icon);
+        tray.setToolTip(import.meta.env.APP_NAME);
+        tray.setContextMenu(
+            Menu.buildFromTemplate([
+                {label: labels.open, click: () => showMainWindow()},
+                {type: 'separator'},
+                {label: labels.quit, click: () => electron.app.quit()},
+            ]),
+        );
+        tray.on('click', () => showMainWindow());
+    }
+
+    function showCloseToTrayHintOnce(): void {
+        if (closeToTrayHintShown || tray === undefined) {
+            return;
+        }
+        closeToTrayHintShown = true;
+        updateElectronSettings(
+            {closeToTray: {enabled: closeToTray, hintShown: true}},
+            appPath,
+            log,
+        );
+        tray.displayBalloon({
+            iconType: 'info',
+            title: import.meta.env.APP_NAME,
+            content: trayLabels().hint,
+        });
+    }
+
     function start(): void {
         // Ignore if window is still open
         if (window !== undefined) {
@@ -1067,6 +1142,26 @@ function main(
             );
         });
 
+        electron.ipcMain.handle(ElectronIpcCommand.GET_CLOSE_TO_TRAY, (event) => {
+            validateSenderFrame(event.senderFrame);
+            return IS_CLOSE_TO_TRAY_SUPPORTED ? closeToTray : undefined;
+        });
+
+        electron.ipcMain.on(ElectronIpcCommand.SET_CLOSE_TO_TRAY, (event, enable: boolean) => {
+            validateSenderFrame(event.senderFrame);
+            if (!IS_CLOSE_TO_TRAY_SUPPORTED) {
+                log.warn('Trying to enable close to tray on an unsupported platform');
+                return;
+            }
+            closeToTray = enable;
+            updateElectronSettings(
+                {closeToTray: {enabled: enable, hintShown: closeToTrayHintShown}},
+                appPath,
+                log,
+            );
+            updateTray();
+        });
+
         electron.ipcMain.on(
             ElectronIpcCommand.SET_SCREENSHOT_PROTECTION,
             (event, enable: boolean) => {
@@ -1345,12 +1440,24 @@ function main(
             }
         });
 
+        window.on('query-session-end', () => {
+            forceQuit = true;
+        });
+
+        window.on('session-end', () => {
+            forceQuit = true;
+        });
+
         window.on('close', (event) => {
             const currentWindow = unwrap(window, 'Window is undefined in on:close');
             if (process.platform === 'darwin' && !forceQuit) {
                 // On macOS don't quit app if window was closed
                 event.preventDefault();
                 currentWindow.hide();
+            } else if (closeToTray && tray !== undefined && !forceQuit) {
+                event.preventDefault();
+                currentWindow.hide();
+                showCloseToTrayHintOnce();
             } else {
                 updateElectronSettings(
                     {
@@ -1374,6 +1481,8 @@ function main(
         window.on('closed', () => {
             window = undefined;
         });
+
+        updateTray();
 
         window.webContents.on('context-menu', (event, params) => {
             // Do nothing if we don't have a window / input frame or the element is not editable

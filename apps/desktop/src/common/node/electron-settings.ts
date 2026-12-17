@@ -22,6 +22,10 @@ const DEFAULT_LOGGING_ENABLED =
 
 const DEFAULT_SPELLCHECK_ENABLED = process.platform === 'darwin';
 
+export const IS_CLOSE_TO_TRAY_SUPPORTED = process.platform === 'win32';
+
+const DEFAULT_CLOSE_TO_TRAY_ENABLED = IS_CLOSE_TO_TRAY_SUPPORTED;
+
 const ELECTRON_SETTINGS_SCHEMA = v
     .object({
         window: v
@@ -46,6 +50,12 @@ const ELECTRON_SETTINGS_SCHEMA = v
         spellCheck: v.object({
             enabled: v.boolean().optional(() => DEFAULT_SPELLCHECK_ENABLED),
         }),
+        closeToTray: v
+            .object({
+                enabled: v.boolean().optional(() => DEFAULT_CLOSE_TO_TRAY_ENABLED),
+                hintShown: v.boolean().optional(() => false),
+            })
+            .optional(() => ({enabled: DEFAULT_CLOSE_TO_TRAY_ENABLED, hintShown: false})),
     })
     .rest(v.unknown());
 export type ElectronSettings = v.Infer<typeof ELECTRON_SETTINGS_SCHEMA>;
@@ -60,6 +70,10 @@ export const DEFAULT_ELECTRON_SETTINGS: ElectronSettings = {
     },
     spellCheck: {
         enabled: DEFAULT_SPELLCHECK_ENABLED,
+    },
+    closeToTray: {
+        enabled: DEFAULT_CLOSE_TO_TRAY_ENABLED,
+        hintShown: false,
     },
 };
 

@@ -63,6 +63,9 @@ contextBridge.exposeInMainWorld('consumeElectronApi', (): ElectronIpc | undefine
         isSpellcheckEnabled: () => ipcRenderer.invoke(ElectronIpcCommand.GET_SPELLCHECK),
         setSpelleckEnabledAndRestart: (enabled) =>
             ipcRenderer.send(ElectronIpcCommand.SET_SPELLCHECK, enabled),
+        isCloseToTrayEnabled: () => ipcRenderer.invoke(ElectronIpcCommand.GET_CLOSE_TO_TRAY),
+        setCloseToTrayEnabled: (enabled) =>
+            ipcRenderer.send(ElectronIpcCommand.SET_CLOSE_TO_TRAY, enabled),
         closeApp: () => ipcRenderer.send(ElectronIpcCommand.CLOSE_APP),
         removeOldProfiles: () => ipcRenderer.send(ElectronIpcCommand.REMOVE_OLD_PROFILES),
         getLatestProfilePath: () =>
